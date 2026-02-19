@@ -1,4 +1,5 @@
 import { ChevronDown, Menu } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     NavigationMenu,
@@ -10,6 +11,7 @@ import {
     navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import Aurora from '@/components/Aurora';
 import { navLinks } from '@/components/welcome/data';
 import { cn } from '@/lib/utils';
 
@@ -18,39 +20,40 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ scrolled }: SiteHeaderProps) {
+    const [mobileOpenDropdown, setMobileOpenDropdown] = useState<string | null>(null);
+
+    const toggleMobileDropdown = (label: string) => {
+        setMobileOpenDropdown((current) => (current === label ? null : label));
+    };
+
     return (
-        <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
+        <header className={cn('relative sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
             {/* ── Main brand bar ── */}
-            <div className="noise-overlay bg-gradient-to-b from-[oklch(95%_0.01_265)] to-[oklch(92%_0.02_265)] px-4 py-5 md:px-6 lg:px-8">
-                <div className="relative z-10 mx-auto flex max-w-[1340px] flex-col items-center text-center">
+            <div className="relative overflow-hidden bg-[oklch(14%_0.08_270)] px-4 py-5 md:px-6 lg:px-8">
+                <div className="pointer-events-none absolute inset-0 z-0">
+                    <Aurora colorStops={["#1a0a50", "#080c6d", "#5227FF"]} blend={0.71} amplitude={1.0} speed={0.4} />
+                </div>
+                <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[oklch(12%_0.06_270)]/35 via-transparent to-[oklch(10%_0.05_270)]/45" />
+                <div className="relative z-20 mx-auto flex max-w-[1340px] flex-col items-center text-center">
                     <img
                         src="/logo.webp"
                         alt="VCET Logo"
                         className="mb-3 h-16 w-16 shrink-0 object-contain drop-shadow-lg md:h-[72px] md:w-[72px]"
                     />
-                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-[oklch(25%_0.12_265)] md:text-xl lg:text-2xl">
+                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-white md:text-xl lg:text-2xl">
                         VIDYAVARDHINI'S COLLEGE OF ENGINEERING &amp; TECHNOLOGY, VASAI ROAD
                     </h1>
-                    <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-[oklch(37.9%_0.146_265.522)]/80 md:text-base">
+                    <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-white/90 md:text-base">
                         विद्यावर्धिनीचे अभियांत्रिकी आणि तंत्रज्ञान महाविद्यालय, वसई रोड
                     </p>
-                    <p className="mt-2 text-[11px] tracking-wider text-slate-500 md:text-xs">
-                        (Approved by AICTE, DTE Maharashtra and Affiliated to University of Mumbai)
+                    <p className="mt-3 text-xs font-semibold tracking-wider text-white/90 md:text-sm">
+                        (APPROVED BY AICTE AND AFFILIATED TO THE UNIVERSITY OF MUMBAI, NBA &amp; NAAC ACCREDITED)
                     </p>
-                    <div className="mt-3 flex items-center gap-3">
-                        <span className="rounded-full bg-[oklch(37.9%_0.146_265.522)] px-3.5 py-1 text-[10px] font-bold tracking-widest text-white uppercase">
-                            NBA Accredited
-                        </span>
-                        <span className="text-xs font-bold text-slate-400">&bull;</span>
-                        <span className="rounded-full bg-[oklch(37.9%_0.146_265.522)] px-3.5 py-1 text-[10px] font-bold tracking-widest text-white uppercase">
-                            NAAC Accredited A+ Grade
-                        </span>
-                    </div>
                 </div>
             </div>
 
             {/* ── Navigation bar ── */}
-            <div className={cn('border-b border-slate-200/80 transition-all duration-300', scrolled ? 'glass' : 'bg-white')}>
+            <div className={cn('relative border-b border-slate-200/80 transition-all duration-300', scrolled ? 'glass' : 'bg-white')}>
                 <div className="mx-auto flex max-w-[1340px] items-center justify-between px-4 py-2 md:px-6 lg:justify-center lg:px-8">
                     <div className="hidden lg:block">
                         <NavigationMenu viewport={false}>
@@ -108,16 +111,49 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                             <SheetHeader>
                                 <SheetTitle className="font-display text-lg text-[oklch(37.9%_0.146_265.522)]">Navigation</SheetTitle>
                             </SheetHeader>
-                            <div className="space-y-0.5 px-4 pb-6">
+                            <div className="space-y-1 px-4 pb-6">
                                 {navLinks.map((link) => (
-                                    <a
-                                        key={link.label}
-                                        href={link.href}
-                                        className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
-                                    >
-                                        {link.label}
-                                        {link.hasDropdown && <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />}
-                                    </a>
+                                    <div key={link.label}>
+                                        {link.dropdownItems ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleMobileDropdown(link.label)}
+                                                    aria-expanded={mobileOpenDropdown === link.label}
+                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                                >
+                                                    {link.label}
+                                                    <ChevronDown
+                                                        className={cn(
+                                                            'h-4 w-4 text-slate-400 transition-transform duration-200',
+                                                            mobileOpenDropdown === link.label && 'rotate-180 text-[oklch(37.9%_0.146_265.522)]',
+                                                        )}
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+                                                {mobileOpenDropdown === link.label && (
+                                                    <div className="mt-1 space-y-0.5 border-l border-slate-200 pl-4">
+                                                        {link.dropdownItems.map((item) => (
+                                                            <a
+                                                                key={item.label}
+                                                                href={item.href}
+                                                                className="block rounded-md px-3 py-2 text-sm text-slate-600 transition hover:bg-[oklch(85.2%_0.199_91.936)]/12 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                                            >
+                                                                {item.label}
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <a
+                                                href={link.href}
+                                                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                            >
+                                                {link.label}
+                                            </a>
+                                        )}
+                                    </div>
                                 ))}
                             </div>
                         </SheetContent>

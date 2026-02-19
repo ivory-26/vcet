@@ -365,10 +365,7 @@ export function GallerySection() {
     const colors = useImageColors(galleryImages);
 
     return (
-        <section id="gallery" className="relative overflow-hidden bg-[oklch(7%_0.025_265)] py-16 lg:py-24">
-            {/* Subtle noise texture */}
-            <div className="noise-overlay pointer-events-none absolute inset-0 opacity-30" />
-
+        <section id="gallery" className="relative overflow-hidden py-16 lg:py-24">
             {/* Per-card content-aware border glow */}
             <style>{`
                 .gallery-bento-card {

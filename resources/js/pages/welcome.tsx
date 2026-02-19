@@ -43,11 +43,17 @@ export default function Welcome() {
                 <main id="main-content">
                     <HeroSection />
                     <PlacementsSection />
+                    {/* Bridge: dark placements → light recruiters */}
+                    <div className="pointer-events-none relative z-10 -mt-20 h-20 bg-gradient-to-b from-[oklch(20%_0.12_265)]/45 via-[oklch(65%_0.05_265)]/16 to-[oklch(98.8%_0.002_265)]" />
                     <RecruitersSection />
-                    <AchievementsSection />
-                    <ExploreSection />
-                    <GallerySection />
-                    <TestimonialsSection />
+                    {/* Bridge: light recruiters → dark achievements */}
+                    <div className="pointer-events-none relative z-10 -mt-20 h-20 bg-gradient-to-b from-[oklch(97.5%_0.003_265)] via-[oklch(62%_0.045_272)]/16 to-[oklch(18%_0.09_280)]" />
+                    <div className="relative bg-gradient-to-b from-[oklch(18%_0.09_280)] to-[oklch(22%_0.11_265)]">
+                        <AchievementsSection />
+                        <ExploreSection />
+                        <GallerySection />
+                        <TestimonialsSection />
+                    </div>
                 </main>
 
                 <FooterSection />

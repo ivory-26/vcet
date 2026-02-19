@@ -58,6 +58,8 @@ export function PlacementsSection() {
 
             {/* Decorative glow */}
             <div className="pointer-events-none absolute top-0 left-1/2 h-[300px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(85.2%_0.199_91.936)]/5 blur-[120px]" />
+
+
         </section>
     );
 }

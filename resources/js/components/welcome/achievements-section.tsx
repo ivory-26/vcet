@@ -164,16 +164,16 @@ export function AchievementsSection() {
     }
 
     return (
-        <section id="achievements" className="relative overflow-hidden bg-[oklch(97%_0.005_265)] py-16 lg:py-24">
+        <section id="achievements" className="relative overflow-hidden py-16 lg:py-24">
             <div className="mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-6 flex items-center gap-2">
                     <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
                     <div>
-                        <h2 className="font-display text-4xl font-bold text-[oklch(37.9%_0.146_265.522)] lg:text-5xl">
+                        <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
                             Remarkable Achievements
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">Celebrating our students' exceptional accomplishments</p>
+                        <p className="mt-1 text-sm text-white/40">Celebrating our students' exceptional accomplishments</p>
                     </div>
                 </div>
             </div>
