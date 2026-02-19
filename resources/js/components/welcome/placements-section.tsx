@@ -1,5 +1,14 @@
 import { TrendingUp } from 'lucide-react';
+import CountUp from '@/components/CountUp';
 import { placements } from '@/components/welcome/data';
+
+function parsePlacementValue(value: string): { num: number; suffix: string } {
+    const match = value.match(/^(\d+)(.*)/);
+    if (match) {
+        return { num: parseInt(match[1], 10), suffix: match[2] };
+    }
+    return { num: 0, suffix: value };
+}
 
 export function PlacementsSection() {
     return (
@@ -24,16 +33,26 @@ export function PlacementsSection() {
 
                 {/* Stats grid */}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8 lg:gap-0">
-                    {placements.map((placement, index) => (
-                        <div
-                            key={index}
-                            className="group relative flex flex-col items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-3 py-6 transition-all hover:border-[oklch(85.2%_0.199_91.936)]/20 hover:bg-[oklch(85.2%_0.199_91.936)]/5 lg:rounded-none lg:first:rounded-l-2xl lg:last:rounded-r-2xl"
-                        >
-                            <p className="stat-shimmer font-display text-4xl font-bold lg:text-5xl">{placement.value}</p>
-                            <div className="h-px w-8 bg-gradient-to-r from-transparent via-[oklch(85.2%_0.199_91.936)]/40 to-transparent" />
-                            <p className="text-xs font-medium tracking-wider text-white/45 uppercase">{placement.year}</p>
-                        </div>
-                    ))}
+                    {placements.map((placement, index) => {
+                        const { num, suffix } = parsePlacementValue(placement.value);
+                        return (
+                            <div
+                                key={index}
+                                className="group relative flex flex-col items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-3 py-6 transition-all hover:border-[oklch(85.2%_0.199_91.936)]/20 hover:bg-[oklch(85.2%_0.199_91.936)]/5 lg:rounded-none lg:first:rounded-l-2xl lg:last:rounded-r-2xl"
+                            >
+                                <span className="stat-shimmer font-display text-4xl font-bold lg:text-5xl">
+                                    <CountUp
+                                        to={num}
+                                        duration={2 + index * 0.15}
+                                        separator=","
+                                    />
+                                    {suffix}
+                                </span>
+                                <div className="h-px w-8 bg-gradient-to-r from-transparent via-[oklch(85.2%_0.199_91.936)]/40 to-transparent" />
+                                <p className="text-xs font-medium tracking-wider text-white/45 uppercase">{placement.year}</p>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
 
