@@ -1,23 +1,44 @@
+import { TrendingUp } from 'lucide-react';
 import { placements } from '@/components/welcome/data';
 
 export function PlacementsSection() {
     return (
-        <section id="placements" className="bg-slate-950 py-10">
-            <div className="mx-auto max-w-[1280px] px-4 md:px-6 lg:px-8">
-                <h2 className="mb-7 flex items-center gap-3 text-4xl font-semibold text-white">
-                    <span className="h-8 w-1 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
-                    Placements
-                </h2>
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
+        <section id="placements" className="noise-overlay relative overflow-hidden bg-gradient-to-br from-[oklch(20%_0.12_265)] via-[oklch(25%_0.15_265)] to-[oklch(22%_0.13_270)] py-16 lg:py-20">
+            <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
+                {/* Section header */}
+                <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <div className="mb-3 flex items-center gap-2">
+                            <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
+                            <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">Placements</h2>
+                        </div>
+                        <p className="max-w-lg text-sm leading-relaxed text-white/50">
+                            Consistently strong placement records year after year, with our graduates securing positions at leading companies worldwide.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 rounded-xl border border-[oklch(85.2%_0.199_91.936)]/20 bg-[oklch(85.2%_0.199_91.936)]/8 px-4 py-2.5">
+                        <TrendingUp className="h-4 w-4 text-[oklch(85.2%_0.199_91.936)]" />
+                        <span className="text-sm font-semibold text-[oklch(85.2%_0.199_91.936)]">2000+ Students Placed</span>
+                    </div>
+                </div>
+
+                {/* Stats grid */}
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8 lg:gap-0">
                     {placements.map((placement, index) => (
-                        <div key={index} className="space-y-1 border-b border-white/20 pb-2 text-center">
-                            <p className="text-4xl font-bold text-[oklch(85.2%_0.199_91.936)]">{placement.value}</p>
-                            <p className="text-lg text-white/50">•</p>
-                            <p className="text-sm text-white/80">{placement.year}</p>
+                        <div
+                            key={index}
+                            className="group relative flex flex-col items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-3 py-6 transition-all hover:border-[oklch(85.2%_0.199_91.936)]/20 hover:bg-[oklch(85.2%_0.199_91.936)]/5 lg:rounded-none lg:first:rounded-l-2xl lg:last:rounded-r-2xl"
+                        >
+                            <p className="stat-shimmer font-display text-4xl font-bold lg:text-5xl">{placement.value}</p>
+                            <div className="h-px w-8 bg-gradient-to-r from-transparent via-[oklch(85.2%_0.199_91.936)]/40 to-transparent" />
+                            <p className="text-xs font-medium tracking-wider text-white/45 uppercase">{placement.year}</p>
                         </div>
                     ))}
                 </div>
             </div>
+
+            {/* Decorative glow */}
+            <div className="pointer-events-none absolute top-0 left-1/2 h-[300px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(85.2%_0.199_91.936)]/5 blur-[120px]" />
         </section>
     );
 }

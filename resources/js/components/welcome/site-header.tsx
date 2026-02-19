@@ -1,7 +1,17 @@
 import { ChevronDown, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+    NavigationMenu,
+    NavigationMenuContent,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+    NavigationMenuTrigger,
+    navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { navLinks } from '@/components/welcome/data';
+import { cn } from '@/lib/utils';
 
 type SiteHeaderProps = {
     scrolled: boolean;
@@ -9,48 +19,104 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ scrolled }: SiteHeaderProps) {
     return (
-        <header className={`sticky top-0 z-50 ${scrolled ? 'shadow-lg shadow-slate-200/70' : ''}`}>
-            <div className="bg-[oklch(37.9%_0.146_265.522)] px-4 py-2 text-center text-xs text-white md:px-6 lg:px-8">
-                <p className="font-semibold tracking-wide">VIDYAVARDHINI'S COLLEGE OF ENGINEERING & TECHNOLOGY, VASAI ROAD</p>
-                <p className="mt-1 text-white/80">Approved by AICTE, DTE Maharashtra and Affiliated to University of Mumbai</p>
-                <p className="mt-0.5 font-semibold text-[oklch(85.2%_0.199_91.936)]">NBA & NAAC Accredited</p>
+        <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
+            {/* ── Main brand bar ── */}
+            <div className="noise-overlay bg-gradient-to-b from-[oklch(95%_0.01_265)] to-[oklch(92%_0.02_265)] px-4 py-5 md:px-6 lg:px-8">
+                <div className="relative z-10 mx-auto flex max-w-[1340px] flex-col items-center text-center">
+                    <img
+                        src="/logo.webp"
+                        alt="VCET Logo"
+                        className="mb-3 h-16 w-16 shrink-0 object-contain drop-shadow-lg md:h-[72px] md:w-[72px]"
+                    />
+                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-[oklch(25%_0.12_265)] md:text-xl lg:text-2xl">
+                        VIDYAVARDHINI'S COLLEGE OF ENGINEERING &amp; TECHNOLOGY, VASAI ROAD
+                    </h1>
+                    <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-[oklch(37.9%_0.146_265.522)]/80 md:text-base">
+                        विद्यावर्धिनीचे अभियांत्रिकी आणि तंत्रज्ञान महाविद्यालय, वसई रोड
+                    </p>
+                    <p className="mt-2 text-[11px] tracking-wider text-slate-500 md:text-xs">
+                        (Approved by AICTE, DTE Maharashtra and Affiliated to University of Mumbai)
+                    </p>
+                    <div className="mt-3 flex items-center gap-3">
+                        <span className="rounded-full bg-[oklch(37.9%_0.146_265.522)] px-3.5 py-1 text-[10px] font-bold tracking-widest text-white uppercase">
+                            NBA Accredited
+                        </span>
+                        <span className="text-xs font-bold text-slate-400">&bull;</span>
+                        <span className="rounded-full bg-[oklch(37.9%_0.146_265.522)] px-3.5 py-1 text-[10px] font-bold tracking-widest text-white uppercase">
+                            NAAC Accredited A+ Grade
+                        </span>
+                    </div>
+                </div>
             </div>
 
-            <div className="border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-                <div className="mx-auto flex max-w-[1280px] items-center justify-end gap-3 px-4 py-3 md:px-6 lg:justify-center lg:px-8">
-
-                    <nav className="hidden items-center justify-center gap-x-3 text-[10px] font-semibold xl:gap-x-4 xl:text-[11px] lg:flex">
-                        {navLinks.map((link) => (
-                            <a
-                                key={link.label}
-                                href={link.href}
-                                className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-1 text-slate-700 transition hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)]"
-                            >
-                                {link.label}
-                                {link.hasDropdown && <ChevronDown className="h-3 w-3" aria-hidden="true" />}
-                            </a>
-                        ))}
-                    </nav>
+            {/* ── Navigation bar ── */}
+            <div className={cn('border-b border-slate-200/80 transition-all duration-300', scrolled ? 'glass' : 'bg-white')}>
+                <div className="mx-auto flex max-w-[1340px] items-center justify-between px-4 py-2 md:px-6 lg:justify-center lg:px-8">
+                    <div className="hidden lg:block">
+                        <NavigationMenu viewport={false}>
+                            <NavigationMenuList className="gap-0.5">
+                                {navLinks.map((link) => (
+                                    <NavigationMenuItem key={link.label}>
+                                        {link.dropdownItems ? (
+                                            <>
+                                                <NavigationMenuTrigger className="h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] data-[active]:bg-[oklch(37.9%_0.146_265.522)]/5 data-[state=open]:bg-[oklch(37.9%_0.146_265.522)]/8 data-[state=open]:text-[oklch(37.9%_0.146_265.522)] xl:text-[11px]">
+                                                    {link.label}
+                                                </NavigationMenuTrigger>
+                                                <NavigationMenuContent>
+                                                    <ul className="grid w-[320px] gap-0.5 p-2">
+                                                        {link.dropdownItems.map((item) => (
+                                                            <li key={item.label}>
+                                                                <NavigationMenuLink asChild>
+                                                                    <a
+                                                                        href={item.href}
+                                                                        className="block select-none rounded-lg px-3 py-2.5 text-[13px] leading-none no-underline outline-none transition-colors hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(85.2%_0.199_91.936)]/15"
+                                                                    >
+                                                                        <span className="font-medium text-slate-700">
+                                                                            {item.label}
+                                                                        </span>
+                                                                    </a>
+                                                                </NavigationMenuLink>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </NavigationMenuContent>
+                                            </>
+                                        ) : (
+                                            <NavigationMenuLink
+                                                asChild
+                                                className={cn(
+                                                    navigationMenuTriggerStyle(),
+                                                    'h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] active:bg-[oklch(37.9%_0.146_265.522)]/5 xl:text-[11px]',
+                                                )}
+                                            >
+                                                <a href={link.href}>{link.label}</a>
+                                            </NavigationMenuLink>
+                                        )}
+                                    </NavigationMenuItem>
+                                ))}
+                            </NavigationMenuList>
+                        </NavigationMenu>
+                    </div>
 
                     <Sheet>
                         <SheetTrigger asChild>
-                            <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu">
+                            <Button variant="outline" size="icon" className="border-slate-300 lg:hidden" aria-label="Open menu">
                                 <Menu className="h-5 w-5" />
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="right" className="overflow-y-auto">
+                        <SheetContent side="right" className="w-80 overflow-y-auto">
                             <SheetHeader>
-                                <SheetTitle>Navigation</SheetTitle>
+                                <SheetTitle className="font-display text-lg text-[oklch(37.9%_0.146_265.522)]">Navigation</SheetTitle>
                             </SheetHeader>
-                            <div className="space-y-1 px-4 pb-6">
+                            <div className="space-y-0.5 px-4 pb-6">
                                 {navLinks.map((link) => (
                                     <a
                                         key={link.label}
                                         href={link.href}
-                                        className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                        className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
                                     >
                                         {link.label}
-                                        {link.hasDropdown && <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+                                        {link.hasDropdown && <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                                     </a>
                                 ))}
                             </div>
@@ -59,8 +125,11 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                 </div>
             </div>
 
-            <div className="bg-[oklch(85.2%_0.199_91.936)]/35 px-4 py-1 text-center text-xs text-slate-700 md:px-6 lg:px-8">
-                To provide technologically inspiring environment for learning.
+            {/* ── Mission ticker bar ── */}
+            <div className="overflow-hidden bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(88%_0.17_92)] to-[oklch(85.2%_0.199_91.936)] px-4 py-1.5">
+                <p className="text-center text-xs font-semibold tracking-wide text-[oklch(30%_0.14_265)]">
+                    ✦&ensp;To provide technologically inspiring environment for learning&ensp;✦&ensp;Autonomous Institute&ensp;✦&ensp;Established 1994&ensp;✦
+                </p>
             </div>
         </header>
     );

@@ -37,7 +37,7 @@ export default function Welcome() {
                 Skip to content
             </a>
 
-            <div className="min-h-screen overflow-x-hidden bg-white">
+            <div className="min-h-screen overflow-x-hidden bg-[oklch(97.5%_0.003_265)]">
                 <SiteHeader scrolled={scrolled} />
 
                 <main id="main-content">

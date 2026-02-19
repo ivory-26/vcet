@@ -1,66 +1,120 @@
-import { Globe, MapPin, Phone } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { footerMenu, footerUseful } from '@/components/welcome/data';
 
 export function FooterSection() {
     return (
-        <footer className="bg-slate-700 text-slate-100" id="footer">
-            <div className="mx-auto max-w-[1280px] px-4 py-10 md:px-6 lg:px-8">
-                <div className="grid gap-8 md:grid-cols-3">
+        <footer className="relative overflow-hidden bg-[oklch(18%_0.08_265)] text-white" id="footer">
+            {/* Top border accent */}
+            <div className="h-1 w-full bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(90%_0.15_92)] to-[oklch(85.2%_0.199_91.936)]" />
+
+            <div className="mx-auto max-w-[1340px] px-4 py-14 md:px-6 lg:px-8">
+                {/* College info row */}
+                <div className="mb-10 flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:text-left">
+                    <img
+                        src="/logo.webp"
+                        alt="VCET Logo"
+                        className="h-16 w-16 shrink-0 object-contain opacity-80"
+                    />
                     <div>
-                        <h3 className="mb-4 text-xs font-semibold tracking-[0.2em] text-white/95 uppercase">Menu</h3>
-                        <ul className="space-y-1.5 text-xs text-white/75">
+                        <h3 className="font-display text-lg font-bold text-white/95">
+                            Vidyavardhini's College of Engineering & Technology
+                        </h3>
+                        <p className="mt-1 text-sm text-white/40">
+                            Approved by AICTE, DTE Maharashtra &middot; Affiliated to University of Mumbai &middot; NBA & NAAC Accredited
+                        </p>
+                    </div>
+                </div>
+
+                {/* 3 column grid */}
+                <div className="grid gap-10 md:grid-cols-3">
+                    <div>
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                            Menu
+                        </h4>
+                        <ul className="columns-2 gap-x-6 space-y-2 text-[13px]">
                             {footerMenu.map((item) => (
                                 <li key={item}>
-                                    <a href="#" className="transition hover:text-white">
+                                    <a
+                                        href="#"
+                                        className="text-white/50 transition hover:text-[oklch(85.2%_0.199_91.936)]"
+                                    >
                                         {item}
                                     </a>
                                 </li>
                             ))}
                         </ul>
                     </div>
+
                     <div>
-                        <h3 className="mb-4 text-xs font-semibold tracking-[0.2em] text-white/95 uppercase">Useful Links</h3>
-                        <ul className="space-y-1.5 text-xs text-white/75">
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                            Useful Links
+                        </h4>
+                        <ul className="space-y-2 text-[13px]">
                             {footerUseful.map((item) => (
                                 <li key={item}>
-                                    <a href="#" className="transition hover:text-white">
+                                    <a
+                                        href="#"
+                                        className="text-white/50 transition hover:text-[oklch(85.2%_0.199_91.936)]"
+                                    >
                                         {item}
                                     </a>
                                 </li>
                             ))}
                         </ul>
                     </div>
+
                     <div>
-                        <h3 className="mb-4 text-xs font-semibold tracking-[0.2em] text-white/95 uppercase">Contact</h3>
-                        <div className="space-y-3 text-xs text-white/75">
-                            <div className="flex items-start gap-2">
-                                <MapPin className="mt-0.5 h-4 w-4 text-white/90" />
-                                <p>K.T. Marg, Varai Road (W), Dist. Palghar, Vasai, Maharashtra 401202</p>
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                            Contact Us
+                        </h4>
+                        <div className="space-y-4 text-[13px]">
+                            <div className="flex items-start gap-3">
+                                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                                    <MapPin className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                </div>
+                                <p className="text-white/55">K.T. Marg, Vasai Road (W), Dist. Palghar, Maharashtra 401202</p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Phone className="h-4 w-4 text-white/90" />
-                                <p>+91 7972019454 +91 7523815747</p>
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                                    <Phone className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                </div>
+                                <div className="space-y-1 text-white/55">
+                                    <p>+91 7972019454 / +91 7523815747</p>
+                                    <p>0250 233 8234 (6 lines)</p>
+                                </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Phone className="h-4 w-4 text-white/90" />
-                                <p>0250 233 8234 (6 lines)</p>
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                                    <Mail className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                </div>
+                                <p className="text-white/55">vcet_inbox@vcet.edu.in</p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Globe className="h-4 w-4 text-white/90" />
-                                <p>vcet_inbox@vcet.edu.in</p>
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                                    <Globe className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                </div>
+                                <a href="https://vcet.edu.in" className="text-white/55 transition hover:text-[oklch(85.2%_0.199_91.936)]">
+                                    www.vcet.edu.in
+                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <Separator className="my-6 bg-white/20" />
-
-                <div className="flex flex-col items-center justify-between gap-2 text-xs text-white/75 sm:flex-row">
-                    <p>© Copyright 2025 VCET All Rights Reserved.</p>
-                    <p>Designed by VCET</p>
+                {/* Copyright */}
+                <div className="mt-12 border-t border-white/[0.06] pt-6">
+                    <div className="flex flex-col items-center justify-between gap-3 text-xs text-white/30 sm:flex-row">
+                        <p>© Copyright 2025 VCET &middot; All Rights Reserved.</p>
+                        <p>Designed & Developed by VCET</p>
+                    </div>
                 </div>
             </div>
+
+            {/* Decorative glow in corner */}
+            <div className="pointer-events-none absolute -right-40 -bottom-40 h-[400px] w-[400px] rounded-full bg-[oklch(37.9%_0.146_265.522)]/20 blur-[120px]" />
         </footer>
     );
 }

@@ -1,36 +1,36 @@
-import { CalendarDays, ExternalLink, GraduationCap, Play } from 'lucide-react';
+import { CalendarDays, ExternalLink, FlaskConical, GraduationCap, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { exploreTags } from '@/components/welcome/data';
 
 export function ExploreSection() {
     const [tab, setTab] = useState<'video' | 'erp' | 'convocation'>('video');
     const tabs = [
-        { value: 'video', label: 'Video', icon: Play },
+        { value: 'video', label: 'Video Tour', icon: Play },
         { value: 'erp', label: 'ERP Portal', icon: CalendarDays },
         { value: 'convocation', label: 'Convocation', icon: GraduationCap },
     ] as const;
 
     return (
-        <section id="explore" className="bg-[oklch(37.9%_0.146_265.522)] py-12">
-            <div className="mx-auto max-w-[1280px] px-4 md:px-6 lg:px-8">
-                <div className="mb-7 grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
-                    <h2 className="flex items-center gap-3 text-4xl font-semibold text-white">
-                        <span className="h-8 w-1 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
-                        Explore Us
-                    </h2>
-                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-white/10 p-1">
+        <section id="explore" className="noise-overlay relative overflow-hidden bg-gradient-to-br from-[oklch(37.9%_0.146_265.522)] via-[oklch(35%_0.14_268)] to-[oklch(30%_0.13_262)] py-16 lg:py-20">
+            <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
+                {/* Header with tabs */}
+                <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                    <div className="flex items-center gap-2">
+                        <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
+                        <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">Explore Us</h2>
+                    </div>
+                    <div className="flex gap-1 rounded-2xl border border-white/10 bg-white/5 p-1.5 backdrop-blur-sm">
                         {tabs.map((item) => (
                             <Button
                                 key={item.value}
                                 type="button"
                                 variant="ghost"
                                 onClick={() => setTab(item.value)}
-                                className={`h-11 rounded-lg text-sm font-semibold ${
+                                className={`group h-11 gap-2 rounded-xl px-5 text-sm font-semibold transition-all ${
                                     tab === item.value
-                                        ? 'bg-[oklch(85.2%_0.199_91.936)] text-[oklch(37.9%_0.146_265.522)] hover:bg-[oklch(85.2%_0.199_91.936)]'
-                                        : 'text-white hover:bg-white/10 hover:text-white'
+                                        ? 'bg-[oklch(85.2%_0.199_91.936)] text-[oklch(25%_0.14_265)] shadow-lg shadow-[oklch(85.2%_0.199_91.936)]/25 hover:bg-[oklch(85.2%_0.199_91.936)]'
+                                        : 'text-white/70 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
                                 <item.icon className="h-4 w-4" />
@@ -40,35 +40,46 @@ export function ExploreSection() {
                     </div>
                 </div>
 
+                {/* Tab content */}
                 {tab === 'video' && (
-                    <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-                        <article className="overflow-hidden rounded-2xl border border-white/20">
-                            <div className="relative">
-                                <img
-                                    src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=900&h=500&fit=crop"
-                                    alt="VCET video section"
-                                    width={900}
-                                    height={500}
-                                    className="h-[340px] w-full object-cover"
-                                />
-                                <div className="absolute inset-0 bg-black/30" />
-                                <button
-                                    type="button"
-                                    aria-label="Play video"
-                                    className="absolute top-1/2 left-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[oklch(85.2%_0.199_91.936)] text-[oklch(37.9%_0.146_265.522)]"
-                                >
-                                    <Play className="ml-0.5 h-6 w-6 fill-current" />
-                                </button>
+                    <div className="animate-fadeInUp grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+                        {/* Video player */}
+                        <article className="group relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl shadow-black/20">
+                            <img
+                                src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=900&h=540&fit=crop"
+                                alt="VCET campus video tour"
+                                width={900}
+                                height={540}
+                                className="h-[360px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[oklch(20%_0.12_265)]/80 via-transparent to-[oklch(20%_0.12_265)]/20" />
+                            <button
+                                type="button"
+                                aria-label="Play campus video tour"
+                                className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[oklch(85.2%_0.199_91.936)] text-[oklch(25%_0.14_265)] shadow-xl shadow-[oklch(85.2%_0.199_91.936)]/30 transition-transform duration-300 hover:scale-110"
+                            >
+                                <Play className="ml-1 h-7 w-7 fill-current" />
+                            </button>
+                            <div className="absolute right-5 bottom-5 left-5">
+                                <p className="font-display text-lg font-bold text-white">Campus Video Tour</p>
+                                <p className="text-sm text-white/60">Discover our state-of-the-art facilities</p>
                             </div>
                         </article>
-                        <div className="grid gap-3 sm:grid-cols-2">
+
+                        {/* Explore tags grid */}
+                        <div className="grid grid-cols-2 gap-3">
                             {exploreTags.map((tag) => (
                                 <button
                                     key={tag}
                                     type="button"
-                                    className="rounded-xl border border-white/30 bg-[oklch(85.2%_0.199_91.936)]/85 px-4 py-3 text-sm font-semibold text-[oklch(37.9%_0.146_265.522)] transition hover:bg-[oklch(85.2%_0.199_91.936)]"
+                                    className="group card-lift flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4 text-left backdrop-blur-sm transition-all hover:border-[oklch(85.2%_0.199_91.936)]/30 hover:bg-[oklch(85.2%_0.199_91.936)]/10"
                                 >
-                                    {tag}
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[oklch(85.2%_0.199_91.936)]/15">
+                                        <FlaskConical className="h-4 w-4 text-[oklch(85.2%_0.199_91.936)]" />
+                                    </div>
+                                    <span className="text-sm font-semibold text-white/90 transition group-hover:text-[oklch(85.2%_0.199_91.936)]">
+                                        {tag}
+                                    </span>
                                 </button>
                             ))}
                         </div>
@@ -76,7 +87,7 @@ export function ExploreSection() {
                 )}
 
                 {tab === 'erp' && (
-                    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="animate-fadeInUp grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                         {[
                             'Student ERP Login',
                             'Faculty ERP Login',
@@ -88,32 +99,37 @@ export function ExploreSection() {
                             <a
                                 key={item}
                                 href="#"
-                                className="flex items-center justify-between rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/15"
+                                className="card-lift flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4 text-sm font-semibold text-white/90 backdrop-blur-sm transition-all hover:border-[oklch(85.2%_0.199_91.936)]/30 hover:bg-[oklch(85.2%_0.199_91.936)]/10 hover:text-[oklch(85.2%_0.199_91.936)]"
                             >
                                 {item}
-                                <ExternalLink className="h-4 w-4 opacity-80" />
+                                <ExternalLink className="h-4 w-4 opacity-50" />
                             </a>
                         ))}
                     </div>
                 )}
 
                 {tab === 'convocation' && (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Card className="border-white/20 bg-white/10 py-5 text-white shadow-none">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-lg">Convocation Highlights</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-2 text-sm text-white/85">
-                                <p>• Degree distribution for UG and PG students.</p>
-                                <p>• Industry keynote and alumni excellence awards.</p>
-                                <p>• Academic topper recognition and medal ceremony.</p>
-                                <p>• Parent and student facilitation desk support.</p>
-                            </CardContent>
-                        </Card>
-                        <div className="overflow-hidden rounded-2xl border border-white/20">
+                    <div className="animate-fadeInUp grid gap-5 md:grid-cols-2">
+                        <div className="flex flex-col justify-center rounded-3xl border border-white/10 bg-white/[0.06] p-8 backdrop-blur-sm">
+                            <h3 className="font-display mb-4 text-xl font-bold text-white">Convocation Highlights</h3>
+                            <ul className="space-y-3">
+                                {[
+                                    'Degree distribution for UG and PG students.',
+                                    'Industry keynote and alumni excellence awards.',
+                                    'Academic topper recognition and medal ceremony.',
+                                    'Parent and student facilitation desk support.',
+                                ].map((item) => (
+                                    <li key={item} className="flex items-start gap-2.5 text-sm text-white/75">
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                                        {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <div className="overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
                             <img
                                 src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=900&h=560&fit=crop"
-                                alt="Convocation"
+                                alt="Convocation ceremony"
                                 width={900}
                                 height={560}
                                 className="h-full w-full object-cover"
@@ -123,6 +139,10 @@ export function ExploreSection() {
                     </div>
                 )}
             </div>
+
+            {/* Decorative elements */}
+            <div className="pointer-events-none absolute -right-24 -bottom-24 h-[400px] w-[400px] rounded-full bg-[oklch(85.2%_0.199_91.936)]/[0.04] blur-[100px]" />
+            <div className="pointer-events-none absolute -top-32 -left-32 h-[350px] w-[350px] rounded-full bg-[oklch(50%_0.15_265)]/10 blur-[80px]" />
         </section>
     );
 }
