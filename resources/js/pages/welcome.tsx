@@ -7,6 +7,7 @@ import { GallerySection } from '@/components/welcome/gallery-section';
 import { HeroSection } from '@/components/welcome/hero-section';
 import { PlacementsSection } from '@/components/welcome/placements-section';
 import { RecruitersSection } from '@/components/welcome/recruiters-section';
+import { ProgressiveBlur } from '@/components/welcome/progressive-blur';
 import { SiteHeader } from '@/components/welcome/site-header';
 import { TestimonialsSection } from '@/components/welcome/testimonials-section';
 import { WelcomePageStyles } from '@/components/welcome/welcome-page-styles';
@@ -43,14 +44,36 @@ export default function Welcome() {
                 <main id="main-content">
                     <HeroSection />
                     <PlacementsSection />
-                    {/* Bridge: dark placements → light recruiters */}
-                    <div className="pointer-events-none relative z-10 -mt-20 h-20 bg-gradient-to-b from-[oklch(20%_0.12_265)]/45 via-[oklch(65%_0.05_265)]/16 to-[oklch(98.8%_0.002_265)]" />
+                    
+                    {/* Seamless blur boundary: dark placements ↔ light recruiters */}
+                    <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                        <ProgressiveBlur direction="center" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(22%_0.13_270)]/20 via-transparent to-[oklch(98.8%_0.002_265)]/20" />
+                    </div>
+                    
                     <RecruitersSection />
-                    {/* Bridge: light recruiters → dark achievements */}
-                    <div className="pointer-events-none relative z-10 -mt-20 h-20 bg-gradient-to-b from-[oklch(97.5%_0.003_265)] via-[oklch(62%_0.045_272)]/16 to-[oklch(18%_0.09_280)]" />
+                    
+                    {/* Seamless blur boundary: light recruiters ↔ dark achievements */}
+                    <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                        <ProgressiveBlur direction="center" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(98.8%_0.002_265)]/20 via-transparent to-[oklch(18%_0.09_280)]/20" />
+                    </div>
+                    
                     <div className="relative bg-gradient-to-b from-[oklch(18%_0.09_280)] to-[oklch(22%_0.11_265)]">
                         <AchievementsSection />
+                        
+                        {/* Seamless blur boundary: achievements ↔ explore */}
+                        <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                            <ProgressiveBlur direction="center" />
+                        </div>
+                        
                         <ExploreSection />
+                        
+                        {/* Seamless blur boundary: explore ↔ gallery */}
+                        <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                            <ProgressiveBlur direction="center" />
+                        </div>
+                        
                         <GallerySection />
                         <TestimonialsSection />
                     </div>
