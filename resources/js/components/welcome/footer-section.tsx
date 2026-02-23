@@ -1,15 +1,23 @@
 import { Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { footerMenu, footerUseful } from '@/components/welcome/data';
+import { TextHoverEffect } from '@/components/ui/text-hover-effect';
+import Aurora from '@/components/Aurora';
 
 export function FooterSection() {
     return (
-        <footer className="relative overflow-hidden bg-[oklch(18%_0.08_265)] text-white" id="footer">
-            {/* Top border accent */}
-            <div className="h-1 w-full bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(90%_0.15_92)] to-[oklch(85.2%_0.199_91.936)]" />
+        <footer className="relative min-h-[50vh] flex flex-col justify-between overflow-hidden bg-[oklch(14%_0.08_270)] text-white" id="footer">
+            {/* Aurora Background Shader - Flipped colors and inverted Y-axis for footer */}
+            <div className="pointer-events-none absolute inset-0 z-0 opacity-40 scale-y-[-1]">
+                <Aurora colorStops={["#080c6d", "#1a0a50", "#5227FF"]} blend={0.8} amplitude={1.1} speed={0.4} />
+            </div>
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[oklch(10%_0.05_270)] via-transparent to-transparent" />
 
-            <div className="mx-auto max-w-[1340px] px-4 py-14 md:px-6 lg:px-8">
+            {/* Top border accent */}
+            <div className="h-1 w-full bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(90%_0.15_92)] to-[oklch(85.2%_0.199_91.936)] relative z-20" />
+
+            <div className="mx-auto max-w-[1340px] px-4 py-14 md:px-6 lg:px-8 relative z-20">
                 {/* College info row */}
-                <div className="mb-10 flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:text-left">
+                <div className="mb-10 flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:text-left relative z-10">
                     <img
                         src="/logo.webp"
                         alt="VCET Logo"
@@ -26,7 +34,7 @@ export function FooterSection() {
                 </div>
 
                 {/* 3 column grid */}
-                <div className="grid gap-10 md:grid-cols-3">
+                <div className="grid gap-10 md:grid-cols-3 relative z-10">
                     <div>
                         <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
                             <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
@@ -104,12 +112,17 @@ export function FooterSection() {
                     </div>
                 </div>
 
-                {/* Copyright */}
-                <div className="mt-12 border-t border-white/[0.06] pt-6">
-                    <div className="flex flex-col items-center justify-between gap-3 text-xs text-white/30 sm:flex-row">
-                        <p>© Copyright 2025 VCET &middot; All Rights Reserved.</p>
-                        <p>Designed & Developed by VCET</p>
+                {/* Text Hover Effect for VCET */}
+                <div className="mt-8 w-full border-t border-white/[0.06] relative z-20">
+                    <div className="w-full relative z-10">
+                        <TextHoverEffect text="VCET" />
                     </div>
+                </div>
+
+                {/* Copyright */}
+                <div className="border-t border-white/[0.06] flex flex-col items-center justify-between gap-3 pt-6 pb-6 text-xs text-white/30 sm:flex-row relative z-20">
+                    <p>© Copyright 2025 VCET &middot; All Rights Reserved.</p>
+                    <p>Designed & Developed by VCET</p>
                 </div>
             </div>
 
