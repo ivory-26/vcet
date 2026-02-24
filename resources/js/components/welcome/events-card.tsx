@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { events } from '@/components/welcome/data';
 
@@ -28,7 +28,7 @@ export function EventsCard() {
                 </div>
                 <h3 className="font-display text-[15px] font-bold"><mark className="rounded-sm bg-[oklch(85.2%_0.199_91.936)]/30 px-1.5 py-0.5 text-white">Upcoming Events</mark></h3>
             </div>
-            <div ref={scrollRef} className="scrollbar-thin h-[320px] flex-1 space-y-1.5 overflow-y-auto p-3 lg:h-[380px]">
+            <div ref={scrollRef} className="scrollbar-thin flex-1 space-y-1.5 overflow-y-auto p-3">
                 {events.map((event, index) => (
                     <a
                         key={index}
@@ -48,16 +48,6 @@ export function EventsCard() {
                     </a>
                 ))}
             </div>
-            <div className="mt-auto border-t border-white/10 px-5 py-3">
-                <a
-                    href="#"
-                    className="group inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[oklch(85.2%_0.199_91.936)] uppercase transition hover:text-[oklch(92%_0.15_92)]"
-                >
-                    View All Upcoming Events
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </a>
-            </div>
         </div>
     );
 }
-
