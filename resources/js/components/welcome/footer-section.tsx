@@ -28,7 +28,7 @@ export function FooterSection() {
                             Vidyavardhini's College of Engineering & Technology
                         </h3>
                         <p className="mt-1 text-sm text-white/40">
-                            Approved by AICTE, DTE Maharashtra &middot; Affiliated to University of Mumbai &middot; NBA & NAAC Accredited
+                            Approved by AICTE, DTE Maharashtra &middot;and Autonomous Institute Affiliated to University of Mumbai &middot; NBA & NAAC Accredited
                         </p>
                     </div>
                 </div>
