@@ -5,7 +5,7 @@ import { remarkableAchievements } from './achievements-data';
 
 export function AchievementsSection() {
     return (
-        <section id="achievements" className="relative overflow-hidden py-16 lg:py-24">
+        <section id="achievements" className="relative py-12 lg:py-16">
             <div className="mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-6 flex items-center gap-2">
@@ -20,7 +20,7 @@ export function AchievementsSection() {
             </div>
 
             {/* Circular Gallery — full-width canvas */}
-            <div className="h-[500px] w-full lg:h-[600px]">
+            <div className="h-[650px] w-full lg:h-[750px]">
                 <CircularGallery
                     items={remarkableAchievements}
                     bend={3}
@@ -32,3 +32,4 @@ export function AchievementsSection() {
         </section>
     );
 }
+

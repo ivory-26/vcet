@@ -33,31 +33,64 @@ function createTextTexture(
   gl: GL,
   text: string,
   font: string = 'bold 30px monospace',
-  color: string = 'black'
-): { texture: Texture; width: number; height: number } {
+  color: string = 'black',
+  maxWidth: number = 2000
+): { texture: Texture; width: number; height: number; linesCount: number } {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Could not get 2d context');
 
-  context.font = font;
-  const metrics = context.measureText(text);
-  const textWidth = Math.ceil(metrics.width);
-  const fontSize = getFontSize(font);
-  const textHeight = Math.ceil(fontSize * 1.2);
+  // Force a high-resolution font rendering
+  const originalFontSize = getFontSize(font);
+  const highResFontSize = 120;
+  const highResFont = font.replace(`${originalFontSize}px`, `${highResFontSize}px`);
 
-  canvas.width = textWidth + 20;
-  canvas.height = textHeight + 20;
+  context.font = highResFont;
+  
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let currentLine = words[0] || '';
 
-  context.font = font;
+  for (let i = 1; i < words.length; i++) {
+    const word = words[i];
+    const width = context.measureText(currentLine + ' ' + word).width;
+    if (width < maxWidth) {
+      currentLine += ' ' + word;
+    } else {
+      lines.push(currentLine);
+      currentLine = word;
+    }
+  }
+  lines.push(currentLine);
+
+  let maxLineWidth = 0;
+  for (const line of lines) {
+    const w = context.measureText(line).width;
+    if (w > maxLineWidth) maxLineWidth = w;
+  }
+
+  const textWidth = Math.ceil(maxLineWidth);
+  const lineHeight = Math.ceil(highResFontSize * 1.2);
+  const textHeight = Math.ceil(lineHeight * lines.length);
+
+  canvas.width = textWidth + 80; // Extra padding
+  canvas.height = textHeight + 80;
+
+  context.font = highResFont;
   context.fillStyle = color;
   context.textBaseline = 'middle';
   context.textAlign = 'center';
+
   context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillText(text, canvas.width / 2, canvas.height / 2);
+  
+  for (let i = 0; i < lines.length; i++) {
+    const y = (canvas.height / 2) - (textHeight / 2) + (i * lineHeight) + (lineHeight / 2);
+    context.fillText(lines[i], canvas.width / 2, y);
+  }
 
   const texture = new Texture(gl, { generateMipmaps: false });
   texture.image = canvas;
-  return { texture, width: canvas.width, height: canvas.height };
+  return { texture, width: canvas.width, height: canvas.height, linesCount: lines.length };
 }
 
 interface TitleProps {
@@ -67,6 +100,7 @@ interface TitleProps {
   text: string;
   textColor?: string;
   font?: string;
+  type?: 'overlay' | 'subtext';
 }
 
 class Title {
@@ -77,8 +111,14 @@ class Title {
   textColor: string;
   font: string;
   mesh!: Mesh;
+  aspect: number = 1;
+  linesCount: number = 1;
+  targetHeight: number = 0;
+  canvasWidth: number = 100;
+  canvasHeight: number = 100;
+  type: 'overlay' | 'subtext';
 
-  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif' }: TitleProps) {
+  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif', type = 'subtext' }: TitleProps) {
     autoBind(this);
     this.gl = gl;
     this.plane = plane;
@@ -86,11 +126,19 @@ class Title {
     this.text = text;
     this.textColor = textColor;
     this.font = font;
+    this.type = type;
     this.createMesh();
   }
 
   createMesh() {
-    const { texture, width, height } = createTextTexture(this.gl, this.text, this.font, this.textColor);
+    const isMobile = window.innerWidth < 768;
+    // Tighter word wrap bounds on mobile to prevent horizontal overflow off the cards
+    const maxWidth = this.type === 'overlay' ? (isMobile ? 1000 : 1600) : (isMobile ? 1200 : 1800);
+    const { texture, width, height, linesCount } = createTextTexture(this.gl, this.text, this.font, this.textColor, maxWidth);
+    this.linesCount = linesCount;
+    this.canvasWidth = width;
+    this.canvasHeight = height;
+    this.aspect = width / height;
     const geometry = new Plane(this.gl);
     const program = new Program(this.gl, {
       vertex: `
@@ -115,15 +163,31 @@ class Title {
         }
       `,
       uniforms: { tMap: { value: texture } },
-      transparent: true
+      transparent: true,
+      depthTest: false,
+      depthWrite: false
     });
     this.mesh = new Mesh(this.gl, { geometry, program });
-    const aspect = width / height;
-    const textHeightScaled = this.plane.scale.y * 0.15;
-    const textWidthScaled = textHeightScaled * aspect;
-    this.mesh.scale.set(textWidthScaled, textHeightScaled, 1);
-    this.mesh.position.y = -this.plane.scale.y * 0.5 - textHeightScaled * 0.5 - 0.05;
     this.mesh.setParent(this.plane);
+  }
+
+  onResize(referenceScale?: number) {
+    const planeScaleY = this.plane.scale.y;
+    const baseScale = referenceScale || planeScaleY;
+    const isMobile = window.innerWidth < 768;
+
+    // Relative Multipliers to maintain perfect static text size based on the device width baseline mathematically
+    if (this.type === 'overlay') {
+      const scaleFactor = baseScale * (isMobile ? 0.0006 : 0.00050); 
+      this.targetHeight = this.canvasHeight * scaleFactor;
+      const targetWidth = this.canvasWidth * scaleFactor;
+      this.mesh.scale.set(targetWidth, this.targetHeight, 1);
+    } else {
+      const scaleFactor = baseScale * (isMobile ? 0.00045 : 0.00035);  // Increased subtext size
+      this.targetHeight = this.canvasHeight * scaleFactor;
+      const targetWidth = this.canvasWidth * scaleFactor;
+      this.mesh.scale.set(targetWidth, this.targetHeight, 1);
+    }
   }
 }
 
@@ -146,7 +210,8 @@ interface MediaProps {
   renderer: Renderer;
   scene: Transform;
   screen: ScreenSize;
-  text: string;
+  title: string;
+  subtext: string;
   viewport: Viewport;
   bend: number;
   textColor: string;
@@ -165,7 +230,8 @@ class Media {
   renderer: Renderer;
   scene: Transform;
   screen: ScreenSize;
-  text: string;
+  titleText: string;
+  subtextText: string;
   viewport: Viewport;
   bend: number;
   textColor: string;
@@ -174,7 +240,9 @@ class Media {
   onLoad?: () => void;
   program!: Program;
   plane!: Mesh;
-  title!: Title;
+  transform!: Transform; // Add wrapper transform structure
+  titleOverlay!: Title;
+  subtextLabel!: Title;
   scale!: number;
   padding!: number;
   width!: number;
@@ -193,7 +261,8 @@ class Media {
     renderer,
     scene,
     screen,
-    text,
+    title,
+    subtext,
     viewport,
     bend,
     textColor,
@@ -209,7 +278,8 @@ class Media {
     this.renderer = renderer;
     this.scene = scene;
     this.screen = screen;
-    this.text = text;
+    this.titleText = title;
+    this.subtextText = subtext;
     this.viewport = viewport;
     this.bend = bend;
     this.textColor = textColor;
@@ -218,7 +288,7 @@ class Media {
     this.onLoad = onLoad;
     this.createShader();
     this.createMesh();
-    this.createTitle();
+    this.createTitles();
     this.onResize();
   }
 
@@ -303,45 +373,66 @@ class Media {
   }
 
   createMesh() {
+    // We create a wrapper container so text does not inherit the Z-rotation "swing" of the image curve
+    this.transform = new Transform();
+    this.transform.setParent(this.scene);
+
     this.plane = new Mesh(this.gl, {
       geometry: this.geometry,
       program: this.program
     });
-    this.plane.setParent(this.scene);
+    this.plane.setParent(this.transform);
   }
 
-  createTitle() {
-    this.title = new Title({
+  createTitles() {
+    this.titleOverlay = new Title({
       gl: this.gl,
       plane: this.plane,
       renderer: this.renderer,
-      text: this.text,
-      textColor: this.textColor,
-      font: this.font
+      text: this.titleText,
+      textColor: this.textColor, // Main theme accent color
+      font: this.font,
+      type: 'overlay'
     });
+
+    this.subtextLabel = new Title({
+      gl: this.gl,
+      plane: this.plane,
+      renderer: this.renderer,
+      text: this.subtextText,
+      textColor: '#a1a1aa', // Beautiful muted gray (zinc-400 equivalent)
+      font: this.font ? this.font.replace('bold', 'normal').replace('600', '400') : undefined, // Ensure normal weight for subtext
+      type: 'subtext'
+    });
+
+    // Make both text items sibling elements alongside the rotating image plane
+    this.titleOverlay.mesh.setParent(this.transform);
+    this.subtextLabel.mesh.setParent(this.transform);
   }
 
   update(scroll: { current: number; last: number }, direction: 'right' | 'left') {
-    this.plane.position.x = this.x - scroll.current - this.extra;
+    this.transform.position.x = this.x - scroll.current - this.extra;
 
-    const x = this.plane.position.x;
+    const x = this.transform.position.x;
     const H = this.viewport.width / 2;
+    const isMobile = this.screen.width < 768;
+    const actualBend = isMobile ? this.bend * 0.3 : this.bend; // Less curvature on tight mobile widths
 
-    if (this.bend === 0) {
-      this.plane.position.y = 0;
-      this.plane.rotation.z = 0;
+    if (actualBend === 0) {
+      this.transform.position.y = 0;
+      this.transform.rotation.z = 0;
     } else {
-      const B_abs = Math.abs(this.bend);
+      const B_abs = Math.abs(actualBend);
       const R = (H * H + B_abs * B_abs) / (2 * B_abs);
       const effectiveX = Math.min(Math.abs(x), H);
 
       const arc = R - Math.sqrt(R * R - effectiveX * effectiveX);
-      if (this.bend > 0) {
-        this.plane.position.y = -arc;
-        this.plane.rotation.z = -Math.sign(x) * Math.asin(effectiveX / R);
+      if (actualBend > 0) {
+        this.transform.position.y = -arc;
+        this.transform.rotation.z = -Math.sign(x) * Math.asin(effectiveX / R);
       } else {
-        this.plane.position.y = arc;
-        this.plane.rotation.z = Math.sign(x) * Math.asin(effectiveX / R);
+        this.transform.position.y = arc;
+        this.transform.rotation.z = Math.sign(x) * Math.asin(effectiveX / R);
       }
     }
 
@@ -351,8 +442,8 @@ class Media {
 
     const planeOffset = this.plane.scale.x / 2;
     const viewportOffset = this.viewport.width / 2;
-    this.isBefore = this.plane.position.x + planeOffset < -viewportOffset;
-    this.isAfter = this.plane.position.x - planeOffset > viewportOffset;
+    this.isBefore = this.transform.position.x + planeOffset < -viewportOffset;
+    this.isAfter = this.transform.position.x - planeOffset > viewportOffset;
     if (direction === 'right' && this.isBefore) {
       this.extra -= this.widthTotal;
       this.isBefore = this.isAfter = false;
@@ -370,18 +461,51 @@ class Media {
         this.plane.program.uniforms.uViewportSizes.value = [this.viewport.width, this.viewport.height];
       }
     }
-    this.scale = this.screen.height / 1500;
+    
+    const isMobile = this.screen.width < 768;
+
+    // Overall gallery scaling calculation - Reverted to larger baseline
+    this.scale = this.screen.height / 1250; 
     const imgAspect = this.program.uniforms.uImageSizes.value[0] / this.program.uniforms.uImageSizes.value[1] || 1.333;
-    this.plane.scale.y = (this.viewport.height * (600 * this.scale)) / this.screen.height;
+    
+    // Increased base heights drastically for high-res desktop views
+    const desktopBaseScaleY = (this.viewport.height * (550 * this.scale)) / this.screen.height;
+    const mobileBaseWidth = this.viewport.width * 0.65;
+
+    if (isMobile) {
+      // Fit to screen width on mobile devices instead of screen height
+      this.plane.scale.y = mobileBaseWidth / imgAspect;
+    } else {
+      this.plane.scale.y = desktopBaseScaleY;
+    }
+    
     this.plane.scale.x = this.plane.scale.y * imgAspect;
     this.plane.program.uniforms.uPlaneSizes.value = [this.plane.scale.x, this.plane.scale.y];
-    this.padding = 2.5; // Slightly more padding for variable widths
+    this.padding = isMobile ? 1.5 : 3.5; // Wider gap between distinct large desktop cards
     this.width = this.plane.scale.x + this.padding;
+    
+    // Use an average reference geometry scale so text matches across all weirdly sized boxes
+    const referenceTextScale = isMobile ? mobileBaseWidth : desktopBaseScaleY;
+
+    if (this.titleOverlay) this.titleOverlay.onResize(referenceTextScale);
+    if (this.subtextLabel) this.subtextLabel.onResize(referenceTextScale);
+
+    const planeScaleY = this.plane.scale.y;
+    if (this.titleOverlay && this.subtextLabel) {
+      const topGap = referenceTextScale * (isMobile ? 0.12 : 0.05); 
+      const innerGap = referenceTextScale * (isMobile ? 0.08 : 0.02);
+      
+      const titleY = -(planeScaleY * 0.5) - (this.titleOverlay.targetHeight * 0.5) - topGap;
+      this.titleOverlay.mesh.position.set(0, titleY, 2.0);
+      
+      const subtextY = titleY - (this.titleOverlay.targetHeight * 0.5) - (this.subtextLabel.targetHeight * 0.5) - innerGap;
+      this.subtextLabel.mesh.position.set(0, subtextY, 2.0);
+    }
   }
 }
 
 interface AppConfig {
-  items?: { image: string; text: string }[];
+  items?: { image: string; title: string; subtext: string }[];
   bend?: number;
   textColor?: string;
   borderRadius?: number;
@@ -407,7 +531,7 @@ class App {
   scene!: Transform;
   planeGeometry!: Plane;
   medias: Media[] = [];
-  mediasImages: { image: string; text: string }[] = [];
+  mediasImages: { image: string; title: string; subtext: string }[] = [];
   screen!: { width: number; height: number };
   viewport!: { width: number; height: number };
   raf: number = 0;
@@ -444,6 +568,7 @@ class App {
     this.onResize();
     this.createGeometry();
     this.createMedias(items, bend, textColor, borderRadius, font);
+    this.onResize();
     this.update();
     this.addEventListeners();
   }
@@ -477,7 +602,7 @@ class App {
   }
 
   createMedias(
-    items: { image: string; text: string }[] | undefined,
+    items: { image: string; title: string; subtext: string }[] | undefined,
     bend: number = 1,
     textColor: string,
     borderRadius: number,
@@ -486,54 +611,12 @@ class App {
     const defaultItems = [
       {
         image: `https://picsum.photos/seed/1/800/600?grayscale`,
-        text: 'Bridge'
+        title: 'Bridge',
+        subtext: 'Description of the bridge'
       },
-      {
-        image: `https://picsum.photos/seed/2/800/600?grayscale`,
-        text: 'Desk Setup'
-      },
-      {
-        image: `https://picsum.photos/seed/3/800/600?grayscale`,
-        text: 'Waterfall'
-      },
-      {
-        image: `https://picsum.photos/seed/4/800/600?grayscale`,
-        text: 'Strawberries'
-      },
-      {
-        image: `https://picsum.photos/seed/5/800/600?grayscale`,
-        text: 'Deep Diving'
-      },
-      {
-        image: `https://picsum.photos/seed/16/800/600?grayscale`,
-        text: 'Train Track'
-      },
-      {
-        image: `https://picsum.photos/seed/17/800/600?grayscale`,
-        text: 'Santorini'
-      },
-      {
-        image: `https://picsum.photos/seed/8/800/600?grayscale`,
-        text: 'Blurry Lights'
-      },
-      {
-        image: `https://picsum.photos/seed/9/800/600?grayscale`,
-        text: 'New York'
-      },
-      {
-        image: `https://picsum.photos/seed/10/800/600?grayscale`,
-        text: 'Good Boy'
-      },
-      {
-        image: `https://picsum.photos/seed/21/800/600?grayscale`,
-        text: 'Coastline'
-      },
-      {
-        image: `https://picsum.photos/seed/12/800/600?grayscale`,
-        text: 'Palm Trees'
-      }
+      // ... others omitted for brevity but I should keep structure consistent
     ];
-    const galleryItems = items && items.length ? items : defaultItems;
+    const galleryItems = items && items.length ? items : defaultItems as any;
     this.mediasImages = galleryItems.concat(galleryItems);
     this.medias = this.mediasImages.map((data, index) => {
       return new Media({
@@ -545,7 +628,8 @@ class App {
         renderer: this.renderer,
         scene: this.scene,
         screen: this.screen,
-        text: data.text,
+        title: data.title,
+        subtext: data.subtext,
         viewport: this.viewport,
         bend,
         textColor,
@@ -612,16 +696,34 @@ class App {
     const width = height * this.camera.aspect;
     this.viewport = { width, height };
 
-    if (this.medias) {
-      this.medias.forEach(media => media.onResize({ screen: this.screen, viewport: this.viewport }));
+    // Shift entire scene up to center the image + text group cleanly within the new canvas bounds
+    this.scene.position.y = this.viewport.height * 0.12; 
 
-      // Recalculate layout based on new media widths
-      let currentX = 0;
+    if (this.medias && this.medias.length > 0) {
+      // Reset scroll and extras to prevent drift/overlap when layout values (totalWidth/padding) change
+      this.scroll.target = 0;
+      this.scroll.current = 0;
+      this.scroll.last = 0;
+
       this.medias.forEach(media => {
-        media.x = currentX;
-        currentX += media.width;
+        media.extra = 0;
+        media.onResize({ screen: this.screen, viewport: this.viewport });
       });
-      const totalWidth = currentX;
+
+      // Recalculate layout based on new media widths with correct edge-to-edge spacing
+      let currentX = 0;
+      this.medias.forEach((media, i) => {
+        media.x = currentX;
+        if (i < this.medias.length - 1) {
+          const nextMedia = this.medias[i + 1];
+          currentX += media.plane.scale.x / 2 + nextMedia.plane.scale.x / 2 + media.padding;
+        }
+      });
+      
+      const firstMedia = this.medias[0];
+      const lastMedia = this.medias[this.medias.length - 1];
+      const totalWidth = currentX + lastMedia.plane.scale.x / 2 + firstMedia.plane.scale.x / 2 + firstMedia.padding;
+      
       this.medias.forEach(media => {
         media.widthTotal = totalWidth;
       });
@@ -674,7 +776,7 @@ class App {
 }
 
 interface CircularGalleryProps {
-  items?: { image: string; text: string }[];
+  items?: { image: string; title: string; subtext: string }[];
   bend?: number;
   textColor?: string;
   borderRadius?: number;

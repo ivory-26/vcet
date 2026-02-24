@@ -134,7 +134,7 @@ function ContentAwareSpotlight({
 
         const spotlight = document.createElement('div');
         spotlight.style.cssText = `
-            position:fixed; width:700px; height:700px; border-radius:50%;
+            position:fixed; width:450px; height:450px; border-radius:50%;
             pointer-events:none; z-index:200; opacity:0;
             transform:translate(-50%,-50%); mix-blend-mode:screen;
         `;
@@ -182,7 +182,7 @@ function ContentAwareSpotlight({
                 // per-card border glow tracking
                 const relX = ((e.clientX - cr.left) / cr.width) * 100;
                 const relY = ((e.clientY - cr.top) / cr.height) * 100;
-                const intensity = edgeDist <= 100 ? 1 : edgeDist <= 280 ? (280 - edgeDist) / 180 : 0;
+                const intensity = edgeDist <= 50 ? 1 : edgeDist <= 200 ? (200 - edgeDist) / 150 : 0;
 
                 const el = card as HTMLElement;
                 el.style.setProperty('--glow-x', `${relX}%`);
@@ -191,14 +191,14 @@ function ContentAwareSpotlight({
             });
 
             spot.style.background = `radial-gradient(circle,
-                rgba(${nearestColor}, 0.14) 0%,
-                rgba(${nearestColor}, 0.07) 20%,
-                rgba(${nearestColor}, 0.03) 35%,
+                rgba(${nearestColor}, 0.08) 0%,
+                rgba(${nearestColor}, 0.04) 20%,
+                rgba(${nearestColor}, 0.01) 35%,
                 transparent 55%)`;
 
             gsap.to(spot, { left: e.clientX, top: e.clientY, duration: 0.08, ease: 'none' });
 
-            const opacity = minDist <= 100 ? 1 : minDist <= 320 ? (320 - minDist) / 220 : 0;
+            const opacity = minDist <= 50 ? 1 : minDist <= 200 ? (200 - minDist) / 150 : 0;
             gsap.to(spot, { opacity, duration: 0.2, ease: 'power2.out' });
         };
 
@@ -225,11 +225,9 @@ function ContentAwareSpotlight({
 
 function GalleryCard({
     image,
-    index,
     glowColor,
 }: {
     image: (typeof galleryImages)[0];
-    index: number;
     glowColor: string;
 }) {
     const cardRef = useRef<HTMLDivElement>(null);
@@ -319,14 +317,10 @@ function GalleryCard({
         };
     }, [glowColor]);
 
-    const isFeature = index === 0;
-
     return (
         <div
             ref={cardRef}
-            className={`gallery-bento-card group relative cursor-pointer overflow-hidden rounded-2xl border border-white/[0.08] bg-[oklch(12%_0.02_265)] transition-shadow duration-300 ${
-                isFeature ? 'sm:col-span-2 sm:row-span-2' : ''
-            }`}
+            className="gallery-bento-card group relative cursor-pointer overflow-hidden rounded-2xl border border-white/[0.08] bg-[oklch(12%_0.02_265)] transition-[box-shadow,transform] duration-300 w-[280px] sm:w-[380px] h-[200px] sm:h-[260px] shrink-0"
             style={{ '--card-glow': glowColor } as React.CSSProperties}
         >
             <img
@@ -336,9 +330,7 @@ function GalleryCard({
                 width={800}
                 height={600}
                 loading="lazy"
-                className={`w-full object-cover transition-transform duration-700 group-hover:scale-110 ${
-                    isFeature ? 'h-full min-h-[300px]' : 'h-60'
-                }`}
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
 
             {/* Gradient overlay on hover */}
@@ -347,12 +339,12 @@ function GalleryCard({
             {/* Caption bar on hover */}
             <div className="absolute right-4 bottom-4 left-4 z-20 flex translate-y-3 items-center gap-2.5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                 <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl shadow-lg"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl shadow-lg shrink-0"
                     style={{ backgroundColor: `rgba(${glowColor}, 0.85)` }}
                 >
                     <Camera className="h-4 w-4 text-white" />
                 </div>
-                <p className="text-sm font-semibold text-white drop-shadow-lg">{image.caption}</p>
+                <p className="text-sm font-semibold text-white drop-shadow-lg line-clamp-1">{image.caption}</p>
             </div>
         </div>
     );
@@ -361,12 +353,29 @@ function GalleryCard({
 /* ────────────────── main section ────────────────── */
 
 export function GallerySection() {
-    const gridRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
     const colors = useImageColors(galleryImages);
 
+    // Duplicate logic for seamless marquee
+    const marqueeRows = [
+        { items: [...galleryImages, ...galleryImages, ...galleryImages], direction: 'marquee-left' },
+        { items: [...galleryImages].reverse().concat([...galleryImages].reverse(), [...galleryImages].reverse()), direction: 'marquee-right' }
+    ];
+
+    // Card colors needs to match the total number of cards in the container to properly work with ContentAwareSpotlight
+    // Or we just rely on nearestColor working correctly if we map it properly.
+    // Wait, the ContentAwareSpotlight maps 'cardColors[i]' by DOM Node list index.
+    // So we need to provide a single flattened array of all colors for all duplicated items.
+    
+    // Build the mapped colors array
+    const row1Colors = [...colors, ...colors, ...colors];
+    const revColors = [...colors].reverse();
+    const row2Colors = [...revColors, ...revColors, ...revColors];
+    const allColors = [...row1Colors, ...row2Colors];
+
     return (
-        <section id="gallery" className="relative overflow-hidden py-16 lg:py-24">
-            {/* Per-card content-aware border glow */}
+        <section id="gallery" className="relative overflow-hidden py-10 lg:py-16">
+            {/* Per-card content-aware border glow & Marquee animations */}
             <style>{`
                 .gallery-bento-card {
                     --glow-x: 50%;
@@ -377,11 +386,11 @@ export function GallerySection() {
                     content: '';
                     position: absolute;
                     inset: 0;
-                    padding: 3px;
+                    padding: 2px;
                     background: radial-gradient(
-                        300px circle at var(--glow-x) var(--glow-y),
-                        rgba(var(--card-glow), calc(var(--glow-intensity) * 0.85)) 0%,
-                        rgba(var(--card-glow), calc(var(--glow-intensity) * 0.4)) 35%,
+                        200px circle at var(--glow-x) var(--glow-y),
+                        rgba(var(--card-glow), calc(var(--glow-intensity) * 0.6)) 0%,
+                        rgba(var(--card-glow), calc(var(--glow-intensity) * 0.2)) 35%,
                         transparent 65%
                     );
                     border-radius: inherit;
@@ -394,28 +403,70 @@ export function GallerySection() {
                 }
                 .gallery-bento-card:hover {
                     box-shadow:
-                        0 8px 40px rgba(var(--card-glow), 0.25),
-                        0 0 60px rgba(var(--card-glow), 0.1);
+                        0 8px 30px rgba(var(--card-glow), 0.15),
+                        0 0 40px rgba(var(--card-glow), 0.05);
+                }
+                
+                .marquee-row {
+                    display: flex;
+                    gap: 1.5rem;
+                    width: max-content;
+                }
+                
+                .marquee-left {
+                    animation: scroll-left 50s linear infinite;
+                }
+                
+                .marquee-right {
+                    animation: scroll-right 50s linear infinite;
+                }
+                
+                /* Pause on hover */
+                .marquee-row:hover {
+                    animation-play-state: paused;
+                }
+
+                @keyframes scroll-left {
+                    from { transform: translateX(0); }
+                    to { transform: translateX(calc(-33.333% - 0.5rem)); }
+                }
+
+                @keyframes scroll-right {
+                    from { transform: translateX(calc(-33.333% - 0.5rem)); }
+                    to { transform: translateX(0); }
                 }
             `}</style>
 
-            <ContentAwareSpotlight gridRef={gridRef} cardColors={colors} />
+            <ContentAwareSpotlight gridRef={containerRef} cardColors={allColors} />
 
-            <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
-                <div className="mb-12 flex items-center gap-3">
+            <div className="relative z-10 mx-auto max-w-[1920px]">
+                <div className="mb-8 flex items-center gap-3 px-4 md:px-6 lg:px-8 max-w-[1340px] mx-auto">
                     <span className="h-12 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
                     <div>
                         <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">Gallery</h2>
-                        <p className="mt-1.5 text-sm text-white/40">A glimpse into life at VCET</p>
+                        <p className="mt-1 text-sm text-white/40">A glimpse into life at VCET</p>
                     </div>
                 </div>
 
-                <div ref={gridRef} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {galleryImages.map((image, index) => (
-                        <GalleryCard key={index} image={image} index={index} glowColor={colors[index]} />
+                <div ref={containerRef} className="gallery-container flex flex-col gap-4 select-none overflow-hidden relative w-full pt-2 pb-8">
+                    {marqueeRows.map((row, rowIndex) => (
+                        <div key={rowIndex} className={`marquee-row ${row.direction}`}>
+                            {row.items.map((image, index) => {
+                                // For accurate color matching we offset index based on which row this is
+                                const itemIndex = rowIndex === 0 ? index : row1Colors.length + index;
+                                return (
+                                    <GalleryCard 
+                                        key={index} 
+                                        image={image} 
+                                        glowColor={allColors[itemIndex]} 
+                                    />
+                                );
+                            })}
+                        </div>
                     ))}
                 </div>
             </div>
         </section>
     );
 }
+

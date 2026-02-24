@@ -108,6 +108,21 @@ export function FooterSection() {
                                     www.vcet.edu.in
                                 </a>
                             </div>
+
+                            {/* Embedded Map */}
+                            <div className="mt-8 overflow-hidden rounded-xl border border-white/10 shadow-lg relative z-20">
+                                <iframe
+                                    src="https://maps.google.com/maps?q=Vidyavardhini's%20College%20of%20Engineering%20and%20Technology,%20K.T.%20Marg,%20Vartak%20College%20Campus,%20Vasai%20Road%20West,%20Palghar,%20Maharashtra%20401202&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                                    width="100%"
+                                    height="200"
+                                    style={{ border: 0 }}
+                                    allowFullScreen
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    className="w-full"
+                                    title="VCET College Location"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -125,27 +140,7 @@ export function FooterSection() {
                     <p>Designed & Developed by VCET</p>
                 </div>
 
-                {/* Google Map Section */}
-                <div className="mt-8 border-t border-white/[0.06] pt-8 relative z-20">
-                    <h4 className="mb-5 flex items-center justify-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
-                        <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
-                        Find Us on Map
-                        <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
-                    </h4>
-                    <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
-                        <iframe
-                            src="https://maps.google.com/maps?q=Vidyavardhini's%20College%20of%20Engineering%20and%20Technology,%20K.T.%20Marg,%20Vartak%20College%20Campus,%20Vasai%20Road%20West,%20Palghar,%20Maharashtra%20401202&t=&z=17&ie=UTF8&iwloc=&output=embed"
-                            width="100%"
-                            height="400"
-                            style={{ border: 0 }}
-                            allowFullScreen
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="w-full"
-                            title="VCET College Location - K.T. Marg, Vartak College Campus, Vasai Road"
-                        />
-                    </div>
-                </div>
+
             </div>
 
             {/* Decorative glow in corner */}
