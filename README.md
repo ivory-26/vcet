@@ -4,7 +4,7 @@ Welcome to the VCET (Vidyavardhini's College of Engineering and Technology) web 
 
 It prioritizes a premium user experience with rich UI components using **Shadcn UI**, **Radix UI**, **Motion** (Motion for React), and **GSAP**.
 
-## 🚀 Technologies
+## Technologies
 
 ### Backend
 - **PHP 8.4**
@@ -21,7 +21,7 @@ It prioritizes a premium user experience with rich UI components using **Shadcn 
 - **Motion / GSAP** (Animations)
 - **Vite** (Bundler)
 
-## 📦 Prerequisites
+## Prerequisites
 
 Before you begin, ensure you have the following installed:
 - [PHP](https://www.php.net/) >= 8.2 (8.4 recommended)
@@ -30,7 +30,7 @@ Before you begin, ensure you have the following installed:
 - [NPM](https://www.npmjs.com/) or [Yarn](https://yarnpkg.com/)
 - Git
 
-## 🛠️ Getting Started (How to Use)
+## Getting Started (How to Use)
 
 Follow these steps to set up the project locally.
 
@@ -79,7 +79,7 @@ Follow these steps to set up the project locally.
 
    The application will be accessible at `http://localhost:8000`.
 
-## 🤝 How to Contribute
+## How to Contribute
 
 We welcome contributions! To ensure high code quality and consistency across the codebase, please follow these guidelines carefully.
 
@@ -128,7 +128,7 @@ Before contributing, please review our **[Repository Engineering & Collaboration
 5. **Submitting Changes:**
    Commit your changes with clear, descriptive messages, push to your branch, and create a Pull Request outlining your changes.
 
-## 📖 Application Architecture Overview
+## Application Architecture Overview
 
 - **`bootstrap/`**: The `app.php` file configures middleware, exception handling, and routing. `providers.php` registers custom service providers.
 - **`app/`**: Contains core Laravel backend logic—Controllers, Models, Policies.
@@ -138,6 +138,6 @@ Before contributing, please review our **[Repository Engineering & Collaboration
   - **`layouts/`**: Page layout wrappers.
 - **`routes/web.php`**: Primary entrypoint for registering Laravel routing.
 
-## 📄 License
+## License
 
 This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

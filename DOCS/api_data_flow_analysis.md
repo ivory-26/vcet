@@ -4,7 +4,7 @@ This document provides a comprehensive analysis of dynamic data interactions, in
 
 ---
 
-## 1️⃣ Dynamic Data Interactions & Data Flow
+## 1. Dynamic Data Interactions & Data Flow
 
 ### How Data Flows Between Frontend and Backend
 Since this project uses the **Laravel + Inertia.js (React)** stack, it does not rely on traditional heavily separated REST APIs for standard page interactions. Data flow occurs as follows:
@@ -21,7 +21,7 @@ Since this project uses the **Laravel + Inertia.js (React)** stack, it does not 
 
 ---
 
-## 2️⃣ Internal API Endpoint Catalog
+## 2. Internal API Endpoint Catalog
 
 Based on scanning `routes/web.php`, `routes/settings.php`, and standard **Laravel Fortify** implementations.
 
@@ -42,7 +42,7 @@ Based on scanning `routes/web.php`, `routes/settings.php`, and standard **Larave
 
 ---
 
-## 3️⃣ Frontend API Call Identifiers
+## 3. Frontend API Call Identifiers
 
 - **Inertia `<Form>` & `useForm()`:** The primary vehicle for mutating data (e.g. `ProfileController.update.form()` inside `resources/js/pages/settings/profile.tsx`).
 - **Fetch (`fetch()`):** `fetchJson(url)` utility located inside `use-two-factor-auth.ts` specifically designed to request strict JSON representations of Fortify endpoints.
@@ -51,7 +51,7 @@ Based on scanning `routes/web.php`, `routes/settings.php`, and standard **Larave
 
 ---
 
-## 4️⃣ Endpoint Categorization
+## 4. Endpoint Categorization
 
 - **Public Endpoints (No Auth Required):**
   - `GET /` (Welcome Homepage)
@@ -74,7 +74,7 @@ Based on scanning `routes/web.php`, `routes/settings.php`, and standard **Larave
 
 ---
 
-## 5️⃣ External APIs Consumed
+## 5. External APIs Consumed
 Currently, the codebase depends on minimal third-party REST integrations.
 
 - **Bunny Fonts (`fonts.bunny.net`):** Consumed via `<link>` tags in `app.blade.php`, acting as an external API for downloading the dynamic font weights.
