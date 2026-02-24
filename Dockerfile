@@ -1,9 +1,21 @@
-# Stage 1: Build assets with Node.js
-FROM node:20-alpine AS assets-builder
+# Stage 1: Build assets
+FROM php:8.4-cli AS assets-builder
+
+# Install Node.js
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
 WORKDIR /app
-COPY package*.json ./
-RUN npm install --legacy-peer-deps
 COPY . .
+
+# Install PHP dependencies first (Wayfinder needs them)
+RUN composer install --no-interaction --no-progress
+
+# Install Node dependencies and build
+RUN npm install --legacy-peer-deps
 RUN npm run build
 
 # Stage 2: PHP Application
