@@ -47,7 +47,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                         विद्यावर्धिनीचे अभियांत्रिकी आणि तंत्रज्ञान महाविद्यालय, वसई रोड
                     </p>
                     <p className="mt-3 text-xs font-semibold tracking-wider text-white/90 md:text-sm">
-                        (APPROVED BY AICTE AND AFFILIATED TO THE UNIVERSITY OF MUMBAI, NBA &amp; NAAC ACCREDITED)
+                        (AN AUTONOMOUS COLLEGE, AFFILIATED TO THE UNIVERSITY OF MUMBAI, APPROVED BY AICTE, NBA &amp; NAAC ACCREDITED)
                     </p>
                 </div>
             </div>

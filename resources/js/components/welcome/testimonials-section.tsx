@@ -143,7 +143,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
     return (
         <article
             ref={containerRef}
-            className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] transition-colors hover:border-[oklch(85.2%_0.199_91.936)]/25 hover:bg-white/[0.08]"
+            className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] transition-colors hover:border-[oklch(85.2%_0.199_91.936)]/25 hover:bg-white/[0.08]"
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
         >
@@ -155,25 +155,23 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
             />
 
             {/* Content */}
-            <div className="relative z-10 flex flex-col p-6">
-                <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-[oklch(85.2%_0.199_91.936)]/15">
-                    <Quote className="h-4 w-4 text-[oklch(85.2%_0.199_91.936)]" aria-hidden="true" />
+            <div className="relative z-10 flex h-full flex-col p-6 lg:p-8">
+                <div className="flex-grow">
+                    <p className="text-left text-[14px] font-medium leading-[1.7] text-white/80">"{item.text}"</p>
                 </div>
 
-                <p className="mb-6 text-[13px] leading-relaxed text-white/70">{item.text}</p>
-
-                <div className="mt-auto flex items-center gap-3 border-t border-white/10 pt-4">
+                <div className="mt-8 flex items-center gap-3">
                     <img
                         src={item.avatar}
                         alt={item.name}
                         width={48}
                         height={48}
                         loading="lazy"
-                        className="h-11 w-11 rounded-full border-2 border-[oklch(85.2%_0.199_91.936)]/30 object-cover"
+                        className="h-12 w-12 rounded-full border border-white/10 object-cover grayscale transition-all group-hover:grayscale-0"
                     />
-                    <div>
-                        <p className="text-sm font-bold text-white">{item.name}</p>
-                        <p className="text-[11px] text-[oklch(85.2%_0.199_91.936)]/80">{item.role}</p>
+                    <div className="flex flex-col">
+                        <p className="text-[14px] font-bold tracking-tight text-white">{item.name}</p>
+                        <p className="text-[11px] font-medium text-[oklch(85.2%_0.199_91.936)]/70">{item.role}</p>
                     </div>
                 </div>
             </div>
