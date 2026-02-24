@@ -6,8 +6,6 @@ storage/*.key
 public/build
 public/hot
 tests
-Dockerfile
-.docker
 .github
 .vscode
 .editorconfig
