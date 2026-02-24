@@ -1,6 +1,37 @@
 import { Quote } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { testimonials } from '@/components/welcome/data';
+
+import amitImg from '../../../../images/testimonials/Amit Verma.jpg';
+import anishImg from '../../../../images/testimonials/Anish Patki.jpg';
+import amritaImg from '../../../../images/testimonials/Dr Amrita M A.jpg';
+import vinitImg from '../../../../images/testimonials/Vinit Kanvinde.jpg';
+
+const alumniData = [
+    {
+        text: 'The four years at VCET has been an amazing experience. Diverse coursework gave me practical insight and confidence for industry projects.',
+        name: 'Vinit Kanvinde',
+        role: 'Network Engineer at Google',
+        avatar: vinitImg,
+    },
+    {
+        text: 'I am extremely proud to be an alumna of VCET, a very agile institution. The perseverance and growth made me resilient and prepared for my profession.',
+        name: 'Dr Amrita M A',
+        role: 'Manager Learning Studio, i-Nurture Solutions',
+        avatar: amritaImg,
+    },
+    {
+        text: 'I am a proud alumnus of this esteemed institution. Practical activities and projects developed my confidence and discipline in every challenge.',
+        name: 'Amit Verma',
+        role: 'Product and Process Manager, NDesk',
+        avatar: amitImg,
+    },
+    {
+        text: 'The journey at VCET in Instrumentation was enriching. Faculty support and practical sessions helped me grow as a professional.',
+        name: 'Anish Patki',
+        role: 'General Manager, Marketing',
+        avatar: anishImg,
+    },
+];
 
 /* ── Pixel animation (from PixelCard, centre-outward appear + shimmer) ── */
 const COLORS = ['#7dd3fc', '#60a5fa', '#818cf8', '#38bdf8'];
@@ -134,7 +165,7 @@ function usePixelAnimation(canvasRef: React.RefObject<HTMLCanvasElement | null>,
 }
 
 /* ── Alumni card ── */
-function AlumniCard({ item }: { item: (typeof testimonials)[number] }) {
+function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { onEnter, onLeave } = usePixelAnimation(canvasRef, containerRef);
@@ -192,7 +223,7 @@ export function TestimonialsSection() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                    {testimonials.map((item, i) => (
+                    {alumniData.map((item, i) => (
                         <AlumniCard key={i} item={item} />
                     ))}
                 </div>

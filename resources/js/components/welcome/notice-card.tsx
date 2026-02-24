@@ -46,7 +46,7 @@ export function NoticeCard() {
             <div className="mt-auto border-t border-white/10 px-5 py-3">
                 <a
                     href="#"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[oklch(85.2%_0.199_91.936)] uppercase transition hover:text-[oklch(92%_0.15_92)]"
+                    className="group inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[oklch(85.2%_0.199_91.936)] uppercase transition hover:text-[oklch(92%_0.15_92)]"
                 >
                     View All Notices
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

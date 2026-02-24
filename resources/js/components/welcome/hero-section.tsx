@@ -1,21 +1,16 @@
 import { EventsCard } from '@/components/welcome/events-card';
 import { NoticeCard } from '@/components/welcome/notice-card';
+import campusBg from '../../../../images/Home background/VCET-Home-1-scaled.jpg';
 
 export function HeroSection() {
     return (
         <section className="relative min-h-[520px] overflow-hidden bg-black md:min-h-[560px] lg:min-h-[600px]">
-            {/* ── Looping background video ── */}
-            <video
-                autoPlay
-                loop
-                muted
-                playsInline
+            {/* ── Background Image ── */}
+            <img
+                src={campusBg}
+                alt="VCET Campus"
                 className="absolute inset-0 h-full w-full object-cover"
-                poster="https://images.unsplash.com/photo-1562774053-701939374585?w=1400&h=800&fit=crop"
-            >
-                <source src="/video/campus.mp4" type="video/mp4" />
-            </video>
-
+            />
             {/* Dark overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
 

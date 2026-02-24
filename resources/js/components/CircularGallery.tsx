@@ -152,6 +152,7 @@ interface MediaProps {
   textColor: string;
   borderRadius?: number;
   font?: string;
+  onLoad?: () => void;
 }
 
 class Media {
@@ -170,6 +171,7 @@ class Media {
   textColor: string;
   borderRadius: number;
   font?: string;
+  onLoad?: () => void;
   program!: Program;
   plane!: Mesh;
   title!: Title;
@@ -196,7 +198,8 @@ class Media {
     bend,
     textColor,
     borderRadius = 0,
-    font
+    font,
+    onLoad
   }: MediaProps) {
     this.geometry = geometry;
     this.gl = gl;
@@ -212,6 +215,7 @@ class Media {
     this.textColor = textColor;
     this.borderRadius = borderRadius;
     this.font = font;
+    this.onLoad = onLoad;
     this.createShader();
     this.createMesh();
     this.createTitle();
@@ -256,13 +260,16 @@ class Media {
         
         void main() {
           vec2 ratio = vec2(
-            min((uPlaneSizes.x / uPlaneSizes.y) / (uImageSizes.x / uImageSizes.y), 1.0),
-            min((uPlaneSizes.y / uPlaneSizes.x) / (uImageSizes.y / uImageSizes.x), 1.0)
+            max((uPlaneSizes.x / uPlaneSizes.y) / (uImageSizes.x / uImageSizes.y), 1.0),
+            max((uPlaneSizes.y / uPlaneSizes.x) / (uImageSizes.y / uImageSizes.x), 1.0)
           );
-          vec2 uv = vec2(
-            vUv.x * ratio.x + (1.0 - ratio.x) * 0.5,
-            vUv.y * ratio.y + (1.0 - ratio.y) * 0.5
-          );
+          vec2 uv = (vUv - 0.5) * ratio + 0.5;
+          
+          // Discard outside image bounds for a clean "contain" look
+          if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+            discard;
+          }
+          
           vec4 color = texture2D(tMap, uv);
           
           float d = roundedBoxSDF(vUv - 0.5, vec2(0.5 - uBorderRadius), uBorderRadius);
@@ -290,6 +297,8 @@ class Media {
     img.onload = () => {
       texture.image = img;
       this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
+      this.onResize();
+      if (this.onLoad) this.onLoad();
     };
   }
 
@@ -353,7 +362,6 @@ class Media {
       this.isBefore = this.isAfter = false;
     }
   }
-
   onResize({ screen, viewport }: { screen?: ScreenSize; viewport?: Viewport } = {}) {
     if (screen) this.screen = screen;
     if (viewport) {
@@ -363,13 +371,12 @@ class Media {
       }
     }
     this.scale = this.screen.height / 1500;
-    this.plane.scale.y = (this.viewport.height * (900 * this.scale)) / this.screen.height;
-    this.plane.scale.x = (this.viewport.width * (700 * this.scale)) / this.screen.width;
+    const imgAspect = this.program.uniforms.uImageSizes.value[0] / this.program.uniforms.uImageSizes.value[1] || 1.333;
+    this.plane.scale.y = (this.viewport.height * (600 * this.scale)) / this.screen.height;
+    this.plane.scale.x = this.plane.scale.y * imgAspect;
     this.plane.program.uniforms.uPlaneSizes.value = [this.plane.scale.x, this.plane.scale.y];
-    this.padding = 2;
+    this.padding = 2.5; // Slightly more padding for variable widths
     this.width = this.plane.scale.x + this.padding;
-    this.widthTotal = this.width * this.length;
-    this.x = this.width * this.index;
   }
 }
 
@@ -543,7 +550,8 @@ class App {
         bend,
         textColor,
         borderRadius,
-        font
+        font,
+        onLoad: () => this.onResize()
       });
     });
   }
@@ -575,10 +583,19 @@ class App {
 
   onCheck() {
     if (!this.medias || !this.medias[0]) return;
-    const width = this.medias[0].width;
-    const itemIndex = Math.round(Math.abs(this.scroll.target) / width);
-    const item = width * itemIndex;
-    this.scroll.target = this.scroll.target < 0 ? -item : item;
+    // For variable widths, we just snap to the nearest media's x position
+    const targetX = Math.abs(this.scroll.target);
+    let closestMedia = this.medias[0];
+    let minDiff = Math.abs(targetX - closestMedia.x);
+
+    for (let i = 1; i < this.medias.length; i++) {
+      const diff = Math.abs(targetX - this.medias[i].x);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestMedia = this.medias[i];
+      }
+    }
+    this.scroll.target = this.scroll.target < 0 ? -closestMedia.x : closestMedia.x;
   }
 
   onResize() {
@@ -594,8 +611,20 @@ class App {
     const height = 2 * Math.tan(fov / 2) * this.camera.position.z;
     const width = height * this.camera.aspect;
     this.viewport = { width, height };
+
     if (this.medias) {
       this.medias.forEach(media => media.onResize({ screen: this.screen, viewport: this.viewport }));
+
+      // Recalculate layout based on new media widths
+      let currentX = 0;
+      this.medias.forEach(media => {
+        media.x = currentX;
+        currentX += media.width;
+      });
+      const totalWidth = currentX;
+      this.medias.forEach(media => {
+        media.widthTotal = totalWidth;
+      });
     }
   }
 
