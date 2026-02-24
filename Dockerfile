@@ -1,9 +1,16 @@
 # Stage 1: Build assets
 FROM php:8.4-cli AS assets-builder
 
-# Install Node.js
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs
+# Install Node.js, Git, and Unzip (required for Composer and building assets)
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    unzip \
+    libzip-dev \
+    && docker-php-ext-install zip \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
