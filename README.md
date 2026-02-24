@@ -83,6 +83,8 @@ Follow these steps to set up the project locally.
 
 We welcome contributions! To ensure high code quality and consistency across the codebase, please follow these guidelines carefully.
 
+Before contributing, please review our **[Repository Engineering & Collaboration Rules](ENGINEERING_RULES.md)** to understand our strict branching, API stability, security, and code quality requirements.
+
 ### Development Workflow
 
 1. **Create a branch:**
