@@ -2,7 +2,7 @@ import { recruitersData } from '@/components/welcome/recruiters-data';
 
 export function RecruitersSection() {
     return (
-        <section id="recruiters" className="relative overflow-hidden bg-gradient-to-b from-[oklch(98.8%_0.002_265)] to-[oklch(97.5%_0.003_265)] py-16 lg:py-20">
+        <section id="recruiters" className="relative overflow-hidden bg-linear-to-b from-[oklch(98.8%_0.002_265)] to-[oklch(97.5%_0.003_265)] py-16 lg:py-20">
             <div className="mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 <div className="mb-10 flex items-center gap-2">
                     <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />

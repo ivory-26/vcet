@@ -1,5 +1,6 @@
 import { ChevronDown, Menu } from 'lucide-react';
 import { useState } from 'react';
+import { EnquireForm } from '@/components/welcome/enquire-form';
 import { Button } from '@/components/ui/button';
 import {
     NavigationMenu,
@@ -19,21 +20,23 @@ type SiteHeaderProps = {
     scrolled: boolean;
 };
 
+
 export function SiteHeader({ scrolled }: SiteHeaderProps) {
     const [mobileOpenDropdown, setMobileOpenDropdown] = useState<string | null>(null);
+    const [isEnquireOpen, setIsEnquireOpen] = useState(false);
 
     const toggleMobileDropdown = (label: string) => {
         setMobileOpenDropdown((current) => (current === label ? null : label));
     };
 
     return (
-        <header className={cn('relative sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
+        <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
             {/* ── Main brand bar ── */}
             <div className="relative overflow-hidden bg-[oklch(14%_0.08_270)] px-4 py-5 md:px-6 lg:px-8">
                 <div className="pointer-events-none absolute inset-0 z-0">
                     <Aurora colorStops={["#1a0a50", "#080c6d", "#5227FF"]} blend={0.71} amplitude={1.0} speed={0.4} />
                 </div>
-                <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[oklch(12%_0.06_270)]/35 via-transparent to-[oklch(10%_0.05_270)]/45" />
+                <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-b from-[oklch(12%_0.06_270)]/35 via-transparent to-[oklch(10%_0.05_270)]/45" />
                 <div className="relative z-20 mx-auto flex max-w-[1340px] flex-col items-center text-center">
                     <img
                         src="/logo.webp"
@@ -62,7 +65,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                     <NavigationMenuItem key={link.label}>
                                         {link.dropdownItems ? (
                                             <>
-                                                <NavigationMenuTrigger className="h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] data-[active]:bg-[oklch(37.9%_0.146_265.522)]/5 data-[state=open]:bg-[oklch(37.9%_0.146_265.522)]/8 data-[state=open]:text-[oklch(37.9%_0.146_265.522)] xl:text-[11px]">
+                                                <NavigationMenuTrigger className="h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] data-active:bg-[oklch(37.9%_0.146_265.522)]/5 data-[state=open]:bg-[oklch(37.9%_0.146_265.522)]/8 data-[state=open]:text-[oklch(37.9%_0.146_265.522)] xl:text-[11px]">
                                                     {link.label}
                                                 </NavigationMenuTrigger>
                                                 <NavigationMenuContent>
@@ -162,11 +165,28 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
             </div>
 
             {/* ── Mission ticker bar ── */}
-            <div className="overflow-hidden bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(88%_0.17_92)] to-[oklch(85.2%_0.199_91.936)] px-4 py-1.5">
-                <p className="text-center text-xs font-semibold tracking-wide text-[oklch(30%_0.14_265)]">
+            <div className="flex items-center justify-between gap-4 bg-linear-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(88%_0.17_92)] to-[oklch(85.2%_0.199_91.936)] px-4 py-1.5 md:px-6 lg:px-8">
+                <button
+                    type="button"
+                    id="pay-fees-btn"
+                    className="shrink-0 rounded-md bg-[oklch(37.9%_0.146_265.522)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(32%_0.14_265)] active:scale-95"
+                >
+                    Pay Fees
+                </button>
+                <p className="flex-1 text-center text-xs font-semibold tracking-wide text-[oklch(30%_0.14_265)]">
                     ✦&ensp;To provide technologically inspiring environment for learning&ensp;✦&ensp;Autonomous Institute&ensp;✦&ensp;Established 1994&ensp;✦
                 </p>
+                <button
+                    type="button"
+                    id="enquire-now-btn"
+                    onClick={() => setIsEnquireOpen(true)}
+                    className="shrink-0 rounded-md bg-[oklch(37.9%_0.146_265.522)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(32%_0.14_265)] active:scale-95"
+                >
+                    Enquire Now
+                </button>
             </div>
+
+            <EnquireForm open={isEnquireOpen} onOpenChange={setIsEnquireOpen} />
         </header>
     );
 }

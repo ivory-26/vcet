@@ -143,7 +143,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
     return (
         <article
             ref={containerRef}
-            className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] transition-colors hover:border-[oklch(85.2%_0.199_91.936)]/25 hover:bg-white/[0.08]"
+            className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/4 transition-colors hover:border-[oklch(85.2%_0.199_91.936)]/25 hover:bg-white/8"
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
         >
@@ -156,7 +156,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
 
             {/* Content */}
             <div className="relative z-10 flex h-full flex-col p-6 lg:p-8">
-                <div className="flex-grow">
+                <div className="grow">
                     <p className="text-left text-[14px] font-medium leading-[1.7] text-white/80">"{item.text}"</p>
                 </div>
 
@@ -197,7 +197,7 @@ export function TestimonialsSection() {
                 </div>
             </div>
 
-            <div className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(85.2%_0.199_91.936)]/[0.03] blur-[100px]" />
+            <div className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(85.2%_0.199_91.936)]/3 blur-[100px]" />
         </section>
     );
 }

@@ -136,7 +136,7 @@ export function FooterSection() {
 
                 {/* Copyright */}
                 <div className="border-t border-white/[0.06] flex flex-col items-center justify-between gap-3 pt-6 pb-6 text-xs text-white/30 sm:flex-row relative z-20">
-                    <p>© Copyright 2025 VCET &middot; All Rights Reserved.</p>
+                    <p>© Copyright 2026 VCET &middot; All Rights Reserved.</p>
                     <p>Designed & Developed by VCET</p>
                 </div>
 

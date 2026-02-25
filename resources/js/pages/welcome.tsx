@@ -33,7 +33,7 @@ export default function Welcome() {
 
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm"
+                className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm"
             >
                 Skip to content
             </a>
@@ -48,7 +48,7 @@ export default function Welcome() {
                     {/* Seamless blur boundary: dark placements ↔ light recruiters */}
                     <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
-                        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(22%_0.13_270)]/20 via-transparent to-[oklch(98.8%_0.002_265)]/20" />
+                        <div className="absolute inset-0 bg-linear-to-b from-[oklch(22%_0.13_270)]/20 via-transparent to-[oklch(98.8%_0.002_265)]/20" />
                     </div>
                     
                     <RecruitersSection />
@@ -56,10 +56,10 @@ export default function Welcome() {
                     {/* Seamless blur boundary: light recruiters ↔ dark achievements */}
                     <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
-                        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(98.8%_0.002_265)]/20 via-transparent to-[oklch(18%_0.09_280)]/20" />
+                        <div className="absolute inset-0 bg-linear-to-b from-[oklch(98.8%_0.002_265)]/20 via-transparent to-[oklch(18%_0.09_280)]/20" />
                     </div>
                     
-                    <div className="relative bg-gradient-to-b from-[oklch(18%_0.09_280)] to-[oklch(22%_0.11_265)]">
+                    <div className="relative bg-linear-to-b from-[oklch(18%_0.09_280)] to-[oklch(22%_0.11_265)]">
                         <AchievementsSection />
                         
                         {/* Seamless blur boundary: achievements ↔ explore */}
