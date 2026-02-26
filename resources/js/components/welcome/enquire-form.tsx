@@ -27,12 +27,37 @@ const departments = [
 const courses = ['B.E.', 'M.E.', 'MBA', 'M.Sc.'];
 
 const indianStates = [
-    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
-    'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
-    'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
-    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-    'Delhi', 'Jammu & Kashmir', 'Ladakh',
+    'Andhra Pradesh',
+    'Arunachal Pradesh',
+    'Assam',
+    'Bihar',
+    'Chhattisgarh',
+    'Goa',
+    'Gujarat',
+    'Haryana',
+    'Himachal Pradesh',
+    'Jharkhand',
+    'Karnataka',
+    'Kerala',
+    'Madhya Pradesh',
+    'Maharashtra',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Odisha',
+    'Punjab',
+    'Rajasthan',
+    'Sikkim',
+    'Tamil Nadu',
+    'Telangana',
+    'Tripura',
+    'Uttar Pradesh',
+    'Uttarakhand',
+    'West Bengal',
+    'Delhi',
+    'Jammu & Kashmir',
+    'Ladakh',
 ];
 
 const emptyForm = {
@@ -87,8 +112,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                         <DialogTitle className="font-display text-xl font-bold text-white">
                             Enquire Now
                         </DialogTitle>
-                        <DialogDescription id="enquire-description" className="mt-0.5 text-sm text-white/70">
-                            Fill in your details and our admissions team will get in touch with you.
+                        <DialogDescription
+                            id="enquire-description"
+                            className="mt-0.5 text-sm text-white/70"
+                        >
+                            Fill in your details and our admissions team will
+                            get in touch with you.
                         </DialogDescription>
                     </DialogHeader>
                 </div>
@@ -98,15 +127,33 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                     {submitted ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
                             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[oklch(0.579_0.191_252)]">
-                                <svg className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                <svg
+                                    className="h-7 w-7 text-white"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M5 13l4 4L19 7"
+                                    />
                                 </svg>
                             </div>
-                            <p className="text-base font-bold text-[oklch(0.579_0.191_252)]">Thank you for your enquiry!</p>
-                            <p className="text-sm text-slate-500">Our admissions team will contact you shortly.</p>
+                            <p className="text-base font-bold text-[oklch(0.579_0.191_252)]">
+                                Thank you for your enquiry!
+                            </p>
+                            <p className="text-sm text-slate-500">
+                                Our admissions team will contact you shortly.
+                            </p>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} noValidate id="enquire-form">
+                        <form
+                            onSubmit={handleSubmit}
+                            noValidate
+                            id="enquire-form"
+                        >
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {/* Name */}
                                 <div className="sm:col-span-2">
@@ -116,7 +163,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         id="enquire-name"
                                         placeholder="Full Name *"
                                         value={form.name}
-                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                name: e.target.value,
+                                            })
+                                        }
                                         className={inputBase}
                                     />
                                 </div>
@@ -129,7 +181,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         id="enquire-email"
                                         placeholder="Email Address *"
                                         value={form.email}
-                                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                email: e.target.value,
+                                            })
+                                        }
                                         className={inputBase}
                                     />
                                 </div>
@@ -142,7 +199,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         id="enquire-mobile"
                                         placeholder="+91 Mobile Number *"
                                         value={form.mobile}
-                                        onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                mobile: e.target.value,
+                                            })
+                                        }
                                         className={inputBase}
                                     />
                                 </div>
@@ -153,12 +215,19 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         required
                                         id="enquire-state"
                                         value={form.state}
-                                        onChange={(e) => setForm({ ...form, state: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                state: e.target.value,
+                                            })
+                                        }
                                         className={selectBase}
                                     >
                                         <option value="">Select State *</option>
                                         {indianStates.map((s) => (
-                                            <option key={s} value={s}>{s}</option>
+                                            <option key={s} value={s}>
+                                                {s}
+                                            </option>
                                         ))}
                                     </select>
                                 </div>
@@ -171,7 +240,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         id="enquire-city"
                                         placeholder="City *"
                                         value={form.city}
-                                        onChange={(e) => setForm({ ...form, city: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                city: e.target.value,
+                                            })
+                                        }
                                         className={inputBase}
                                     />
                                 </div>
@@ -182,12 +256,21 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         required
                                         id="enquire-department"
                                         value={form.department}
-                                        onChange={(e) => setForm({ ...form, department: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                department: e.target.value,
+                                            })
+                                        }
                                         className={selectBase}
                                     >
-                                        <option value="">Select Department Applying For *</option>
+                                        <option value="">
+                                            Select Department Applying For *
+                                        </option>
                                         {departments.map((d) => (
-                                            <option key={d} value={d}>{d}</option>
+                                            <option key={d} value={d}>
+                                                {d}
+                                            </option>
                                         ))}
                                     </select>
                                 </div>
@@ -198,12 +281,21 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                         required
                                         id="enquire-course"
                                         value={form.course}
-                                        onChange={(e) => setForm({ ...form, course: e.target.value })}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                course: e.target.value,
+                                            })
+                                        }
                                         className={selectBase}
                                     >
-                                        <option value="">Select Course / Class *</option>
+                                        <option value="">
+                                            Select Course / Class *
+                                        </option>
                                         {courses.map((c) => (
-                                            <option key={c} value={c}>{c}</option>
+                                            <option key={c} value={c}>
+                                                {c}
+                                            </option>
                                         ))}
                                     </select>
                                 </div>
@@ -216,10 +308,18 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                     id="enquire-consent"
                                     required
                                     checked={form.authorized}
-                                    onChange={(e) => setForm({ ...form, authorized: e.target.checked })}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            authorized: e.target.checked,
+                                        })
+                                    }
                                     className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[oklch(0.579_0.191_252)]"
                                 />
-                                I authorise VCET and its representatives to Call, SMS, Email or WhatsApp me about its admission process, offers and products. This will override the registration on DND/NDNC. *
+                                I authorise VCET and its representatives to
+                                Call, SMS, Email or WhatsApp me about its
+                                admission process, offers and products. This
+                                will override the registration on DND/NDNC. *
                             </label>
 
                             {/* Submit */}

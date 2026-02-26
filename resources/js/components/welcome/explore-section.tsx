@@ -5,7 +5,13 @@ import { exploreTags } from '@/components/welcome/data';
 
 type ExploreTag = { label: string; image: string };
 
-function ExploreCard({ tag, tall = false }: { tag: ExploreTag; tall?: boolean }) {
+function ExploreCard({
+    tag,
+    tall = false,
+}: {
+    tag: ExploreTag;
+    tall?: boolean;
+}) {
     return (
         <button
             key={tag.label}
@@ -35,7 +41,7 @@ function ExploreCard({ tag, tall = false }: { tag: ExploreTag; tall?: boolean })
                 }}
             />
             {/* Label */}
-            <div className="absolute bottom-0 left-0 right-0 p-3">
+            <div className="absolute right-0 bottom-0 left-0 p-3">
                 <span className="text-xs font-bold tracking-wide text-white drop-shadow-sm md:text-[13px]">
                     {tag.label}
                 </span>
@@ -53,13 +59,18 @@ export function ExploreSection() {
     ] as const;
 
     return (
-        <section id="explore" className="relative overflow-hidden bg-white py-16 lg:py-20">
+        <section
+            id="explore"
+            className="relative overflow-hidden bg-white py-16 lg:py-20"
+        >
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header with tabs */}
                 <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-2">
                         <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(0.725_0.175_55)] to-[oklch(0.60_0.175_55)]" />
-                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">Explore Us</h2>
+                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
+                            Explore Us
+                        </h2>
                     </div>
                     <div className="flex gap-1 rounded-2xl border border-[oklch(0.579_0.191_252)]/20 bg-white/50 p-1.5 backdrop-blur-sm">
                         {tabs.map((item) => (
@@ -104,21 +115,29 @@ export function ExploreSection() {
                                     <Play className="ml-1 h-7 w-7 fill-current" />
                                 </button>
                                 <div className="absolute right-5 bottom-5 left-5">
-                                    <p className="font-display text-lg font-bold text-white">Campus Video Tour</p>
-                                    <p className="text-sm text-white/60">Discover our state-of-the-art facilities</p>
+                                    <p className="font-display text-lg font-bold text-white">
+                                        Campus Video Tour
+                                    </p>
+                                    <p className="text-sm text-white/60">
+                                        Discover our state-of-the-art facilities
+                                    </p>
                                 </div>
                             </article>
 
                             {/* Top 4 cards in 2×2 */}
-                            <div className="grid grid-cols-2 gap-4 content-start">
+                            <div className="grid grid-cols-2 content-start gap-4">
                                 {exploreTags.slice(0, 4).map((tag) => (
-                                    <ExploreCard key={tag.label} tag={tag} tall />
+                                    <ExploreCard
+                                        key={tag.label}
+                                        tag={tag}
+                                        tall
+                                    />
                                 ))}
                             </div>
                         </div>
 
                         {/* ── Bottom Row: 4 cards full width ── */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                             {exploreTags.slice(4).map((tag) => (
                                 <ExploreCard key={tag.label} tag={tag} tall />
                             ))}
@@ -151,7 +170,9 @@ export function ExploreSection() {
                 {tab === 'convocation' && (
                     <div className="animate-fadeInUp grid gap-5 md:grid-cols-2">
                         <div className="flex flex-col justify-center rounded-3xl border border-[oklch(0.579_0.191_252)]/20 bg-white/60 p-8 backdrop-blur-sm">
-                            <h3 className="font-display mb-4 text-xl font-bold text-[oklch(0.15_0.15_252)]">Convocation Highlights</h3>
+                            <h3 className="mb-4 font-display text-xl font-bold text-[oklch(0.15_0.15_252)]">
+                                Convocation Highlights
+                            </h3>
                             <ul className="space-y-3">
                                 {[
                                     'Degree distribution for UG and PG students.',
@@ -159,7 +180,10 @@ export function ExploreSection() {
                                     'Academic topper recognition and medal ceremony.',
                                     'Parent and student facilitation desk support.',
                                 ].map((item) => (
-                                    <li key={item} className="flex items-start gap-2.5 text-sm text-[oklch(0.3_0.12_252)]">
+                                    <li
+                                        key={item}
+                                        className="flex items-start gap-2.5 text-sm text-[oklch(0.3_0.12_252)]"
+                                    >
                                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[oklch(0.725_0.175_55)]" />
                                         {item}
                                     </li>

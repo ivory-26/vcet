@@ -24,11 +24,21 @@ export function EventsCard() {
         <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-3.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[oklch(85.2%_0.199_91.936)]/20">
-                    <CalendarDays className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" aria-hidden="true" />
+                    <CalendarDays
+                        className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]"
+                        aria-hidden="true"
+                    />
                 </div>
-                <h3 className="font-display text-[15px] font-bold"><mark className="rounded-sm bg-[oklch(85.2%_0.199_91.936)]/30 px-1.5 py-0.5 text-white">Upcoming Events</mark></h3>
+                <h3 className="font-display text-[15px] font-bold">
+                    <mark className="rounded-sm bg-[oklch(85.2%_0.199_91.936)]/30 px-1.5 py-0.5 text-white">
+                        Upcoming Events
+                    </mark>
+                </h3>
             </div>
-            <div ref={scrollRef} className="scrollbar-thin h-[320px] flex-1 space-y-1.5 overflow-y-auto p-3 lg:h-[380px]">
+            <div
+                ref={scrollRef}
+                className="scrollbar-thin h-[320px] flex-1 space-y-1.5 overflow-y-auto p-3 lg:h-[380px]"
+            >
                 {events.map((event, index) => (
                     <a
                         key={index}
@@ -36,10 +46,16 @@ export function EventsCard() {
                         className="group flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-3 py-3 backdrop-blur-md transition-all hover:border-white/25 hover:bg-white/15"
                     >
                         <div className="relative min-w-[56px] overflow-hidden rounded-xl border border-[oklch(85.2%_0.199_91.936)]/30 p-1.5 text-center">
-                            <p className="font-display text-lg leading-none font-bold text-[oklch(85.2%_0.199_91.936)]">{event.day}</p>
-                            <p className="mt-0.5 text-[10px] font-medium tracking-wider text-white/70 uppercase">{event.month}</p>
+                            <p className="font-display text-lg leading-none font-bold text-[oklch(85.2%_0.199_91.936)]">
+                                {event.day}
+                            </p>
+                            <p className="mt-0.5 text-[10px] font-medium tracking-wider text-white/70 uppercase">
+                                {event.month}
+                            </p>
                             <div className="mt-1 rounded-md bg-[oklch(85.2%_0.199_91.936)] px-1.5 py-0.5">
-                                <p className="text-[10px] font-extrabold text-[oklch(30%_0.14_265)]">{event.year}</p>
+                                <p className="text-[10px] font-extrabold text-[oklch(30%_0.14_265)]">
+                                    {event.year}
+                                </p>
                             </div>
                         </div>
                         <p className="pt-1 text-[13px] leading-relaxed text-white/80 transition group-hover:text-white">
@@ -60,4 +76,3 @@ export function EventsCard() {
         </div>
     );
 }
-

@@ -5,12 +5,30 @@ import { gsap } from 'gsap';
 /* ───────────────────────────── data ───────────────────────────── */
 
 const galleryImages = [
-    { src: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&h=600&fit=crop', caption: 'Campus Aerial View' },
-    { src: 'https://images.unsplash.com/photo-1523050854058-8df90110c476?w=800&h=600&fit=crop', caption: 'Research Labs' },
-    { src: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&h=600&fit=crop', caption: 'Graduation Day' },
-    { src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop', caption: 'Student Workshop' },
-    { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=600&fit=crop', caption: 'Team Collaboration' },
-    { src: 'https://images.unsplash.com/photo-1559223607-a43c990c692c?w=800&h=600&fit=crop', caption: 'Sports Festival' },
+    {
+        src: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&h=600&fit=crop',
+        caption: 'Campus Aerial View',
+    },
+    {
+        src: 'https://images.unsplash.com/photo-1523050854058-8df90110c476?w=800&h=600&fit=crop',
+        caption: 'Research Labs',
+    },
+    {
+        src: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&h=600&fit=crop',
+        caption: 'Graduation Day',
+    },
+    {
+        src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop',
+        caption: 'Student Workshop',
+    },
+    {
+        src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=600&fit=crop',
+        caption: 'Team Collaboration',
+    },
+    {
+        src: 'https://images.unsplash.com/photo-1559223607-a43c990c692c?w=800&h=600&fit=crop',
+        caption: 'Sports Festival',
+    },
 ];
 
 const GOLD_FALLBACK = '200, 170, 50';
@@ -25,7 +43,9 @@ function extractDominantColor(src: string): Promise<string> {
         img.onload = () => {
             try {
                 const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const ctx = canvas.getContext('2d', {
+                    willReadFrequently: true,
+                });
                 if (!ctx) {
                     resolve(GOLD_FALLBACK);
                     return;
@@ -37,7 +57,10 @@ function extractDominantColor(src: string): Promise<string> {
                 ctx.drawImage(img, 0, 0, size, size);
 
                 const data = ctx.getImageData(0, 0, size, size).data;
-                const buckets = new Map<string, { r: number; g: number; b: number; count: number }>();
+                const buckets = new Map<
+                    string,
+                    { r: number; g: number; b: number; count: number }
+                >();
 
                 for (let i = 0; i < data.length; i += 16) {
                     const r = data[i],
@@ -73,7 +96,11 @@ function extractDominantColor(src: string): Promise<string> {
                     const min = Math.min(ar, ag, ab);
                     const sat = max === 0 ? 0 : (max - min) / max;
                     const bri = max / 255;
-                    const score = sat * bri * Math.sqrt(count) * (bri > 0.15 && bri < 0.92 ? 1 : 0.3);
+                    const score =
+                        sat *
+                        bri *
+                        Math.sqrt(count) *
+                        (bri > 0.15 && bri < 0.92 ? 1 : 0.3);
 
                     if (score > bestScore) {
                         bestScore = score;
@@ -93,15 +120,19 @@ function extractDominantColor(src: string): Promise<string> {
 
 /** React hook: resolves an array of "r, g, b" dominant-colour strings for each image. */
 function useImageColors(images: typeof galleryImages): string[] {
-    const [colors, setColors] = useState<string[]>(images.map(() => GOLD_FALLBACK));
+    const [colors, setColors] = useState<string[]>(
+        images.map(() => GOLD_FALLBACK),
+    );
 
     useEffect(() => {
         let cancelled = false;
-        Promise.all(images.map((img) => extractDominantColor(img.src))).then((result) => {
-            if (!cancelled) {
-                setColors(result);
-            }
-        });
+        Promise.all(images.map((img) => extractDominantColor(img.src))).then(
+            (result) => {
+                if (!cancelled) {
+                    setColors(result);
+                }
+            },
+        );
         return () => {
             cancelled = true;
         };
@@ -156,9 +187,16 @@ function ContentAwareSpotlight({
                 e.clientY <= rect.bottom + 60;
 
             if (!inside) {
-                gsap.to(spot, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+                gsap.to(spot, {
+                    opacity: 0,
+                    duration: 0.3,
+                    ease: 'power2.out',
+                });
                 grid.querySelectorAll('.gallery-bento-card').forEach((c) => {
-                    (c as HTMLElement).style.setProperty('--glow-intensity', '0');
+                    (c as HTMLElement).style.setProperty(
+                        '--glow-intensity',
+                        '0',
+                    );
                 });
                 return;
             }
@@ -172,7 +210,10 @@ function ContentAwareSpotlight({
                 const cx = cr.left + cr.width / 2;
                 const cy = cr.top + cr.height / 2;
                 const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-                const edgeDist = Math.max(0, dist - Math.max(cr.width, cr.height) / 2);
+                const edgeDist = Math.max(
+                    0,
+                    dist - Math.max(cr.width, cr.height) / 2,
+                );
 
                 if (edgeDist < minDist) {
                     minDist = edgeDist;
@@ -182,7 +223,12 @@ function ContentAwareSpotlight({
                 // per-card border glow tracking
                 const relX = ((e.clientX - cr.left) / cr.width) * 100;
                 const relY = ((e.clientY - cr.top) / cr.height) * 100;
-                const intensity = edgeDist <= 50 ? 1 : edgeDist <= 200 ? (200 - edgeDist) / 150 : 0;
+                const intensity =
+                    edgeDist <= 50
+                        ? 1
+                        : edgeDist <= 200
+                          ? (200 - edgeDist) / 150
+                          : 0;
 
                 const el = card as HTMLElement;
                 el.style.setProperty('--glow-x', `${relX}%`);
@@ -196,15 +242,25 @@ function ContentAwareSpotlight({
                 rgba(${nearestColor}, 0.01) 35%,
                 transparent 55%)`;
 
-            gsap.to(spot, { left: e.clientX, top: e.clientY, duration: 0.08, ease: 'none' });
+            gsap.to(spot, {
+                left: e.clientX,
+                top: e.clientY,
+                duration: 0.08,
+                ease: 'none',
+            });
 
-            const opacity = minDist <= 50 ? 1 : minDist <= 200 ? (200 - minDist) / 150 : 0;
+            const opacity =
+                minDist <= 50 ? 1 : minDist <= 200 ? (200 - minDist) / 150 : 0;
             gsap.to(spot, { opacity, duration: 0.2, ease: 'power2.out' });
         };
 
         const handleLeave = () => {
             if (spotlightRef.current) {
-                gsap.to(spotlightRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+                gsap.to(spotlightRef.current, {
+                    opacity: 0,
+                    duration: 0.3,
+                    ease: 'power2.out',
+                });
             }
         };
 
@@ -261,7 +317,16 @@ function GalleryCard({
                     el.appendChild(p);
                     particlesRef.current.push(p);
 
-                    gsap.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 0.8, duration: 0.4, ease: 'back.out(1.7)' });
+                    gsap.fromTo(
+                        p,
+                        { scale: 0, opacity: 0 },
+                        {
+                            scale: 1,
+                            opacity: 0.8,
+                            duration: 0.4,
+                            ease: 'back.out(1.7)',
+                        },
+                    );
                     gsap.to(p, {
                         x: (Math.random() - 0.5) * 80,
                         y: (Math.random() - 0.5) * 80,
@@ -270,7 +335,13 @@ function GalleryCard({
                         repeat: -1,
                         yoyo: true,
                     });
-                    gsap.to(p, { opacity: 0.2, duration: 1.5, ease: 'power2.inOut', repeat: -1, yoyo: true });
+                    gsap.to(p, {
+                        opacity: 0.2,
+                        duration: 1.5,
+                        ease: 'power2.inOut',
+                        repeat: -1,
+                        yoyo: true,
+                    });
                 }, i * 80);
                 timeoutsRef.current.push(tid);
             }
@@ -281,10 +352,20 @@ function GalleryCard({
             timeoutsRef.current.forEach(clearTimeout);
             timeoutsRef.current = [];
             particlesRef.current.forEach((p) => {
-                gsap.to(p, { scale: 0, opacity: 0, duration: 0.3, onComplete: () => p.remove() });
+                gsap.to(p, {
+                    scale: 0,
+                    opacity: 0,
+                    duration: 0.3,
+                    onComplete: () => p.remove(),
+                });
             });
             particlesRef.current = [];
-            gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.4, ease: 'power2.out' });
+            gsap.to(el, {
+                rotateX: 0,
+                rotateY: 0,
+                duration: 0.4,
+                ease: 'power2.out',
+            });
         };
 
         const handleMove = (e: MouseEvent) => {
@@ -320,7 +401,7 @@ function GalleryCard({
     return (
         <div
             ref={cardRef}
-            className="gallery-bento-card group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-200/50 bg-slate-50 transition-[box-shadow,transform] duration-300 w-[280px] sm:w-[380px] h-[200px] sm:h-[260px] shrink-0"
+            className="gallery-bento-card group relative h-[200px] w-[280px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-slate-200/50 bg-slate-50 transition-[box-shadow,transform] duration-300 sm:h-[260px] sm:w-[380px]"
             style={{ '--card-glow': glowColor } as React.CSSProperties}
         >
             <img
@@ -339,12 +420,14 @@ function GalleryCard({
             {/* Caption bar on hover */}
             <div className="absolute right-4 bottom-4 left-4 z-20 flex translate-y-3 items-center gap-2.5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                 <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl shadow-lg shrink-0"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-lg"
                     style={{ backgroundColor: `rgba(${glowColor}, 0.85)` }}
                 >
                     <Camera className="h-4 w-4 text-white" />
                 </div>
-                <p className="text-sm font-semibold text-white drop-shadow-lg line-clamp-1">{image.caption}</p>
+                <p className="line-clamp-1 text-sm font-semibold text-white drop-shadow-lg">
+                    {image.caption}
+                </p>
             </div>
         </div>
     );
@@ -358,15 +441,26 @@ export function GallerySection() {
 
     // Duplicate logic for seamless marquee
     const marqueeRows = [
-        { items: [...galleryImages, ...galleryImages, ...galleryImages], direction: 'marquee-left' },
-        { items: [...galleryImages].reverse().concat([...galleryImages].reverse(), [...galleryImages].reverse()), direction: 'marquee-right' }
+        {
+            items: [...galleryImages, ...galleryImages, ...galleryImages],
+            direction: 'marquee-left',
+        },
+        {
+            items: [...galleryImages]
+                .reverse()
+                .concat(
+                    [...galleryImages].reverse(),
+                    [...galleryImages].reverse(),
+                ),
+            direction: 'marquee-right',
+        },
     ];
 
     // Card colors needs to match the total number of cards in the container to properly work with ContentAwareSpotlight
     // Or we just rely on nearestColor working correctly if we map it properly.
     // Wait, the ContentAwareSpotlight maps 'cardColors[i]' by DOM Node list index.
     // So we need to provide a single flattened array of all colors for all duplicated items.
-    
+
     // Build the mapped colors array
     const row1Colors = [...colors, ...colors, ...colors];
     const revColors = [...colors].reverse();
@@ -374,7 +468,10 @@ export function GallerySection() {
     const allColors = [...row1Colors, ...row2Colors];
 
     return (
-        <section id="gallery" className="relative overflow-hidden bg-white py-10 lg:py-16">
+        <section
+            id="gallery"
+            className="relative overflow-hidden bg-white py-10 lg:py-16"
+        >
             {/* Per-card content-aware border glow & Marquee animations */}
             <style>{`
                 .gallery-bento-card {
@@ -437,28 +534,44 @@ export function GallerySection() {
                 }
             `}</style>
 
-            <ContentAwareSpotlight gridRef={containerRef} cardColors={allColors} />
+            <ContentAwareSpotlight
+                gridRef={containerRef}
+                cardColors={allColors}
+            />
 
             <div className="relative z-10 mx-auto max-w-[1920px]">
-                <div className="mb-8 flex items-center gap-3 px-4 md:px-6 lg:px-8 max-w-[1340px] mx-auto">
+                <div className="mx-auto mb-8 flex max-w-[1340px] items-center gap-3 px-4 md:px-6 lg:px-8">
                     <span className="h-12 w-1.5 rounded-full bg-gradient-to-b from-[oklch(0.725_0.175_55)] to-[oklch(0.60_0.175_55)]" />
                     <div>
-                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">Gallery</h2>
-                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">A glimpse into life at VCET</p>
+                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
+                            Gallery
+                        </h2>
+                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">
+                            A glimpse into life at VCET
+                        </p>
                     </div>
                 </div>
 
-                <div ref={containerRef} className="gallery-container flex flex-col gap-4 select-none overflow-hidden relative w-full pt-2 pb-8">
+                <div
+                    ref={containerRef}
+                    className="gallery-container relative flex w-full flex-col gap-4 overflow-hidden pt-2 pb-8 select-none"
+                >
                     {marqueeRows.map((row, rowIndex) => (
-                        <div key={rowIndex} className={`marquee-row ${row.direction}`}>
+                        <div
+                            key={rowIndex}
+                            className={`marquee-row ${row.direction}`}
+                        >
                             {row.items.map((image, index) => {
                                 // For accurate color matching we offset index based on which row this is
-                                const itemIndex = rowIndex === 0 ? index : row1Colors.length + index;
+                                const itemIndex =
+                                    rowIndex === 0
+                                        ? index
+                                        : row1Colors.length + index;
                                 return (
-                                    <GalleryCard 
-                                        key={index} 
-                                        image={image} 
-                                        glowColor={allColors[itemIndex]} 
+                                    <GalleryCard
+                                        key={index}
+                                        image={image}
+                                        glowColor={allColors[itemIndex]}
                                     />
                                 );
                             })}
@@ -469,4 +582,3 @@ export function GallerySection() {
         </section>
     );
 }
-

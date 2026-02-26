@@ -14,7 +14,10 @@ export function AchievementsSection() {
                         <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
                             Remarkable Achievements
                         </h2>
-                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">Celebrating our students' exceptional accomplishments</p>
+                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">
+                            Celebrating our students' exceptional
+                            accomplishments
+                        </p>
                     </div>
                 </div>
             </div>
@@ -32,4 +35,3 @@ export function AchievementsSection() {
         </section>
     );
 }
-

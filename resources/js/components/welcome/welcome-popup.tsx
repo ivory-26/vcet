@@ -46,13 +46,17 @@ export function WelcomePopup() {
                         className="absolute inset-0 bg-white/20 backdrop-blur-xl"
                         onClick={handleClose}
                     />
-                    
+
                     {/* Popup Container */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: -20 }}
-                        transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+                        transition={{
+                            duration: 0.4,
+                            type: 'spring',
+                            bounce: 0.3,
+                        }}
                         className="relative z-10 flex max-h-full w-full max-w-4xl flex-col outline-none"
                     >
                         {/* Close Button - Floats top right over the images */}
@@ -67,9 +71,12 @@ export function WelcomePopup() {
                         </div>
 
                         {/* Images Scrollable Area */}
-                        <div 
-                            className="flex flex-col gap-4 overflow-y-auto rounded-xl scrollbar-hide perspective-[1000px]"
-                            style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+                        <div
+                            className="scrollbar-hide flex flex-col gap-4 overflow-y-auto rounded-xl perspective-[1000px]"
+                            style={{
+                                msOverflowStyle: 'none',
+                                scrollbarWidth: 'none',
+                            }}
                         >
                             <style>{`
                                 .scrollbar-hide::-webkit-scrollbar {
@@ -77,16 +84,16 @@ export function WelcomePopup() {
                                 }
                             `}</style>
 
-                            <img 
-                                src={placementBanner} 
-                                alt="1 Crore Placement" 
-                                className="w-full rounded-lg shadow-2xl object-cover" 
+                            <img
+                                src={placementBanner}
+                                alt="1 Crore Placement"
+                                className="w-full rounded-lg object-cover shadow-2xl"
                                 loading="eager"
                             />
-                            <img 
-                                src={aicteBanner} 
-                                alt="AICTE Pamphlet" 
-                                className="w-full rounded-lg shadow-2xl object-cover" 
+                            <img
+                                src={aicteBanner}
+                                alt="AICTE Pamphlet"
+                                className="w-full rounded-lg object-cover shadow-2xl"
                                 loading="eager"
                             />
                         </div>

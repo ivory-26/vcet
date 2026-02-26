@@ -13,6 +13,7 @@ import { TestimonialsSection } from '@/components/welcome/testimonials-section';
 import { WelcomePageStyles } from '@/components/welcome/welcome-page-styles';
 import { AboutSection } from '@/components/welcome/about-section';
 import { WelcomePopup } from '@/components/welcome/welcome-popup';
+import { ScrollToTop } from '@/components/welcome/scroll-to-top';
 
 export default function Welcome() {
     const [scrolled, setScrolled] = useState(false);
@@ -48,34 +49,34 @@ export default function Welcome() {
                     <HeroSection />
                     <AboutSection />
                     <PlacementsSection />
-                    
+
                     {/* Seamless blur boundary: dark placements ↔ light recruiters */}
-                    <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                    <div className="pointer-events-none relative z-10 -mt-10 -mb-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
                     </div>
-                    
+
                     <RecruitersSection />
-                    
+
                     {/* Seamless blur boundary: light recruiters ↔ dark achievements */}
-                    <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                    <div className="pointer-events-none relative z-10 -mt-10 -mb-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
                     </div>
-                    
+
                     <div className="relative bg-white">
                         <AchievementsSection />
-                        
+
                         {/* Seamless blur boundary: achievements ↔ explore */}
-                        <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                        <div className="pointer-events-none relative z-10 -mt-10 -mb-10 h-20 w-full">
                             <ProgressiveBlur direction="center" />
                         </div>
-                        
+
                         <ExploreSection />
-                        
+
                         {/* Seamless blur boundary: explore ↔ gallery */}
-                        <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
+                        <div className="pointer-events-none relative z-10 -mt-10 -mb-10 h-20 w-full">
                             <ProgressiveBlur direction="center" />
                         </div>
-                        
+
                         <GallerySection />
                         <TestimonialsSection />
                     </div>
@@ -85,6 +86,7 @@ export default function Welcome() {
             </div>
 
             <WelcomePageStyles />
+            <ScrollToTop />
         </>
     );
 }

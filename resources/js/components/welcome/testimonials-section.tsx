@@ -27,16 +27,26 @@ class Pixel {
     isReverse = false;
     isShimmer = false;
 
-    constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, x: number, y: number, color: string, speed: number, delay: number) {
+    constructor(
+        canvas: HTMLCanvasElement,
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        color: string,
+        speed: number,
+        delay: number,
+    ) {
         this.ctx = ctx;
         this.x = x;
         this.y = y;
         this.color = color;
         this.speed = (Math.random() * 0.8 + 0.1) * speed;
         this.sizeStep = Math.random() * 0.4;
-        this.maxSize = Math.random() * (this.maxSizeInt - this.minSize) + this.minSize;
+        this.maxSize =
+            Math.random() * (this.maxSizeInt - this.minSize) + this.minSize;
         this.delay = delay;
-        this.counterStep = Math.random() * 4 + (canvas.width + canvas.height) * 0.01;
+        this.counterStep =
+            Math.random() * 4 + (canvas.width + canvas.height) * 0.01;
     }
 
     draw() {
@@ -47,16 +57,23 @@ class Pixel {
 
     appear() {
         this.isIdle = false;
-        if (this.counter <= this.delay) { this.counter += this.counterStep; return; }
+        if (this.counter <= this.delay) {
+            this.counter += this.counterStep;
+            return;
+        }
         if (this.size >= this.maxSize) this.isShimmer = true;
-        if (this.isShimmer) this.shimmer(); else this.size += this.sizeStep;
+        if (this.isShimmer) this.shimmer();
+        else this.size += this.sizeStep;
         this.draw();
     }
 
     disappear() {
         this.isShimmer = false;
         this.counter = 0;
-        if (this.size <= 0) { this.isIdle = true; return; }
+        if (this.size <= 0) {
+            this.isIdle = true;
+            return;
+        }
         this.size -= 0.1;
         this.draw();
     }
@@ -72,7 +89,10 @@ function getSpeed(v: number) {
     return v <= 0 ? 0 : v >= 100 ? 0.1 : v * 0.001;
 }
 
-function usePixelAnimation(canvasRef: React.RefObject<HTMLCanvasElement | null>, containerRef: React.RefObject<HTMLElement | null>) {
+function usePixelAnimation(
+    canvasRef: React.RefObject<HTMLCanvasElement | null>,
+    containerRef: React.RefObject<HTMLElement | null>,
+) {
     const pixelsRef = useRef<Pixel[]>([]);
     const animRef = useRef<number | null>(null);
     const prevTime = useRef(performance.now());
@@ -96,7 +116,17 @@ function usePixelAnimation(canvasRef: React.RefObject<HTMLCanvasElement | null>,
                     const dx = x - width / 2;
                     const dy = y - height / 2;
                     const dist = Math.sqrt(dx * dx + dy * dy);
-                    pxs.push(new Pixel(canvas, ctx, x, y, COLORS[Math.floor(Math.random() * COLORS.length)], getSpeed(SPEED), dist));
+                    pxs.push(
+                        new Pixel(
+                            canvas,
+                            ctx,
+                            x,
+                            y,
+                            COLORS[Math.floor(Math.random() * COLORS.length)],
+                            getSpeed(SPEED),
+                            dist,
+                        ),
+                    );
                 }
             }
             pixelsRef.current = pxs;
@@ -105,7 +135,10 @@ function usePixelAnimation(canvasRef: React.RefObject<HTMLCanvasElement | null>,
         init();
         const obs = new ResizeObserver(init);
         obs.observe(container);
-        return () => { obs.disconnect(); if (animRef.current) cancelAnimationFrame(animRef.current); };
+        return () => {
+            obs.disconnect();
+            if (animRef.current) cancelAnimationFrame(animRef.current);
+        };
     }, [canvasRef, containerRef]);
 
     const doAnimate = (fn: 'appear' | 'disappear') => {
@@ -117,13 +150,21 @@ function usePixelAnimation(canvasRef: React.RefObject<HTMLCanvasElement | null>,
             prevTime.current = now;
             const ctx = canvasRef.current?.getContext('2d');
             if (!ctx || !canvasRef.current) return;
-            ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+            ctx.clearRect(
+                0,
+                0,
+                canvasRef.current.width,
+                canvasRef.current.height,
+            );
             let allIdle = true;
             for (const p of pixelsRef.current) {
                 p[fn]();
                 if (!p.isIdle) allIdle = false;
             }
-            if (allIdle && animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = null; }
+            if (allIdle && animRef.current) {
+                cancelAnimationFrame(animRef.current);
+                animRef.current = null;
+            }
         };
         loop();
     };
@@ -157,7 +198,9 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
             {/* Content */}
             <div className="relative z-10 flex h-full flex-col p-6 lg:p-8">
                 <div className="grow">
-                    <p className="text-left text-[14px] font-medium leading-[1.7] text-[oklch(0.25_0.12_252)]">"{ item.text}"</p>
+                    <p className="text-left text-[14px] leading-[1.7] font-medium text-[oklch(0.25_0.12_252)]">
+                        "{item.text}"
+                    </p>
                 </div>
 
                 <div className="mt-8 flex items-center gap-3">
@@ -170,8 +213,12 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
                         className="h-12 w-12 rounded-full border border-[oklch(0.579_0.191_252)]/20 object-cover grayscale transition-all group-hover:grayscale-0"
                     />
                     <div className="flex flex-col">
-                        <p className="text-[14px] font-bold tracking-tight text-[oklch(0.15_0.15_252)]">{item.name}</p>
-                        <p className="text-[11px] font-medium text-[oklch(0.725_0.175_55)]/70">{item.role}</p>
+                        <p className="text-[14px] font-bold tracking-tight text-[oklch(0.15_0.15_252)]">
+                            {item.name}
+                        </p>
+                        <p className="text-[11px] font-medium text-[oklch(0.725_0.175_55)]/70">
+                            {item.role}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -181,13 +228,22 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
 
 export function TestimonialsSection() {
     return (
-        <section id="testimonials" className="relative overflow-hidden bg-white py-16 lg:py-20">
+        <section
+            id="testimonials"
+            className="relative overflow-hidden bg-white py-16 lg:py-20"
+        >
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 <div className="mb-12 text-center">
                     <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
-                        What Our <span className="text-[oklch(0.725_0.175_55)]">Alumni</span> Say
+                        What Our{' '}
+                        <span className="text-[oklch(0.725_0.175_55)]">
+                            Alumni
+                        </span>{' '}
+                        Say
                     </h2>
-                    <p className="mt-3 text-sm text-[oklch(0.35_0.10_252)]">Voices from the VCET community across the globe</p>
+                    <p className="mt-3 text-sm text-[oklch(0.35_0.10_252)]">
+                        Voices from the VCET community across the globe
+                    </p>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
