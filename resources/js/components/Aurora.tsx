@@ -120,6 +120,17 @@ export default function Aurora(props: AuroraProps) {
   const propsRef = useRef<AuroraProps>(props);
   propsRef.current = props;
 
+  // Parse any valid CSS color string (hex, rgb, oklch, …) → [r, g, b] in 0-1 range
+  function parseCSSColor(colorStr: string): [number, number, number] {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = colorStr;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  }
+
   const ctnDom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -142,10 +153,7 @@ export default function Aurora(props: AuroraProps) {
       delete geometry.attributes.uv;
     }
 
-    const colorStopsArray = colorStops.map(hex => {
-      const c = new Color(hex);
-      return [c.r, c.g, c.b];
-    });
+    const colorStopsArray = colorStops.map(c => parseCSSColor(c));
 
     const program = new Program(gl, {
       vertex: VERT,
@@ -179,10 +187,7 @@ export default function Aurora(props: AuroraProps) {
       program.uniforms.uAmplitude.value = propsRef.current.amplitude ?? 1.0;
       program.uniforms.uBlend.value = propsRef.current.blend ?? blend;
       const stops = propsRef.current.colorStops ?? colorStops;
-      program.uniforms.uColorStops.value = stops.map((hex: string) => {
-        const c = new Color(hex);
-        return [c.r, c.g, c.b];
-      });
+      program.uniforms.uColorStops.value = stops.map((c: string) => parseCSSColor(c));
       renderer.render({ scene: mesh });
     };
     animateId = requestAnimationFrame(update);

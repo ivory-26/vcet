@@ -11,6 +11,7 @@ import { ProgressiveBlur } from '@/components/welcome/progressive-blur';
 import { SiteHeader } from '@/components/welcome/site-header';
 import { TestimonialsSection } from '@/components/welcome/testimonials-section';
 import { WelcomePageStyles } from '@/components/welcome/welcome-page-styles';
+import { AboutSection } from '@/components/welcome/about-section';
 
 export default function Welcome() {
     const [scrolled, setScrolled] = useState(false);
@@ -38,17 +39,17 @@ export default function Welcome() {
                 Skip to content
             </a>
 
-            <div className="min-h-screen overflow-x-hidden bg-[oklch(97.5%_0.003_265)]">
+            <div className="min-h-screen overflow-x-hidden bg-white">
                 <SiteHeader scrolled={scrolled} />
 
                 <main id="main-content">
                     <HeroSection />
+                    <AboutSection />
                     <PlacementsSection />
                     
                     {/* Seamless blur boundary: dark placements ↔ light recruiters */}
                     <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
-                        <div className="absolute inset-0 bg-linear-to-b from-[oklch(0.849_0.107_252)]/20 via-transparent to-[oklch(98.8%_0.002_252)]/20" />
                     </div>
                     
                     <RecruitersSection />
@@ -56,10 +57,9 @@ export default function Welcome() {
                     {/* Seamless blur boundary: light recruiters ↔ dark achievements */}
                     <div className="pointer-events-none relative z-10 -mb-10 -mt-10 h-20 w-full">
                         <ProgressiveBlur direction="center" />
-                        <div className="absolute inset-0 bg-linear-to-b from-[oklch(98.8%_0.002_252)]/20 via-transparent to-[oklch(0.849_0.107_252)]/20" />
                     </div>
                     
-                    <div className="relative bg-[oklch(0.849_0.107_252)]">
+                    <div className="relative bg-white">
                         <AchievementsSection />
                         
                         {/* Seamless blur boundary: achievements ↔ explore */}

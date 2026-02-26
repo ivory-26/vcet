@@ -5,7 +5,7 @@ import { remarkableAchievements } from './achievements-data';
 
 export function AchievementsSection() {
     return (
-        <section id="achievements" className="relative py-12 lg:py-16">
+        <section id="achievements" className="relative bg-white py-12 lg:py-16">
             <div className="mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-6 flex items-center gap-2">

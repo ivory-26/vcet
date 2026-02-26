@@ -12,7 +12,6 @@ import {
     navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import Aurora from '@/components/Aurora';
 import { navLinks } from '@/components/welcome/data';
 import { cn } from '@/lib/utils';
 
@@ -32,24 +31,21 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
     return (
         <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(0.579_0.191_252)]/10')}>
             {/* ── Main brand bar ── */}
-            <div className="relative overflow-hidden bg-[oklch(14%_0.08_270)] px-4 py-5 md:px-6 lg:px-8">
-                <div className="pointer-events-none absolute inset-0 z-0">
-                    <Aurora colorStops={["#1a0a50", "#080c6d", "#5227FF"]} blend={0.71} amplitude={1.0} speed={0.4} />
-                </div>
-                <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-b from-[oklch(12%_0.06_270)]/35 via-transparent to-[oklch(10%_0.05_270)]/45" />
+            <div className="relative overflow-hidden bg-white px-4 py-5 md:px-6 lg:px-8">
+                <div className="pointer-events-none absolute inset-x-0 -top-1/2 bottom-0 h-[200%] w-full bg-[radial-gradient(ellipse_at_top,_oklch(0.849_0.107_252/_0.35)_0%,_transparent_60%)]" />
                 <div className="relative z-20 mx-auto flex max-w-[1340px] flex-col items-center text-center">
                     <img
                         src="/logo.webp"
                         alt="VCET Logo"
                         className="mb-3 h-16 w-16 shrink-0 object-contain drop-shadow-lg md:h-[72px] md:w-[72px]"
                     />
-                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-white md:text-xl lg:text-2xl">
+                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-[oklch(0.15_0.15_252)] md:text-xl lg:text-2xl">
                         VIDYAVARDHINI'S COLLEGE OF ENGINEERING &amp; TECHNOLOGY, VASAI ROAD
                     </h1>
-                    <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-white/90 md:text-base">
+                    <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-[oklch(0.35_0.10_252)] md:text-base">
                         विद्यावर्धिनीचे अभियांत्रिकी आणि तंत्रज्ञान महाविद्यालय, वसई रोड
                     </p>
-                    <p className="mt-3 text-xs font-semibold tracking-wider text-white/90 md:text-sm">
+                    <p className="mt-3 text-xs font-semibold tracking-wider text-[oklch(0.45_0.08_252)] md:text-sm">
                         (AN AUTONOMOUS COLLEGE, AFFILIATED TO THE UNIVERSITY OF MUMBAI, APPROVED BY AICTE, NBA &amp; NAAC ACCREDITED)
                     </p>
                 </div>
@@ -169,7 +165,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                 <button
                     type="button"
                     id="pay-fees-btn"
-                    className="shrink-0 rounded-md bg-[oklch(0.579_0.191_252)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(0.50_0.191_252)] active:scale-95"
+                    className="shrink-0 rounded-md bg-[linear-gradient(110deg,oklch(0.579_0.191_252),oklch(0.70_0.15_252),oklch(0.579_0.191_252))] bg-[length:200%_100%] animate-[gradient-slide_2.5s_linear_infinite] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:scale-105 active:scale-95"
                 >
                     Pay Fees
                 </button>
@@ -180,7 +176,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                     type="button"
                     id="enquire-now-btn"
                     onClick={() => setIsEnquireOpen(true)}
-                    className="shrink-0 rounded-md bg-[oklch(0.579_0.191_252)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(0.50_0.191_252)] active:scale-95"
+                    className="shrink-0 rounded-md bg-[linear-gradient(110deg,oklch(0.579_0.191_252),oklch(0.70_0.15_252),oklch(0.579_0.191_252))] bg-[length:200%_100%] animate-[gradient-slide_2.5s_linear_infinite] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:scale-105 active:scale-95"
                 >
                     Enquire Now
                 </button>

@@ -320,7 +320,7 @@ function GalleryCard({
     return (
         <div
             ref={cardRef}
-            className="gallery-bento-card group relative cursor-pointer overflow-hidden rounded-2xl border border-white/[0.08] bg-[oklch(12%_0.02_265)] transition-[box-shadow,transform] duration-300 w-[280px] sm:w-[380px] h-[200px] sm:h-[260px] shrink-0"
+            className="gallery-bento-card group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-200/50 bg-slate-50 transition-[box-shadow,transform] duration-300 w-[280px] sm:w-[380px] h-[200px] sm:h-[260px] shrink-0"
             style={{ '--card-glow': glowColor } as React.CSSProperties}
         >
             <img
@@ -374,7 +374,7 @@ export function GallerySection() {
     const allColors = [...row1Colors, ...row2Colors];
 
     return (
-        <section id="gallery" className="relative overflow-hidden py-10 lg:py-16">
+        <section id="gallery" className="relative overflow-hidden bg-white py-10 lg:py-16">
             {/* Per-card content-aware border glow & Marquee animations */}
             <style>{`
                 .gallery-bento-card {

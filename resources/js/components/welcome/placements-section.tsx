@@ -12,7 +12,7 @@ function parsePlacementValue(value: string): { num: number; suffix: string } {
 
 export function PlacementsSection() {
     return (
-        <section id="placements" className="noise-overlay relative overflow-hidden bg-[oklch(0.849_0.107_252)] py-16 lg:py-20">
+        <section id="placements" className="noise-overlay relative overflow-hidden bg-white py-16 lg:py-20">
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Section header */}
                 <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

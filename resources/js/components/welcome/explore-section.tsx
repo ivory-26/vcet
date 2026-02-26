@@ -12,7 +12,7 @@ export function ExploreSection() {
     ] as const;
 
     return (
-        <section id="explore" className="relative overflow-hidden py-16 lg:py-20">
+        <section id="explore" className="relative overflow-hidden bg-white py-16 lg:py-20">
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header with tabs */}
                 <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">

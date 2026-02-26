@@ -181,7 +181,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
 
 export function TestimonialsSection() {
     return (
-        <section id="testimonials" className="relative overflow-hidden py-16 lg:py-20">
+        <section id="testimonials" className="relative overflow-hidden bg-white py-16 lg:py-20">
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 <div className="mb-12 text-center">
                     <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
