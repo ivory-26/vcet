@@ -49,11 +49,11 @@ export const TextHoverEffect = ({
         >
           {hovered && (
             <>
-              <stop offset="0%" stopColor="oklch(85.2% 0.199 91.936)" />
-              <stop offset="25%" stopColor="oklch(90% 0.15 92)" />
-              <stop offset="50%" stopColor="white" />
-              <stop offset="75%" stopColor="oklch(37.9% 0.146 265.522)" />
-              <stop offset="100%" stopColor="oklch(85.2% 0.199 91.936)" />
+              <stop offset="0%" stopColor="oklch(0.725 0.175 55)" />
+              <stop offset="25%" stopColor="oklch(0.80 0.15 55)" />
+              <stop offset="50%" stopColor="oklch(0.579 0.191 252)" />
+              <stop offset="75%" stopColor="oklch(0.35 0.10 252)" />
+              <stop offset="100%" stopColor="oklch(0.725 0.175 55)" />
             </>
           )}
         </linearGradient>
@@ -96,7 +96,7 @@ export const TextHoverEffect = ({
         vectorEffect="non-scaling-stroke"
         textRendering="geometricPrecision"
         fontSize="120"
-        className="fill-transparent stroke-white/10 font-[helvetica] font-bold"
+        className="fill-transparent stroke-[oklch(0.15_0.15_252)]/30 font-[helvetica] font-bold"
         style={{ opacity: hovered ? 0.7 : 0 }}
       >
         {text}
@@ -110,7 +110,7 @@ export const TextHoverEffect = ({
         vectorEffect="non-scaling-stroke"
         textRendering="geometricPrecision"
         fontSize="120"
-        className="fill-transparent stroke-white/10 font-[helvetica] font-bold"
+        className="fill-transparent stroke-[oklch(0.15_0.15_252)]/20 font-[helvetica] font-bold"
         initial={{ strokeDashoffset: 1000, strokeDasharray: 1000 }}
         animate={{
           strokeDashoffset: 0,

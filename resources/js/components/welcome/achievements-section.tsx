@@ -5,16 +5,19 @@ import { remarkableAchievements } from './achievements-data';
 
 export function AchievementsSection() {
     return (
-        <section id="achievements" className="relative py-12 lg:py-16">
+        <section id="achievements" className="relative bg-white py-12 lg:py-16">
             <div className="mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-6 flex items-center gap-2">
-                    <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
+                    <span className="h-10 w-1.5 rounded-full bg-gradient-to-b from-[oklch(0.725_0.175_55)] to-[oklch(0.60_0.175_55)]" />
                     <div>
-                        <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
+                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
                             Remarkable Achievements
                         </h2>
-                        <p className="mt-1 text-sm text-white/40">Celebrating our students' exceptional accomplishments</p>
+                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">
+                            Celebrating our students' exceptional
+                            accomplishments
+                        </p>
                     </div>
                 </div>
             </div>
@@ -24,7 +27,7 @@ export function AchievementsSection() {
                 <CircularGallery
                     items={remarkableAchievements}
                     bend={3}
-                    textColor="#d4a843"
+                    textColor="oklch(0.284 0.074 55)"
                     borderRadius={0.05}
                     font="bold 20px 'Outfit', sans-serif"
                 />
@@ -32,4 +35,3 @@ export function AchievementsSection() {
         </section>
     );
 }
-

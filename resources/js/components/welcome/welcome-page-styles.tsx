@@ -63,8 +63,8 @@ export function WelcomePageStyles() {
 
             /* ── Pulse glow for badges ── */
             @keyframes pulseGlow {
-                0%, 100% { box-shadow: 0 0 0 0 oklch(85.2% 0.199 91.936 / 0.4); }
-                50% { box-shadow: 0 0 16px 4px oklch(85.2% 0.199 91.936 / 0.15); }
+                0%, 100% { box-shadow: 0 0 0 0 oklch(0.725 0.175 55 / 0.4); }
+                50% { box-shadow: 0 0 16px 4px oklch(0.725 0.175 55 / 0.15); }
             }
             .animate-pulseGlow {
                 animation: pulseGlow 3s ease-in-out infinite;
@@ -78,9 +78,9 @@ export function WelcomePageStyles() {
             .stat-shimmer {
                 background: linear-gradient(
                     90deg,
-                    oklch(85.2% 0.199 91.936) 0%,
-                    oklch(92% 0.15 92) 50%,
-                    oklch(85.2% 0.199 91.936) 100%
+                    oklch(0.725 0.175 55) 0%,
+                    oklch(0.85 0.10 55) 50%,
+                    oklch(0.725 0.175 55) 100%
                 );
                 background-size: 200% auto;
                 -webkit-background-clip: text;
@@ -101,7 +101,7 @@ export function WelcomePageStyles() {
             /* ── Custom thin scrollbar ── */
             .scrollbar-thin {
                 scrollbar-width: thin;
-                scrollbar-color: oklch(85.2% 0.199 91.936 / 0.5) transparent;
+                scrollbar-color: oklch(0.725 0.175 55 / 0.5) transparent;
             }
             .scrollbar-thin::-webkit-scrollbar {
                 width: 4px;
@@ -110,7 +110,7 @@ export function WelcomePageStyles() {
                 background: transparent;
             }
             .scrollbar-thin::-webkit-scrollbar-thumb {
-                background-color: oklch(85.2% 0.199 91.936 / 0.5);
+                background-color: oklch(0.725 0.175 55 / 0.5);
                 border-radius: 9999px;
             }
 
@@ -142,7 +142,7 @@ export function WelcomePageStyles() {
             }
             .card-lift:hover {
                 transform: translateY(-4px);
-                box-shadow: 0 20px 40px -12px oklch(37.9% 0.146 265.522 / 0.15);
+                box-shadow: 0 20px 40px -12px oklch(0.579 0.191 252 / 0.15);
             }
 
             /* ── Image zoom on hover ── */
@@ -165,7 +165,7 @@ export function WelcomePageStyles() {
                 left: 0;
                 width: 100%;
                 height: 3px;
-                background: linear-gradient(90deg, oklch(85.2% 0.199 91.936), oklch(85.2% 0.199 91.936 / 0.3));
+                background: linear-gradient(90deg, oklch(0.725 0.175 55), oklch(0.725 0.175 55 / 0.3));
                 border-radius: 2px;
             }
 

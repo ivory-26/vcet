@@ -32,11 +32,17 @@ export const navLinks = [
         hasDropdown: true,
         dropdownItems: [
             { label: 'Computer Engineering', href: '#' },
-            { label: 'Computer Science and Engineering (Data Science)', href: '#' },
+            {
+                label: 'Computer Science and Engineering (Data Science)',
+                href: '#',
+            },
             { label: 'Information Technology', href: '#' },
             { label: 'Artificial Intelligence and Data Science', href: '#' },
             { label: 'Mechanical Engineering', href: '#' },
-            { label: 'Electronics and Telecommunication Engineering', href: '#' },
+            {
+                label: 'Electronics and Telecommunication Engineering',
+                href: '#',
+            },
             { label: 'Civil Engineering', href: '#' },
             { label: 'First Year Engineering', href: '#' },
         ],
@@ -103,7 +109,10 @@ export const navLinks = [
             { label: 'Statutory Committees', href: '#' },
             { label: 'Internal Complaint committee', href: '#' },
             { label: 'Equal Opportunity Cell', href: '#' },
-            { label: 'Socio-Economically Disadvantaged Groups Cell', href: '#' },
+            {
+                label: 'Socio-Economically Disadvantaged Groups Cell',
+                href: '#',
+            },
         ],
     },
     {
@@ -120,7 +129,10 @@ export const navLinks = [
             { label: 'SSS Report', href: '#' },
             { label: 'SSR_Cycle 1', href: '#' },
             { label: 'SSR_Cycle 2', href: '#' },
-            { label: 'Best Practices And Institutional Distinctiveness', href: '#' },
+            {
+                label: 'Best Practices And Institutional Distinctiveness',
+                href: '#',
+            },
             { label: 'NAAC Accreditation Score', href: '#' },
         ],
     },
@@ -203,7 +215,16 @@ export const placements = [
     { value: '188*', year: '2024-25*' },
 ];
 
-export const recruiters = ['Capgemini', 'built.io', 'Verdantis', 'L&T Infotech', 'Infosys', 'Wipro', 'TCS', 'Cognizant'];
+export const recruiters = [
+    'Capgemini',
+    'built.io',
+    'Verdantis',
+    'L&T Infotech',
+    'Infosys',
+    'Wipro',
+    'TCS',
+    'Cognizant',
+];
 
 export const achievements = [
     {
@@ -223,20 +244,44 @@ export const achievements = [
         image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=480&h=280&fit=crop',
     },
     {
-        title: 'Shreya Patole TE IT won Gold Medal in Badminton Women\'s Singles',
+        title: "Shreya Patole TE IT won Gold Medal in Badminton Women's Singles",
         image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=480&h=280&fit=crop',
     },
 ];
 
 export const exploreTags = [
-    'AICTE IDEA Lab',
-    'Center of Excellence',
-    'Machinery Diagnostics',
-    'Texas Instruments Innovation Lab',
-    'Robotics',
-    'Siemens',
-    'Oracle Academy',
-    'e-Yantra',
+    {
+        label: 'AICTE IDEA Lab',
+        image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Center of Excellence',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Machinery Diagnostics',
+        image: 'https://images.unsplash.com/photo-1565008447742-97f6f38c985c?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Texas Instruments Innovation Lab',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Robotics',
+        image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Siemens',
+        image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'Oracle Academy',
+        image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=400&fit=crop',
+    },
+    {
+        label: 'e-Yantra',
+        image: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=600&h=400&fit=crop',
+    },
 ];
 
 export const testimonials = [
