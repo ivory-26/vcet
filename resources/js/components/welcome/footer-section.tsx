@@ -13,7 +13,7 @@ export function FooterSection() {
             <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[oklch(10%_0.05_270)] via-transparent to-transparent" />
 
             {/* Top border accent */}
-            <div className="h-1 w-full bg-gradient-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(90%_0.15_92)] to-[oklch(85.2%_0.199_91.936)] relative z-20" />
+            <div className="h-1 w-full bg-gradient-to-r from-[oklch(0.725_0.175_55)] via-[oklch(0.85_0.10_55)] to-[oklch(0.725_0.175_55)] relative z-20" />
 
             <div className="mx-auto max-w-[1340px] px-4 py-14 md:px-6 lg:px-8 relative z-20">
                 {/* College info row */}
@@ -36,8 +36,8 @@ export function FooterSection() {
                 {/* 3 column grid */}
                 <div className="grid gap-10 md:grid-cols-3 relative z-10">
                     <div>
-                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
-                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(0.725_0.175_55)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(0.725_0.175_55)]" />
                             Menu
                         </h4>
                         <ul className="columns-2 gap-x-6 space-y-2 text-[13px]">
@@ -45,7 +45,7 @@ export function FooterSection() {
                                 <li key={item}>
                                     <a
                                         href="#"
-                                        className="text-white/50 transition hover:text-[oklch(85.2%_0.199_91.936)]"
+                                        className="text-white/50 transition hover:text-[oklch(0.725_0.175_55)]"
                                     >
                                         {item}
                                     </a>
@@ -55,8 +55,8 @@ export function FooterSection() {
                     </div>
 
                     <div>
-                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
-                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(0.725_0.175_55)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(0.725_0.175_55)]" />
                             Useful Links
                         </h4>
                         <ul className="space-y-2 text-[13px]">
@@ -64,7 +64,7 @@ export function FooterSection() {
                                 <li key={item}>
                                     <a
                                         href="#"
-                                        className="text-white/50 transition hover:text-[oklch(85.2%_0.199_91.936)]"
+                                        className="text-white/50 transition hover:text-[oklch(0.725_0.175_55)]"
                                     >
                                         {item}
                                     </a>
@@ -74,20 +74,20 @@ export function FooterSection() {
                     </div>
 
                     <div>
-                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(85.2%_0.199_91.936)] uppercase">
-                            <span className="h-4 w-0.5 rounded-full bg-[oklch(85.2%_0.199_91.936)]" />
+                        <h4 className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[oklch(0.725_0.175_55)] uppercase">
+                            <span className="h-4 w-0.5 rounded-full bg-[oklch(0.725_0.175_55)]" />
                             Contact Us
                         </h4>
                         <div className="space-y-4 text-[13px]">
                             <div className="flex items-start gap-3">
                                 <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                                    <MapPin className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                    <MapPin className="h-3.5 w-3.5 text-[oklch(0.725_0.175_55)]" />
                                 </div>
                                 <p className="text-white/55">K.T. Marg, Vartak College Campus, Vasai Road (W), Dist-Palghar, Vasai, Maharashtra 401202</p>
                             </div>
                             <div className="flex items-center gap-3">
                                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                                    <Phone className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                    <Phone className="h-3.5 w-3.5 text-[oklch(0.725_0.175_55)]" />
                                 </div>
                                 <div className="space-y-1 text-white/55">
                                     <p>+91 7972019454 / +91 7523815747</p>
@@ -96,15 +96,15 @@ export function FooterSection() {
                             </div>
                             <div className="flex items-center gap-3">
                                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                                    <Mail className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                    <Mail className="h-3.5 w-3.5 text-[oklch(0.725_0.175_55)]" />
                                 </div>
                                 <p className="text-white/55">vcet_inbox@vcet.edu.in</p>
                             </div>
                             <div className="flex items-center gap-3">
                                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                                    <Globe className="h-3.5 w-3.5 text-[oklch(85.2%_0.199_91.936)]" />
+                                    <Globe className="h-3.5 w-3.5 text-[oklch(0.725_0.175_55)]" />
                                 </div>
-                                <a href="https://vcet.edu.in" className="text-white/55 transition hover:text-[oklch(85.2%_0.199_91.936)]">
+                                <a href="https://vcet.edu.in" className="text-white/55 transition hover:text-[oklch(0.725_0.175_55)]">
                                     www.vcet.edu.in
                                 </a>
                             </div>
@@ -144,7 +144,7 @@ export function FooterSection() {
             </div>
 
             {/* Decorative glow in corner */}
-            <div className="pointer-events-none absolute -right-40 -bottom-40 h-[400px] w-[400px] rounded-full bg-[oklch(37.9%_0.146_265.522)]/20 blur-[120px]" />
+            <div className="pointer-events-none absolute -right-40 -bottom-40 h-[400px] w-[400px] rounded-full bg-[oklch(0.579_0.191_252)]/20 blur-[120px]" />
         </footer>
     );
 }

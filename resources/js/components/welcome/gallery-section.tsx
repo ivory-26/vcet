@@ -441,10 +441,10 @@ export function GallerySection() {
 
             <div className="relative z-10 mx-auto max-w-[1920px]">
                 <div className="mb-8 flex items-center gap-3 px-4 md:px-6 lg:px-8 max-w-[1340px] mx-auto">
-                    <span className="h-12 w-1.5 rounded-full bg-gradient-to-b from-[oklch(85.2%_0.199_91.936)] to-[oklch(75%_0.18_92)]" />
+                    <span className="h-12 w-1.5 rounded-full bg-gradient-to-b from-[oklch(0.725_0.175_55)] to-[oklch(0.60_0.175_55)]" />
                     <div>
-                        <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">Gallery</h2>
-                        <p className="mt-1 text-sm text-white/40">A glimpse into life at VCET</p>
+                        <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">Gallery</h2>
+                        <p className="mt-1 text-sm text-[oklch(0.35_0.10_252)]">A glimpse into life at VCET</p>
                     </div>
                 </div>
 

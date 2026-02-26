@@ -400,7 +400,7 @@ class Media {
       plane: this.plane,
       renderer: this.renderer,
       text: this.subtextText,
-      textColor: '#a1a1aa', // Beautiful muted gray (zinc-400 equivalent)
+      textColor: 'oklch(0.15 0.15 252)', // Same as section header dark navy
       font: this.font ? this.font.replace('bold', 'normal').replace('600', '400') : undefined, // Ensure normal weight for subtext
       type: 'subtext'
     });

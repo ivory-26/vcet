@@ -61,7 +61,7 @@ export function EnquireForm({ open, onOpenChange }: Props) {
     };
 
     const inputBase =
-        'w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13px] text-slate-800 placeholder-slate-400 outline-none transition focus:border-[oklch(37.9%_0.146_265.522)] focus:ring-2 focus:ring-[oklch(37.9%_0.146_265.522)]/15 focus:bg-white';
+        'w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13px] text-slate-800 placeholder-slate-400 outline-none transition focus:border-[oklch(0.579_0.191_252)] focus:ring-2 focus:ring-[oklch(0.579_0.191_252)]/15 focus:bg-white';
 
     const selectBase = `${inputBase} cursor-pointer appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")] bg-no-repeat bg-[center_right_12px] pr-9`;
 
@@ -72,7 +72,7 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                 aria-describedby="enquire-description"
             >
                 {/* Branded header strip */}
-                <div className="relative overflow-hidden bg-[oklch(37.9%_0.146_265.522)] px-6 py-5">
+                <div className="relative overflow-hidden bg-[oklch(0.579_0.191_252)] px-6 py-5">
                     {/* Subtle decorative circles */}
                     <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[oklch(85.2%_0.199_91.936)]/15" />
                     <div className="pointer-events-none absolute -bottom-4 -left-4 h-16 w-16 rounded-full bg-white/5" />
@@ -97,12 +97,12 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                 <div className="px-6 py-5">
                     {submitted ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[oklch(37.9%_0.146_265.522)]">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[oklch(0.579_0.191_252)]">
                                 <svg className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
-                            <p className="text-base font-bold text-[oklch(37.9%_0.146_265.522)]">Thank you for your enquiry!</p>
+                            <p className="text-base font-bold text-[oklch(0.579_0.191_252)]">Thank you for your enquiry!</p>
                             <p className="text-sm text-slate-500">Our admissions team will contact you shortly.</p>
                         </div>
                     ) : (
@@ -217,7 +217,7 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                                     required
                                     checked={form.authorized}
                                     onChange={(e) => setForm({ ...form, authorized: e.target.checked })}
-                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[oklch(37.9%_0.146_265.522)]"
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[oklch(0.579_0.191_252)]"
                                 />
                                 I authorise VCET and its representatives to Call, SMS, Email or WhatsApp me about its admission process, offers and products. This will override the registration on DND/NDNC. *
                             </label>
@@ -226,7 +226,7 @@ export function EnquireForm({ open, onOpenChange }: Props) {
                             <button
                                 type="submit"
                                 id="enquire-submit"
-                                className="mt-5 w-full rounded-lg bg-[oklch(37.9%_0.146_265.522)] py-3 text-[13px] font-bold tracking-widest text-white uppercase shadow-md transition hover:bg-[oklch(32%_0.14_265)] hover:shadow-lg active:scale-[0.99]"
+                                className="mt-5 w-full rounded-lg bg-[oklch(0.579_0.191_252)] py-3 text-[13px] font-bold tracking-widest text-white uppercase shadow-md transition hover:bg-[oklch(0.50_0.191_252)] hover:shadow-lg active:scale-[0.99]"
                             >
                                 Submit Enquiry
                             </button>

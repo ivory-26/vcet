@@ -52,7 +52,7 @@ export const TextHoverEffect = ({
               <stop offset="0%" stopColor="oklch(85.2% 0.199 91.936)" />
               <stop offset="25%" stopColor="oklch(90% 0.15 92)" />
               <stop offset="50%" stopColor="white" />
-              <stop offset="75%" stopColor="oklch(37.9% 0.146 265.522)" />
+              <stop offset="75%" stopColor="oklch(0.579 0.191 252)" />
               <stop offset="100%" stopColor="oklch(85.2% 0.199 91.936)" />
             </>
           )}

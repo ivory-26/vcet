@@ -143,7 +143,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
     return (
         <article
             ref={containerRef}
-            className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/4 transition-colors hover:border-[oklch(85.2%_0.199_91.936)]/25 hover:bg-white/8"
+            className="group relative h-full overflow-hidden rounded-3xl border border-[oklch(0.579_0.191_252)]/20 bg-white/60 transition-colors hover:border-[oklch(0.725_0.175_55)]/25 hover:bg-white/80"
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
         >
@@ -157,7 +157,7 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
             {/* Content */}
             <div className="relative z-10 flex h-full flex-col p-6 lg:p-8">
                 <div className="grow">
-                    <p className="text-left text-[14px] font-medium leading-[1.7] text-white/80">"{item.text}"</p>
+                    <p className="text-left text-[14px] font-medium leading-[1.7] text-[oklch(0.25_0.12_252)]">"{ item.text}"</p>
                 </div>
 
                 <div className="mt-8 flex items-center gap-3">
@@ -167,11 +167,11 @@ function AlumniCard({ item }: { item: (typeof alumniData)[number] }) {
                         width={48}
                         height={48}
                         loading="lazy"
-                        className="h-12 w-12 rounded-full border border-white/10 object-cover grayscale transition-all group-hover:grayscale-0"
+                        className="h-12 w-12 rounded-full border border-[oklch(0.579_0.191_252)]/20 object-cover grayscale transition-all group-hover:grayscale-0"
                     />
                     <div className="flex flex-col">
-                        <p className="text-[14px] font-bold tracking-tight text-white">{item.name}</p>
-                        <p className="text-[11px] font-medium text-[oklch(85.2%_0.199_91.936)]/70">{item.role}</p>
+                        <p className="text-[14px] font-bold tracking-tight text-[oklch(0.15_0.15_252)]">{item.name}</p>
+                        <p className="text-[11px] font-medium text-[oklch(0.725_0.175_55)]/70">{item.role}</p>
                     </div>
                 </div>
             </div>
@@ -184,10 +184,10 @@ export function TestimonialsSection() {
         <section id="testimonials" className="relative overflow-hidden py-16 lg:py-20">
             <div className="relative z-10 mx-auto max-w-[1340px] px-4 md:px-6 lg:px-8">
                 <div className="mb-12 text-center">
-                    <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
-                        What Our <span className="text-[oklch(85.2%_0.199_91.936)]">Alumni</span> Say
+                    <h2 className="font-display text-4xl font-bold text-[oklch(0.15_0.15_252)] lg:text-5xl">
+                        What Our <span className="text-[oklch(0.725_0.175_55)]">Alumni</span> Say
                     </h2>
-                    <p className="mt-3 text-sm text-white/45">Voices from the VCET community across the globe</p>
+                    <p className="mt-3 text-sm text-[oklch(0.35_0.10_252)]">Voices from the VCET community across the globe</p>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -197,7 +197,7 @@ export function TestimonialsSection() {
                 </div>
             </div>
 
-            <div className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(85.2%_0.199_91.936)]/3 blur-[100px]" />
+            <div className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(0.725_0.175_55)]/3 blur-[100px]" />
         </section>
     );
 }

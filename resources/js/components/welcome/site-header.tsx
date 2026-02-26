@@ -30,7 +30,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
     };
 
     return (
-        <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(37.9%_0.146_265.522)]/10')}>
+        <header className={cn('sticky top-0 z-50 transition-shadow duration-500', scrolled && 'shadow-xl shadow-[oklch(0.579_0.191_252)]/10')}>
             {/* ── Main brand bar ── */}
             <div className="relative overflow-hidden bg-[oklch(14%_0.08_270)] px-4 py-5 md:px-6 lg:px-8">
                 <div className="pointer-events-none absolute inset-0 z-0">
@@ -65,7 +65,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                     <NavigationMenuItem key={link.label}>
                                         {link.dropdownItems ? (
                                             <>
-                                                <NavigationMenuTrigger className="h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] data-active:bg-[oklch(37.9%_0.146_265.522)]/5 data-[state=open]:bg-[oklch(37.9%_0.146_265.522)]/8 data-[state=open]:text-[oklch(37.9%_0.146_265.522)] xl:text-[11px]">
+                                                <NavigationMenuTrigger className="h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(0.579_0.191_252)]/5 hover:text-[oklch(0.579_0.191_252)] focus:bg-[oklch(0.579_0.191_252)]/5 focus:text-[oklch(0.579_0.191_252)] data-active:bg-[oklch(0.579_0.191_252)]/5 data-[state=open]:bg-[oklch(0.579_0.191_252)]/8 data-[state=open]:text-[oklch(0.579_0.191_252)] xl:text-[11px]">
                                                     {link.label}
                                                 </NavigationMenuTrigger>
                                                 <NavigationMenuContent>
@@ -75,7 +75,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                                                 <NavigationMenuLink asChild>
                                                                     <a
                                                                         href={item.href}
-                                                                        className="block select-none rounded-lg px-3 py-2.5 text-[13px] leading-none no-underline outline-none transition-colors hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(85.2%_0.199_91.936)]/15"
+                                                                        className="block select-none rounded-lg px-3 py-2.5 text-[13px] leading-none no-underline outline-none transition-colors hover:bg-[oklch(0.725_0.175_55)]/15 hover:text-[oklch(0.579_0.191_252)] focus:bg-[oklch(0.725_0.175_55)]/15"
                                                                     >
                                                                         <span className="font-medium text-slate-700">
                                                                             {item.label}
@@ -92,7 +92,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                                 asChild
                                                 className={cn(
                                                     navigationMenuTriggerStyle(),
-                                                    'h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(37.9%_0.146_265.522)]/5 hover:text-[oklch(37.9%_0.146_265.522)] focus:bg-[oklch(37.9%_0.146_265.522)]/5 focus:text-[oklch(37.9%_0.146_265.522)] active:bg-[oklch(37.9%_0.146_265.522)]/5 xl:text-[11px]',
+                                                    'h-auto bg-transparent px-2.5 py-2 text-[10.5px] font-semibold tracking-wide text-slate-700 uppercase hover:bg-[oklch(0.579_0.191_252)]/5 hover:text-[oklch(0.579_0.191_252)] focus:bg-[oklch(0.579_0.191_252)]/5 focus:text-[oklch(0.579_0.191_252)] active:bg-[oklch(0.579_0.191_252)]/5 xl:text-[11px]',
                                                 )}
                                             >
                                                 <a href={link.href}>{link.label}</a>
@@ -112,7 +112,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                         </SheetTrigger>
                         <SheetContent side="right" className="w-80 overflow-y-auto">
                             <SheetHeader>
-                                <SheetTitle className="font-display text-lg text-[oklch(37.9%_0.146_265.522)]">Navigation</SheetTitle>
+                                <SheetTitle className="font-display text-lg text-[oklch(0.579_0.191_252)]">Navigation</SheetTitle>
                             </SheetHeader>
                             <div className="space-y-1 px-4 pb-6">
                                 {navLinks.map((link) => (
@@ -123,13 +123,13 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                                     type="button"
                                                     onClick={() => toggleMobileDropdown(link.label)}
                                                     aria-expanded={mobileOpenDropdown === link.label}
-                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                                    className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-[oklch(0.725_0.175_55)]/15 hover:text-[oklch(0.579_0.191_252)]"
                                                 >
                                                     {link.label}
                                                     <ChevronDown
                                                         className={cn(
                                                             'h-4 w-4 text-slate-400 transition-transform duration-200',
-                                                            mobileOpenDropdown === link.label && 'rotate-180 text-[oklch(37.9%_0.146_265.522)]',
+                                                            mobileOpenDropdown === link.label && 'rotate-180 text-[oklch(0.579_0.191_252)]',
                                                         )}
                                                         aria-hidden="true"
                                                     />
@@ -140,7 +140,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                                             <a
                                                                 key={item.label}
                                                                 href={item.href}
-                                                                className="block rounded-md px-3 py-2 text-sm text-slate-600 transition hover:bg-[oklch(85.2%_0.199_91.936)]/12 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                                                className="block rounded-md px-3 py-2 text-sm text-slate-600 transition hover:bg-[oklch(0.725_0.175_55)]/12 hover:text-[oklch(0.579_0.191_252)]"
                                                             >
                                                                 {item.label}
                                                             </a>
@@ -151,7 +151,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                                         ) : (
                                             <a
                                                 href={link.href}
-                                                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[oklch(85.2%_0.199_91.936)]/15 hover:text-[oklch(37.9%_0.146_265.522)]"
+                                                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[oklch(0.725_0.175_55)]/15 hover:text-[oklch(0.579_0.191_252)]"
                                             >
                                                 {link.label}
                                             </a>
@@ -165,11 +165,11 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
             </div>
 
             {/* ── Mission ticker bar ── */}
-            <div className="flex items-center justify-between gap-4 bg-linear-to-r from-[oklch(85.2%_0.199_91.936)] via-[oklch(88%_0.17_92)] to-[oklch(85.2%_0.199_91.936)] px-4 py-1.5 md:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-4 bg-linear-to-r from-[oklch(0.725_0.175_55)] via-[oklch(0.80_0.15_55)] to-[oklch(0.725_0.175_55)] px-4 py-1.5 md:px-6 lg:px-8">
                 <button
                     type="button"
                     id="pay-fees-btn"
-                    className="shrink-0 rounded-md bg-[oklch(37.9%_0.146_265.522)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(32%_0.14_265)] active:scale-95"
+                    className="shrink-0 rounded-md bg-[oklch(0.579_0.191_252)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(0.50_0.191_252)] active:scale-95"
                 >
                     Pay Fees
                 </button>
@@ -180,7 +180,7 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                     type="button"
                     id="enquire-now-btn"
                     onClick={() => setIsEnquireOpen(true)}
-                    className="shrink-0 rounded-md bg-[oklch(37.9%_0.146_265.522)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(32%_0.14_265)] active:scale-95"
+                    className="shrink-0 rounded-md bg-[oklch(0.579_0.191_252)] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:bg-[oklch(0.50_0.191_252)] active:scale-95"
                 >
                     Enquire Now
                 </button>
