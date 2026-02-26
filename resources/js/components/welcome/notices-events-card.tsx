@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CalendarDays } from 'lucide-react';
+import { ArrowRight, Bell, CalendarDays, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { notices, events } from '@/components/welcome/data';
 
@@ -29,7 +29,7 @@ function AutoScrollList({ children }: { children: React.ReactNode }) {
     );
 }
 
-export function NoticesEventsCard() {
+export function NoticesEventsCard({ onClose }: { onClose?: () => void }) {
     const [activeTab, setActiveTab] = useState<Tab>('notices');
 
     return (
@@ -57,6 +57,16 @@ export function NoticesEventsCard() {
                     <CalendarDays className="h-3.5 w-3.5" />
                     Events
                 </button>
+                {onClose && (
+                    <button 
+                        onClick={onClose} 
+                        type="button"
+                        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[oklch(0.725_0.175_55)] shadow-md transition-all hover:scale-105 hover:brightness-110"
+                        aria-label="Close panel"
+                    >
+                        <ChevronRight className="h-6 w-6 text-white" />
+                    </button>
+                )}
             </div>
 
             {/* ── Content ── */}

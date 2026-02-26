@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 
 const departments = [
     'Computer Engineering',
@@ -34,7 +35,7 @@ const emptyForm = {
     authorized: false,
 };
 
-export function HeroEnquireForm() {
+export function HeroEnquireForm({ onClose }: { onClose?: () => void }) {
     const [form, setForm] = useState(emptyForm);
     const [submitted, setSubmitted] = useState(false);
 
@@ -55,13 +56,24 @@ export function HeroEnquireForm() {
     return (
         <div className="flex h-[560px] w-full flex-col overflow-hidden rounded-2xl border border-white/15 shadow-2xl bg-white/10 backdrop-blur-md">
             {/* Header */}
-            <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-6 py-4 bg-black/25">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[oklch(0.579_0.191_252)]">
-                    <svg className="h-4.5 w-4.5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                </span>
-                <div>
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-6 py-4 bg-black/25">
+                {onClose ? (
+                    <button 
+                        onClick={onClose} 
+                        type="button"
+                        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[oklch(0.579_0.191_252)] shadow-md transition-all hover:scale-110 hover:brightness-110"
+                        aria-label="Close form"
+                    >
+                        <ChevronLeft className="h-6 w-6 -ml-0.5 text-white" />
+                    </button>
+                ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[oklch(0.579_0.191_252)] shadow-md">
+                        <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </span>
+                )}
+                <div className="text-right">
                     <h3 className="font-display text-[17px] font-bold leading-tight text-white">Enquire Now</h3>
                     <p className="text-[11px] text-white/55 tracking-widest uppercase font-semibold">Admissions Open 2026–27</p>
                 </div>
