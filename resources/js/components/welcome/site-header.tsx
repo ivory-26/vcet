@@ -1,6 +1,7 @@
-import { ChevronDown, Menu } from 'lucide-react';
+import { ChevronDown, Menu, Search } from 'lucide-react';
 import { useState } from 'react';
-import { EnquireForm } from '@/components/welcome/enquire-form';
+import nbaLogo from '../../../../images/cert-logos/National_Board_of_Accreditation.png';
+import naacLogo from '../../../../images/cert-logos/naac logo.png';
 import { Button } from '@/components/ui/button';
 import {
     NavigationMenu,
@@ -22,7 +23,6 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ scrolled }: SiteHeaderProps) {
     const [mobileOpenDropdown, setMobileOpenDropdown] = useState<string | null>(null);
-    const [isEnquireOpen, setIsEnquireOpen] = useState(false);
 
     const toggleMobileDropdown = (label: string) => {
         setMobileOpenDropdown((current) => (current === label ? null : label));
@@ -34,18 +34,39 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
             <div className="relative overflow-hidden bg-white px-4 py-5 md:px-6 lg:px-8">
                 <div className="pointer-events-none absolute inset-x-0 -top-1/2 bottom-0 h-[200%] w-full bg-[radial-gradient(ellipse_at_top,_oklch(0.849_0.107_252/_0.35)_0%,_transparent_60%)]" />
                 <div className="relative z-20 mx-auto flex max-w-[1340px] flex-col items-center text-center">
-                    <img
-                        src="/logo.webp"
-                        alt="VCET Logo"
-                        className="mb-3 h-16 w-16 shrink-0 object-contain drop-shadow-lg md:h-[72px] md:w-[72px]"
-                    />
-                    <h1 className="font-display text-base leading-tight font-bold tracking-wide text-[oklch(0.15_0.15_252)] md:text-xl lg:text-2xl">
-                        VIDYAVARDHINI'S COLLEGE OF ENGINEERING &amp; TECHNOLOGY, VASAI ROAD
-                    </h1>
+                    {/* Row 1 — Icon + English name */}
+                    <div className="flex items-center justify-center gap-3 md:gap-4">
+                        <img
+                            src="/logo.webp"
+                            alt="VCET Logo"
+                            className="h-14 w-14 shrink-0 object-contain drop-shadow-lg md:h-[68px] md:w-[68px]"
+                        />
+                        <h1 className="font-display text-base leading-tight font-bold tracking-wide text-[oklch(0.15_0.15_252)] md:text-xl lg:text-2xl">
+                            VIDYAVARDHINI'S COLLEGE OF ENGINEERING &amp; TECHNOLOGY, VASAI ROAD
+                        </h1>
+                    </div>
+
+                    {/* Row 2 — Marathi name */}
                     <p className="mt-1.5 text-sm leading-snug font-medium tracking-wide text-[oklch(0.35_0.10_252)] md:text-base">
                         विद्यावर्धिनीचे अभियांत्रिकी आणि तंत्रज्ञान महाविद्यालय, वसई रोड
                     </p>
-                    <p className="mt-3 text-xs font-semibold tracking-wider text-[oklch(0.45_0.08_252)] md:text-sm">
+
+                    {/* Row 3 — Cert logos */}
+                    <div className="mt-3 flex items-center justify-center gap-4 md:gap-6">
+                        <img
+                            src={nbaLogo}
+                            alt="NBA Accredited"
+                            className="h-10 w-auto object-contain drop-shadow-sm md:h-12"
+                        />
+                        <img
+                            src={naacLogo}
+                            alt="NAAC Accredited"
+                            className="h-10 w-auto object-contain drop-shadow-sm md:h-12"
+                        />
+                    </div>
+
+                    {/* Row 4 — Subheading */}
+                    <p className="mt-2 text-xs font-semibold tracking-wider text-[oklch(0.45_0.08_252)] md:text-sm">
                         (AN AUTONOMOUS COLLEGE, AFFILIATED TO THE UNIVERSITY OF MUMBAI, APPROVED BY AICTE, NBA &amp; NAAC ACCREDITED)
                     </p>
                 </div>
@@ -174,15 +195,12 @@ export function SiteHeader({ scrolled }: SiteHeaderProps) {
                 </p>
                 <button
                     type="button"
-                    id="enquire-now-btn"
-                    onClick={() => setIsEnquireOpen(true)}
-                    className="shrink-0 rounded-md bg-[linear-gradient(110deg,oklch(0.579_0.191_252),oklch(0.70_0.15_252),oklch(0.579_0.191_252))] bg-[length:200%_100%] animate-[gradient-slide_2.5s_linear_infinite] px-4 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-sm transition hover:scale-105 active:scale-95"
+                    aria-label="Search"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[oklch(0.579_0.191_252)] text-white shadow-[0_0_10px_oklch(0.579_0.191_252)] transition hover:scale-105 active:scale-95 sm:h-8 sm:w-8"
                 >
-                    Enquire Now
+                    <Search className="h-4 w-4" />
                 </button>
             </div>
-
-            <EnquireForm open={isEnquireOpen} onOpenChange={setIsEnquireOpen} />
         </header>
     );
 }

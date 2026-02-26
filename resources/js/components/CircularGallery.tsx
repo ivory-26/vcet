@@ -437,7 +437,10 @@ class Media {
     }
 
     this.speed = scroll.current - scroll.last;
-    this.program.uniforms.uTime.value += 0.04;
+    // Only animate the wave distortion when actively scrolling; freeze when idle
+    if (Math.abs(this.speed) > 0.001) {
+      this.program.uniforms.uTime.value += 0.04;
+    }
     this.program.uniforms.uSpeed.value = this.speed;
 
     const planeOffset = this.plane.scale.x / 2;
@@ -512,11 +515,13 @@ interface AppConfig {
   font?: string;
   scrollSpeed?: number;
   scrollEase?: number;
+  autoSpeed?: number;
 }
 
 class App {
   container: HTMLElement;
   scrollSpeed: number;
+  autoSpeed: number;
   scroll: {
     ease: number;
     current: number;
@@ -544,6 +549,7 @@ class App {
 
   isDown: boolean = false;
   start: number = 0;
+  dragStartScrollTarget: number = 0;
 
   constructor(
     container: HTMLElement,
@@ -554,12 +560,14 @@ class App {
       borderRadius = 0,
       font = 'bold 30px Figtree',
       scrollSpeed = 2,
-      scrollEase = 0.05
+      scrollEase = 0.08,
+      autoSpeed = 0.018
     }: AppConfig
   ) {
     document.documentElement.classList.remove('no-js');
     this.container = container;
     this.scrollSpeed = scrollSpeed;
+    this.autoSpeed = autoSpeed;
     this.scroll = { ease: scrollEase, current: 0, target: 0, last: 0 };
     this.onCheckDebounce = debounce(this.onCheck.bind(this), 200);
     this.createRenderer();
@@ -596,8 +604,8 @@ class App {
 
   createGeometry() {
     this.planeGeometry = new Plane(this.gl, {
-      heightSegments: 50,
-      widthSegments: 100
+      heightSegments: 20,
+      widthSegments: 40
     });
   }
 
@@ -642,7 +650,10 @@ class App {
 
   onTouchDown(e: MouseEvent | TouchEvent) {
     this.isDown = true;
-    this.scroll.position = this.scroll.current;
+    // Capture the *current rendered position* so drag delta is relative to where
+    // the marquee actually is at the moment the user grabs it.
+    this.dragStartScrollTarget = this.scroll.current;
+    this.scroll.target = this.scroll.current;
     this.start = 'touches' in e ? e.touches[0].clientX : e.clientX;
   }
 
@@ -650,37 +661,24 @@ class App {
     if (!this.isDown) return;
     const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const distance = (this.start - x) * (this.scrollSpeed * 0.025);
-    this.scroll.target = (this.scroll.position ?? 0) + distance;
+    this.scroll.target = this.dragStartScrollTarget + distance;
   }
 
   onTouchUp() {
     this.isDown = false;
-    this.onCheck();
+    // No snap — auto-scroll resumes from wherever the drag released.
   }
 
   onWheel(e: Event) {
     const wheelEvent = e as WheelEvent;
-    const delta = wheelEvent.deltaY || (wheelEvent as any).wheelDelta || (wheelEvent as any).detail;
-    this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
-    this.onCheckDebounce();
+    const rawDelta = wheelEvent.deltaY || (wheelEvent as any).wheelDelta || (wheelEvent as any).detail;
+    // Give a small nudge in the scroll direction; auto-scroll takes over again naturally.
+    const delta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta), 100);
+    this.scroll.target += delta * this.scrollSpeed * 0.006;
   }
 
-  onCheck() {
-    if (!this.medias || !this.medias[0]) return;
-    // For variable widths, we just snap to the nearest media's x position
-    const targetX = Math.abs(this.scroll.target);
-    let closestMedia = this.medias[0];
-    let minDiff = Math.abs(targetX - closestMedia.x);
-
-    for (let i = 1; i < this.medias.length; i++) {
-      const diff = Math.abs(targetX - this.medias[i].x);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestMedia = this.medias[i];
-      }
-    }
-    this.scroll.target = this.scroll.target < 0 ? -closestMedia.x : closestMedia.x;
-  }
+  // Kept for potential future use but not called in auto-scroll mode.
+  onCheck() { }
 
   onResize() {
     this.screen = {
@@ -731,6 +729,11 @@ class App {
   }
 
   update() {
+    // Auto-advance: keep pushing the target forward every frame unless the user is dragging.
+    if (!this.isDown) {
+      this.scroll.target += this.autoSpeed;
+    }
+
     this.scroll.current = lerp(this.scroll.current, this.scroll.target, this.scroll.ease);
     const direction = this.scroll.current > this.scroll.last ? 'right' : 'left';
     if (this.medias) {
@@ -738,7 +741,20 @@ class App {
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;
-    this.raf = window.requestAnimationFrame(this.update.bind(this));
+    if (this.isVisible) {
+      this.raf = window.requestAnimationFrame(this.update.bind(this));
+    } else {
+      this.raf = 0;
+    }
+  }
+
+  isVisible: boolean = true;
+
+  setVisibility(visible: boolean) {
+    this.isVisible = visible;
+    if (visible && this.raf === 0) {
+      this.raf = window.requestAnimationFrame(this.update.bind(this));
+    }
   }
 
   addEventListeners() {
@@ -748,27 +764,26 @@ class App {
     this.boundOnTouchMove = this.onTouchMove.bind(this);
     this.boundOnTouchUp = this.onTouchUp.bind(this);
     window.addEventListener('resize', this.boundOnResize);
-    window.addEventListener('mousewheel', this.boundOnWheel);
-    window.addEventListener('wheel', this.boundOnWheel);
-    window.addEventListener('mousedown', this.boundOnTouchDown);
+    // passive: true lets the browser scroll without waiting for preventDefault
+    this.container.addEventListener('wheel', this.boundOnWheel, { passive: true });
+    this.container.addEventListener('mousedown', this.boundOnTouchDown);
     window.addEventListener('mousemove', this.boundOnTouchMove);
     window.addEventListener('mouseup', this.boundOnTouchUp);
-    window.addEventListener('touchstart', this.boundOnTouchDown);
-    window.addEventListener('touchmove', this.boundOnTouchMove);
-    window.addEventListener('touchend', this.boundOnTouchUp);
+    this.container.addEventListener('touchstart', this.boundOnTouchDown, { passive: true });
+    this.container.addEventListener('touchmove', this.boundOnTouchMove, { passive: true });
+    this.container.addEventListener('touchend', this.boundOnTouchUp);
   }
 
   destroy() {
     window.cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.boundOnResize);
-    window.removeEventListener('mousewheel', this.boundOnWheel);
-    window.removeEventListener('wheel', this.boundOnWheel);
-    window.removeEventListener('mousedown', this.boundOnTouchDown);
+    this.container.removeEventListener('wheel', this.boundOnWheel);
+    this.container.removeEventListener('mousedown', this.boundOnTouchDown);
     window.removeEventListener('mousemove', this.boundOnTouchMove);
     window.removeEventListener('mouseup', this.boundOnTouchUp);
-    window.removeEventListener('touchstart', this.boundOnTouchDown);
-    window.removeEventListener('touchmove', this.boundOnTouchMove);
-    window.removeEventListener('touchend', this.boundOnTouchUp);
+    this.container.removeEventListener('touchstart', this.boundOnTouchDown);
+    this.container.removeEventListener('touchmove', this.boundOnTouchMove);
+    this.container.removeEventListener('touchend', this.boundOnTouchUp);
     if (this.renderer && this.renderer.gl && this.renderer.gl.canvas.parentNode) {
       this.renderer.gl.canvas.parentNode.removeChild(this.renderer.gl.canvas as HTMLCanvasElement);
     }
@@ -806,7 +821,16 @@ export default function CircularGallery({
       scrollSpeed,
       scrollEase
     });
+
+    // Pause the render loop when the gallery scrolls out of view
+    const observer = new IntersectionObserver(
+      ([entry]) => { app.setVisibility(entry.isIntersecting); },
+      { threshold: 0 }
+    );
+    observer.observe(containerRef.current);
+
     return () => {
+      observer.disconnect();
       app.destroy();
     };
   }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase]);

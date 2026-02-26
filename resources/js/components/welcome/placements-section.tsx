@@ -1,6 +1,7 @@
 import { TrendingUp } from 'lucide-react';
 import CountUp from '@/components/CountUp';
 import { placements } from '@/components/welcome/data';
+import placementPhoto from '../../../../images/popup/1cr-placement.jpeg';
 
 function parsePlacementValue(value: string): { num: number; suffix: string } {
     const match = value.match(/^(\d+)(.*)/);
@@ -29,6 +30,15 @@ export function PlacementsSection() {
                         <TrendingUp className="h-4 w-4 text-[oklch(0.284_0.074_55)]" />
                         <span className="text-sm font-semibold text-[oklch(0.284_0.074_55)]">2000+ Students Placed</span>
                     </div>
+                </div>
+
+                {/* 1Cr Placement Photo */}
+                <div className="mb-8 overflow-hidden rounded-2xl shadow-xl">
+                    <img
+                        src={placementPhoto}
+                        alt="1 Crore Placement Achievement"
+                        className="w-full object-cover"
+                    />
                 </div>
 
                 {/* Stats grid */}

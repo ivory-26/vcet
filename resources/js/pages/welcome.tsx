@@ -12,6 +12,7 @@ import { SiteHeader } from '@/components/welcome/site-header';
 import { TestimonialsSection } from '@/components/welcome/testimonials-section';
 import { WelcomePageStyles } from '@/components/welcome/welcome-page-styles';
 import { AboutSection } from '@/components/welcome/about-section';
+import { WelcomePopup } from '@/components/welcome/welcome-popup';
 
 export default function Welcome() {
     const [scrolled, setScrolled] = useState(false);
@@ -41,6 +42,7 @@ export default function Welcome() {
 
             <div className="min-h-screen overflow-x-hidden bg-white">
                 <SiteHeader scrolled={scrolled} />
+                <WelcomePopup />
 
                 <main id="main-content">
                     <HeroSection />
