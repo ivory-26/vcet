@@ -6,20 +6,21 @@ return [
      */
     'paths' => ['api/*'],
 
-    'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => [
-        'http://localhost:3000',          // local React dev server
-        'https://vcet-edu-in.vercel.app', // Vercel deployment
-    ],
+    'allowed_origins' => array_values(array_filter([
+        env('FRONTEND_URL', 'http://localhost:3000'),
+        env('LARAVEL_VITE_URL', 'http://localhost:5173'),
+        'https://vcet-edu-in.vercel.app',
+    ])),
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['Content-Type', 'Accept'],
+    'allowed_headers' => ['Content-Type', 'Accept', 'Authorization', 'X-Requested-With', 'X-CSRF-TOKEN'],
 
     'exposed_headers' => [],
 
     'max_age' => 86400,
 
-    'supports_credentials' => false,
+    'supports_credentials' => true,
 ];
