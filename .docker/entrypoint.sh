@@ -19,7 +19,7 @@ fi
 
 if [ "$RUN_MIGRATIONS" = "true" ]; then
     echo "Running migrations..."
-    php artisan migrate --force
+    php artisan migrate --force --seed
 fi
 
 # Start Apache in foreground
