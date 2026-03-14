@@ -1,12 +1,17 @@
 <?php
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
 
-Route::get('/', function () {
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
+Route::get('/', function (): JsonResponse {
+    return response()->json([
+        'name' => config('app.name'),
+        'status' => 'backend-running',
+        'message' => 'VCET backend is running.',
+        'frontend' => 'https://vcet-edu-in.vercel.app/',
+        'api' => url('/api'),
+        'health' => url('/up'),
     ]);
 })->name('home');
 
