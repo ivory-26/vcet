@@ -60,11 +60,42 @@ Follow these steps to set up the project locally.
    php artisan key:generate
    ```
 
-5. **Database Setup:**
-   Configure your database credentials in the `.env` file (by default it will use SQLite). Then, run the migrations:
-   ```bash
-   php artisan migrate
+### 5. Database Setup
+
+The project supports both **SQLite** (default for local dev) and **MySQL/TiDB** (used in production).
+
+#### Local MySQL Setup
+1. Create a database named `vcet` on your local MySQL server.
+2. Update your `.env` file with your local credentials:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=vcet
+   DB_USERNAME=root
+   DB_PASSWORD=your_password
    ```
+3. Run migrations and seeders:
+   ```bash
+   php artisan migrate --seed
+   ```
+
+#### Remote (TiDB Cloud) Setup
+For production on **Render**, we use **TiDB Cloud Serverless**.
+1. Create a `vcet` database on TiDB Cloud.
+2. Set the following Environment Variables in your Render Dashboard:
+   - `DB_CONNECTION=mysql`
+   - `DB_HOST=gateway01.ap-southeast-1.prod.aws.tidbcloud.com` (or your TiDB host)
+   - `DB_PORT=4000` (TiDB uses port 4000)
+   - `DB_DATABASE=vcet`
+   - `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` (Required for SSL)
+   - `RUN_MIGRATIONS=true` (Triggers auto-migration via entrypoint)
+
+#### Migrations & Seeding
+To reset your database and seed the default admin account:
+```bash
+php artisan migrate:fresh --seed
+```
 
 6. **Run the Development Server:**
    You can easily run everything concurrently (PHP server, frontend Vite, queue workers) using Composer:
