@@ -33,6 +33,13 @@ class NoticeTest extends TestCase
         ];
     }
 
+    private function fakePdf(
+        string $filename = 'notice.pdf',
+        string $content = "%PDF-1.4\nVCET Notice PDF\n%%EOF",
+    ): UploadedFile {
+        return UploadedFile::fake()->createWithContent($filename, $content);
+    }
+
     // -------------------------------------------------------------------------
     // Public index
     // -------------------------------------------------------------------------
@@ -111,7 +118,28 @@ class NoticeTest extends TestCase
         $this->actingAs($admin)
             ->postJson('/api/notices', [])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['title', 'body']);
+            ->assertJsonValidationErrors(['title']);
+    }
+
+    #[Test]
+    public function admin_can_create_a_notice_without_a_body(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->actingAs($admin)->postJson('/api/notices', [
+            'title' => 'Notice Without Body',
+            'type' => 'general',
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('notice.title', 'Notice Without Body')
+            ->assertJsonPath('notice.body', null);
+
+        $this->assertDatabaseHas('notices', [
+            'title' => 'Notice Without Body',
+            'body' => null,
+            'added_by' => $this->userId($admin),
+        ]);
     }
 
     #[Test]
@@ -168,7 +196,7 @@ class NoticeTest extends TestCase
     {
         $admin = $this->admin();
         $pdfContent = "%PDF-1.4\nVCET Notice PDF\n%%EOF";
-        $file = UploadedFile::fake()->createWithContent('notice.pdf', $pdfContent);
+        $file = $this->fakePdf('notice.pdf', $pdfContent);
 
         $response = $this->actingAs($admin)->post('/api/notices', [
             ...$this->validPayload(),
@@ -185,6 +213,39 @@ class NoticeTest extends TestCase
         $this->assertSame('notice.pdf', $notice->pdf_name);
         $this->assertSame(strlen($pdfContent), $notice->pdf_size);
         $this->assertNotNull($notice->pdf_content);
+    }
+
+    #[Test]
+    public function uploaded_notice_pdf_can_be_displayed_publicly_and_in_admin_preview(): void
+    {
+        $admin = $this->admin();
+        $pdfContent = "%PDF-1.4\nUPLOADED NOTICE\n%%EOF";
+        $file = $this->fakePdf('uploaded-notice.pdf', $pdfContent);
+
+        $response = $this->actingAs($admin)->post('/api/notices', [
+            'title' => 'Uploaded PDF Notice',
+            'pdf' => $file,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('notice.has_pdf', true);
+
+        $noticeId = (int) $response->json('notice.id');
+
+        $this->get("/api/notices/{$noticeId}/pdf")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename="uploaded-notice.pdf"')
+            ->assertSee('%PDF-1.4', false)
+            ->assertSee('UPLOADED NOTICE', false);
+
+        $this->actingAs($admin)
+            ->get("/api/notices/{$noticeId}/pdf-preview", ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename="uploaded-notice.pdf"')
+            ->assertSee('%PDF-1.4', false)
+            ->assertSee('UPLOADED NOTICE', false);
     }
 
     // -------------------------------------------------------------------------
@@ -218,7 +279,7 @@ class NoticeTest extends TestCase
             'pdf_content' => base64_encode(gzencode("%PDF-1.4\nOLD\n%%EOF", 9)),
         ]);
 
-        $replacement = UploadedFile::fake()->createWithContent('updated.pdf', "%PDF-1.4\nNEW\n%%EOF");
+        $replacement = $this->fakePdf('updated.pdf', "%PDF-1.4\nNEW\n%%EOF");
 
         $this->actingAs($admin)->post("/api/notices/{$notice->id}", [
             '_method' => 'PATCH',
