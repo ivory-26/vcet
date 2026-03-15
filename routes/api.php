@@ -6,6 +6,7 @@ use App\Http\Controllers\NoticeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
+    Route::get('/csrf-token', [AdminAuthenticatedSessionController::class, 'csrfToken']);
     Route::post('/login', [AdminAuthenticatedSessionController::class, 'store']);
 
     Route::middleware('auth')->group(function (): void {
@@ -19,10 +20,12 @@ Route::middleware(['web', 'auth'])->get('/enquiries', [AdmissionEnquiryControlle
 
 // Notices — public read
 Route::get('/notices', [NoticeController::class, 'index']);
+Route::get('/notices/{notice}/pdf', [NoticeController::class, 'pdf']);
 
 // Notices — admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
     Route::get('/notices/all', [NoticeController::class, 'all']);
+    Route::get('/notices/{notice}/pdf-preview', [NoticeController::class, 'previewPdf']);
     Route::post('/notices', [NoticeController::class, 'store']);
     Route::patch('/notices/{notice}', [NoticeController::class, 'update']);
     Route::patch('/notices/{notice}/activate', [NoticeController::class, 'activate']);

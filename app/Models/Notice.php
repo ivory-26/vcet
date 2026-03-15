@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Notice extends Model
 {
@@ -19,7 +20,21 @@ class Notice extends Model
         'link_label',
         'is_active',
         'deactivates_at',
+        'pdf_name',
+        'pdf_mime_type',
+        'pdf_size',
+        'pdf_content',
         'added_by',
+    ];
+
+    protected $hidden = [
+        'pdf_content',
+    ];
+
+    protected $appends = [
+        'has_pdf',
+        'pdf_url',
+        'admin_pdf_url',
     ];
 
     protected function casts(): array
@@ -33,5 +48,26 @@ class Notice extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'added_by');
+    }
+
+    protected function hasPdf(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): bool => filled($this->pdf_content),
+        );
+    }
+
+    protected function pdfUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->has_pdf ? "/api/notices/{$this->id}/pdf" : null,
+        );
+    }
+
+    protected function adminPdfUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->has_pdf ? "/api/notices/{$this->id}/pdf-preview" : null,
+        );
     }
 }

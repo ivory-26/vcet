@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Notice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -162,6 +163,30 @@ class NoticeTest extends TestCase
             ->assertStatus(401);
     }
 
+    #[Test]
+    public function admin_can_create_a_notice_with_a_pdf_attachment(): void
+    {
+        $admin = $this->admin();
+        $pdfContent = "%PDF-1.4\nVCET Notice PDF\n%%EOF";
+        $file = UploadedFile::fake()->createWithContent('notice.pdf', $pdfContent);
+
+        $response = $this->actingAs($admin)->post('/api/notices', [
+            ...$this->validPayload(),
+            'pdf' => $file,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('notice.has_pdf', true)
+            ->assertJsonPath('notice.pdf_name', 'notice.pdf')
+            ->assertJsonPath('notice.pdf_url', '/api/notices/1/pdf')
+            ->assertJsonPath('notice.admin_pdf_url', '/api/notices/1/pdf-preview');
+
+        $notice = Notice::firstOrFail();
+        $this->assertSame('notice.pdf', $notice->pdf_name);
+        $this->assertSame(strlen($pdfContent), $notice->pdf_size);
+        $this->assertNotNull($notice->pdf_content);
+    }
+
     // -------------------------------------------------------------------------
     // Admin — update
     // -------------------------------------------------------------------------
@@ -179,6 +204,38 @@ class NoticeTest extends TestCase
             ->assertJsonPath('notice.title', 'Updated Title');
 
         $this->assertDatabaseHas('notices', ['id' => $notice->id, 'title' => 'Updated Title']);
+    }
+
+    #[Test]
+    public function admin_can_replace_and_remove_a_notice_pdf(): void
+    {
+        $admin = $this->admin();
+        $notice = Notice::factory()->create([
+            'added_by' => $this->userId($admin),
+            'pdf_name' => 'existing.pdf',
+            'pdf_mime_type' => 'application/pdf',
+            'pdf_size' => 12,
+            'pdf_content' => base64_encode(gzencode("%PDF-1.4\nOLD\n%%EOF", 9)),
+        ]);
+
+        $replacement = UploadedFile::fake()->createWithContent('updated.pdf', "%PDF-1.4\nNEW\n%%EOF");
+
+        $this->actingAs($admin)->post("/api/notices/{$notice->id}", [
+            '_method' => 'PATCH',
+            'pdf' => $replacement,
+        ], ['Accept' => 'application/json'])->assertStatus(200);
+
+        $notice->refresh();
+        $this->assertSame('updated.pdf', $notice->pdf_name);
+
+        $this->actingAs($admin)->post("/api/notices/{$notice->id}", [
+            '_method' => 'PATCH',
+            'remove_pdf' => '1',
+        ], ['Accept' => 'application/json'])->assertStatus(200);
+
+        $notice->refresh();
+        $this->assertNull($notice->pdf_name);
+        $this->assertNull($notice->pdf_content);
     }
 
     // -------------------------------------------------------------------------
@@ -332,5 +389,54 @@ class NoticeTest extends TestCase
     public function all_requires_authentication(): void
     {
         $this->getJson('/api/notices/all')->assertStatus(401);
+    }
+
+    #[Test]
+    public function public_pdf_endpoint_streams_the_stored_pdf_inline(): void
+    {
+        $notice = Notice::factory()->create([
+            'is_active' => true,
+            'pdf_name' => 'exam-timetable.pdf',
+            'pdf_mime_type' => 'application/pdf',
+            'pdf_size' => 28,
+            'pdf_content' => base64_encode(gzencode("%PDF-1.4\nINLINE PDF\n%%EOF", 9)),
+        ]);
+
+        $this->get("/api/notices/{$notice->id}/pdf")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename="exam-timetable.pdf"')
+            ->assertSee('%PDF-1.4', false);
+    }
+
+    #[Test]
+    public function public_pdf_endpoint_returns_not_found_for_inactive_notices(): void
+    {
+        $notice = Notice::factory()->inactive()->create([
+            'pdf_name' => 'hidden.pdf',
+            'pdf_mime_type' => 'application/pdf',
+            'pdf_size' => 12,
+            'pdf_content' => base64_encode(gzencode("%PDF-1.4\nHIDDEN\n%%EOF", 9)),
+        ]);
+
+        $this->get("/api/notices/{$notice->id}/pdf")->assertNotFound();
+    }
+
+    #[Test]
+    public function admin_can_preview_a_notice_pdf_even_when_inactive(): void
+    {
+        $admin = $this->admin();
+        $notice = Notice::factory()->inactive()->create([
+            'added_by' => $this->userId($admin),
+            'pdf_name' => 'draft.pdf',
+            'pdf_mime_type' => 'application/pdf',
+            'pdf_size' => 12,
+            'pdf_content' => base64_encode(gzencode("%PDF-1.4\nDRAFT\n%%EOF", 9)),
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/api/notices/{$notice->id}/pdf-preview", ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
     }
 }

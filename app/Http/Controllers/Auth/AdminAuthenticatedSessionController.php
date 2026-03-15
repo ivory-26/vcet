@@ -10,6 +10,16 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminAuthenticatedSessionController extends Controller
 {
+    public function csrfToken(Request $request): JsonResponse
+    {
+        $request->session()->regenerateToken();
+
+        return response()->json([
+            'success' => true,
+            'token' => csrf_token(),
+        ]);
+    }
+
     public function store(AdminLoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
