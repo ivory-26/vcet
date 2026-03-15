@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AdmissionEnquiry;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -155,7 +156,8 @@ class AdmissionEnquiryTest extends TestCase
     {
         AdmissionEnquiry::factory()->count(3)->create();
 
-        $this->getJson('/api/enquiries')
+        $this->actingAs(User::factory()->create())
+            ->getJson('/api/enquiries')
             ->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [

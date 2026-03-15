@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdmissionEnquiryController;
 use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
+use App\Http\Controllers\NoticeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
@@ -15,3 +16,18 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 
 Route::post('/enquiries', [AdmissionEnquiryController::class, 'store']);
 Route::middleware(['web', 'auth'])->get('/enquiries', [AdmissionEnquiryController::class, 'index']);
+
+// Notices — public read
+Route::get('/notices', [NoticeController::class, 'index']);
+
+// Notices — admin management
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::get('/notices/all', [NoticeController::class, 'all']);
+    Route::post('/notices', [NoticeController::class, 'store']);
+    Route::patch('/notices/{notice}', [NoticeController::class, 'update']);
+    Route::patch('/notices/{notice}/activate', [NoticeController::class, 'activate']);
+    Route::patch('/notices/{notice}/deactivate', [NoticeController::class, 'deactivate']);
+    Route::patch('/notices/{notice}/deactivates-at', [NoticeController::class, 'setDeactivatesAt']);
+    Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
+    Route::post('/notices/{id}/restore', [NoticeController::class, 'restore']);
+});
