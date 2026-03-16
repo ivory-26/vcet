@@ -33,4 +33,21 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::patch('/notices/{notice}/deactivates-at', [NoticeController::class, 'setDeactivatesAt']);
     Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
     Route::post('/notices/{id}/restore', [NoticeController::class, 'restore']);
+
 });
+
+// Events — admin management
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::get('/events/all', [\App\Http\Controllers\EventController::class, 'all']);
+    Route::apiResource('events', \App\Http\Controllers\EventController::class)->except(['index']);
+
+    // Placements — admin management
+    Route::get('/placements/all', [\App\Http\Controllers\PlacementController::class, 'all']);
+    Route::apiResource('placements', \App\Http\Controllers\PlacementController::class)->except(['index']);
+});
+
+// Events — public read
+Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
+
+// Placements — public read
+Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
