@@ -2,6 +2,22 @@
 
 use Illuminate\Support\Str;
 
+$appUrl = (string) env('APP_URL', '');
+$frontendUrl = (string) env('FRONTEND_URL', '');
+
+$appScheme = parse_url($appUrl, PHP_URL_SCHEME);
+$appHost = parse_url($appUrl, PHP_URL_HOST);
+$frontendScheme = parse_url($frontendUrl, PHP_URL_SCHEME);
+$frontendHost = parse_url($frontendUrl, PHP_URL_HOST);
+
+$usesHttps = $appScheme === 'https';
+$hasDistinctFrontendHost = is_string($appHost) && $appHost !== ''
+    && is_string($frontendHost) && $frontendHost !== ''
+    && ! hash_equals($appHost, $frontendHost);
+$shouldUseCrossSiteCookiesByDefault = $usesHttps
+    && $frontendScheme === 'https'
+    && $hasDistinctFrontendHost;
+
 return [
 
     /*
@@ -156,7 +172,7 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN'),
+    'domain' => env('SESSION_DOMAIN') ?: null,
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +185,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', $usesHttps),
 
     /*
     |--------------------------------------------------------------------------
@@ -199,7 +215,7 @@ return [
     |
     */
 
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+    'same_site' => env('SESSION_SAME_SITE', $shouldUseCrossSiteCookiesByDefault ? 'none' : 'lax'),
 
     /*
     |--------------------------------------------------------------------------
@@ -212,6 +228,6 @@ return [
     |
     */
 
-    'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
+    'partitioned' => env('SESSION_PARTITIONED_COOKIE', $shouldUseCrossSiteCookiesByDefault),
 
 ];

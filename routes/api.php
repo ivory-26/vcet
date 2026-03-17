@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdmissionEnquiryController;
 use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\PlacementYearStatController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
@@ -39,6 +40,8 @@ Route::middleware(['web', 'auth'])->group(function (): void {
 // Events — admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
     Route::get('/events/all', [\App\Http\Controllers\EventController::class, 'all']);
+    Route::get('/events/{event}/image-preview', [\App\Http\Controllers\EventController::class, 'previewImage']);
+    Route::get('/events/{event}/attachment-preview', [\App\Http\Controllers\EventController::class, 'previewAttachment']);
     Route::apiResource('events', \App\Http\Controllers\EventController::class)->except(['index']);
 
     // Placements — admin management
@@ -48,6 +51,18 @@ Route::middleware(['web', 'auth'])->group(function (): void {
 
 // Events — public read
 Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
+Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
+Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
 
 // Placements — public read
 Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
+
+// Placement year stats — public read for homepage chart
+Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);
+
+// Placement year stats — admin CRUD
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::post('/placement-year-stats', [PlacementYearStatController::class, 'store']);
+    Route::patch('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'update']);
+    Route::delete('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'destroy']);
+});

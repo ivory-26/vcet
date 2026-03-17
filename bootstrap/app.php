@@ -18,10 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->validateCsrfTokens(except: [
-            'api/auth/csrf-token',
-            'api/auth/login',
-            'api/auth/logout',
-            'api/auth/me',
+            'api/*',
         ]);
 
         $middleware->web(append: [

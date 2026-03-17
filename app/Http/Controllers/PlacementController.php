@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Placement;
 use App\Http\Requests\StorePlacementRequest;
+use App\Http\Requests\UpdatePlacementRequest;
+use App\Models\Placement;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PlacementController extends Controller
@@ -31,16 +31,7 @@ class PlacementController extends Controller
             ->orderBy('package_lpa', 'desc')
             ->paginate(25);
 
-        return response()->json([
-            'success' => true,
-            'data' => $placements->items(),
-            'meta' => [
-                'current_page' => $placements->currentPage(),
-                'last_page' => $placements->lastPage(),
-                'total' => $placements->total(),
-                'per_page' => $placements->perPage(),
-            ],
-        ]);
+        return response()->json($placements);
     }
 
     public function store(StorePlacementRequest $request): JsonResponse
@@ -49,7 +40,7 @@ class PlacementController extends Controller
 
         if ($request->hasFile('logo')) {
             $path = $request->file('logo')->store('placements', 'public');
-            $validated['logo'] = '/storage/' . $path;
+            $validated['logo'] = '/storage/'.$path;
         }
 
         $placement = Placement::create($validated);
@@ -69,23 +60,16 @@ class PlacementController extends Controller
         ]);
     }
 
-    public function update(Request $request, Placement $placement): JsonResponse
+    public function update(UpdatePlacementRequest $request, Placement $placement): JsonResponse
     {
-        $validated = $request->validate([
-            'company' => 'sometimes|string|max:255',
-            'package_lpa' => 'sometimes|numeric|min:0',
-            'student_count' => 'sometimes|integer|min:0',
-            'year' => 'sometimes|integer|min:1900',
-            'is_active' => 'boolean',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('logo')) {
             if ($placement->logo && str_starts_with($placement->logo, '/storage/')) {
                 Storage::disk('public')->delete(str_replace('/storage/', '', $placement->logo));
             }
             $path = $request->file('logo')->store('placements', 'public');
-            $validated['logo'] = '/storage/' . $path;
+            $validated['logo'] = '/storage/'.$path;
         }
 
         $placement->update($validated);

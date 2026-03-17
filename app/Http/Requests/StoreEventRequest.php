@@ -31,6 +31,7 @@ class StoreEventRequest extends FormRequest
             'expiry_time' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'attachment' => 'nullable|file|mimes:pdf|max:10240',
+            'external_link' => 'nullable|url|max:2048',
         ];
     }
 }
