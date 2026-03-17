@@ -34,7 +34,28 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::patch('/notices/{notice}/deactivates-at', [NoticeController::class, 'setDeactivatesAt']);
     Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
     Route::post('/notices/{id}/restore', [NoticeController::class, 'restore']);
+
 });
+
+// Events — admin management
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::get('/events/all', [\App\Http\Controllers\EventController::class, 'all']);
+    Route::get('/events/{event}/image-preview', [\App\Http\Controllers\EventController::class, 'previewImage']);
+    Route::get('/events/{event}/attachment-preview', [\App\Http\Controllers\EventController::class, 'previewAttachment']);
+    Route::apiResource('events', \App\Http\Controllers\EventController::class)->except(['index']);
+
+    // Placements — admin management
+    Route::get('/placements/all', [\App\Http\Controllers\PlacementController::class, 'all']);
+    Route::apiResource('placements', \App\Http\Controllers\PlacementController::class)->except(['index']);
+});
+
+// Events — public read
+Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
+Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
+Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
+
+// Placements — public read
+Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
 
 // Placement year stats — public read for homepage chart
 Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);

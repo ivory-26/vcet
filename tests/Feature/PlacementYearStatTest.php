@@ -28,7 +28,7 @@ class PlacementYearStatTest extends TestCase
     private function validPayload(): array
     {
         return [
-            'year'  => '2026-27',
+            'year' => '2026-27',
             'count' => 280,
         ];
     }
@@ -219,7 +219,7 @@ class PlacementYearStatTest extends TestCase
 
         $this->actingAs($admin)
             ->postJson('/api/placement-year-stats', [
-                'year'  => str_repeat('x', 21),
+                'year' => str_repeat('x', 21),
                 'count' => 100,
             ])
             ->assertStatus(422)

@@ -24,17 +24,17 @@ class PlacementYearStatController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'year'       => ['required', 'string', 'max:20', 'unique:placement_year_stats,year'],
-            'count'      => ['required', 'integer', 'min:0'],
-            'is_covid'   => ['sometimes', 'boolean'],
+            'year' => ['required', 'string', 'max:20', 'unique:placement_year_stats,year'],
+            'count' => ['required', 'integer', 'min:0'],
+            'is_covid' => ['sometimes', 'boolean'],
             'is_ongoing' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         $stat = PlacementYearStat::create([
-            'year'       => $validated['year'],
-            'count'      => $validated['count'],
-            'is_covid'   => (bool) ($validated['is_covid'] ?? false),
+            'year' => $validated['year'],
+            'count' => $validated['count'],
+            'is_covid' => (bool) ($validated['is_covid'] ?? false),
             'is_ongoing' => (bool) ($validated['is_ongoing'] ?? false),
             'sort_order' => $validated['sort_order'] ?? (PlacementYearStat::max('sort_order') ?? 0) + 1,
         ]);
@@ -48,9 +48,9 @@ class PlacementYearStatController extends Controller
     public function update(Request $request, PlacementYearStat $placementYearStat): JsonResponse
     {
         $validated = $request->validate([
-            'year'       => ['sometimes', 'string', 'max:20', 'unique:placement_year_stats,year,' . $placementYearStat->id],
-            'count'      => ['sometimes', 'integer', 'min:0'],
-            'is_covid'   => ['sometimes', 'boolean'],
+            'year' => ['sometimes', 'string', 'max:20', 'unique:placement_year_stats,year,'.$placementYearStat->id],
+            'count' => ['sometimes', 'integer', 'min:0'],
+            'is_covid' => ['sometimes', 'boolean'],
             'is_ongoing' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);

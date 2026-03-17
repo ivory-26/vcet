@@ -12,9 +12,9 @@ class PlacementYearStatFactory extends Factory
     public function definition(): array
     {
         return [
-            'year'       => fake()->unique()->numerify('20##-##'),
-            'count'      => fake()->numberBetween(100, 400),
-            'is_covid'   => false,
+            'year' => fake()->unique()->numerify('20##-##'),
+            'count' => fake()->numberBetween(100, 400),
+            'is_covid' => false,
             'is_ongoing' => false,
             'sort_order' => fake()->unique()->numberBetween(1, 999),
         ];

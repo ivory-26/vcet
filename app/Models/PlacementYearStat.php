@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class PlacementYearStat extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'year',
         'count',
@@ -19,8 +20,8 @@ class PlacementYearStat extends Model
     protected function casts(): array
     {
         return [
-            'count'      => 'integer',
-            'is_covid'   => 'boolean',
+            'count' => 'integer',
+            'is_covid' => 'boolean',
             'is_ongoing' => 'boolean',
             'sort_order' => 'integer',
         ];
