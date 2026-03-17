@@ -38,8 +38,11 @@ class Event extends Model
 
     protected $appends = [
         'has_image',
+        'image',
         'image_url',
+        'admin_image_url',
         'has_pdf',
+        'attachment',
         'pdf_url',
         'admin_pdf_url',
     ];
@@ -64,7 +67,16 @@ class Event extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->has_image ? "/api/events/{$this->id}/image" : null,
+            get: fn (): ?string => $this->has_image
+                ? (auth()->check() ? "/api/events/{$this->id}/image-preview" : "/api/events/{$this->id}/image")
+                : null,
+        );
+    }
+
+    protected function adminImageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->has_image ? "/api/events/{$this->id}/image-preview" : null,
         );
     }
 
@@ -78,7 +90,9 @@ class Event extends Model
     protected function pdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->has_pdf ? "/api/events/{$this->id}/attachment" : null,
+            get: fn (): ?string => $this->has_pdf
+                ? (auth()->check() ? "/api/events/{$this->id}/attachment-preview" : "/api/events/{$this->id}/attachment")
+                : null,
         );
     }
 
@@ -86,6 +100,20 @@ class Event extends Model
     {
         return Attribute::make(
             get: fn (): ?string => $this->has_pdf ? "/api/events/{$this->id}/attachment-preview" : null,
+        );
+    }
+
+    protected function image(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->image_url,
+        );
+    }
+
+    protected function attachment(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->pdf_url,
         );
     }
 }
