@@ -1,0 +1,1888 @@
+diff --git a/.env.example b/.env.example
+index a5a9940..85fbb96 100644
+--- a/.env.example
++++ b/.env.example
+@@ -31,9 +31,9 @@ SESSION_DRIVER=database
+ SESSION_LIFETIME=120
+ SESSION_ENCRYPT=false
+ SESSION_PATH=/
+-SESSION_DOMAIN=localhost
+-SESSION_SECURE_COOKIE=false
+-SESSON_SAME_SITE=lax
++SESSION_DOMAIN=
++SESSION_SECURE_COOKIE=
++SESSION_SAME_SITE=
+ 
+ BROADCAST_CONNECTION=log
+ FILESYSTEM_DISK=local
+diff --git a/app/Http/Controllers/EventController.php b/app/Http/Controllers/EventController.php
+index 8b43ae1..bc22e51 100644
+--- a/app/Http/Controllers/EventController.php
++++ b/app/Http/Controllers/EventController.php
+@@ -6,19 +6,38 @@
+ use App\Models\Event;
+ use Illuminate\Http\JsonResponse;
+ use Illuminate\Http\Request;
+-use Illuminate\Support\Facades\Storage;
++use Illuminate\Http\Response;
++use Illuminate\Http\UploadedFile;
++use Illuminate\Support\Str;
++use RuntimeException;
+ 
+ class EventController extends Controller
+ {
+     public function index(): JsonResponse
+     {
++        $today = now()->toDateString();
++        $currentTime = now()->format('H:i');
++
+         $events = Event::query()
+             ->where('is_active', true)
+             ->where(function ($q) {
+                 $q->where('status', '!=', 'Cancelled')
+                     ->orWhereNull('status');
+             })
+-            ->orderBy('date', 'desc')
++            ->where(function ($q) use ($today, $currentTime) {
++                $q->whereNull('expiry_date')
++                    ->orWhere('expiry_date', '>', $today)
++                    ->orWhere(function ($q) use ($today, $currentTime) {
++                        $q->where('expiry_date', $today)
++                            ->where(function ($q) use ($currentTime) {
++                                $q->whereNull('expiry_time')
++                                    ->orWhere('expiry_time', '>=', $currentTime);
++                            });
++                    });
++            })
++            ->orderByDesc('is_featured')
++            ->orderBy('date')
++            ->orderBy('id')
+             ->get();
+ 
+         return response()->json([
+@@ -33,16 +52,7 @@ public function all(): JsonResponse
+             ->orderBy('date', 'desc')
+             ->paginate(25);
+ 
+-        return response()->json([
+-            'success' => true,
+-            'data' => $events->items(),
+-            'meta' => [
+-                'current_page' => $events->currentPage(),
+-                'last_page' => $events->lastPage(),
+-                'total' => $events->total(),
+-                'per_page' => $events->perPage(),
+-            ],
+-        ]);
++        return response()->json($events);
+     }
+ 
+     public function store(StoreEventRequest $request): JsonResponse
+@@ -50,13 +60,17 @@ public function store(StoreEventRequest $request): JsonResponse
+         $validated = $request->validated();
+ 
+         if ($request->hasFile('image')) {
+-            $path = $request->file('image')->store('events', 'public');
+-            $validated['image'] = '/storage/' . $path;
++            $validated = array_merge(
++                array_diff_key($validated, array_flip(['image'])),
++                $this->buildImageAttributes($request->file('image'))
++            );
+         }
+ 
+         if ($request->hasFile('attachment')) {
+-            $path = $request->file('attachment')->store('events/attachments', 'public');
+-            $validated['attachment'] = '/storage/' . $path;
++            $validated = array_merge(
++                array_diff_key($validated, array_flip(['attachment'])),
++                $this->buildPdfAttributes($request->file('attachment'))
++            );
+         }
+ 
+         $event = Event::create($validated);
+@@ -93,41 +107,44 @@ public function update(Request $request, Event $event): JsonResponse
+             'expiry_time' => 'nullable|string|max:255',
+             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+             'attachment' => 'nullable|file|mimes:pdf|max:10240',
++            'external_link' => 'nullable|url|max:2048',
++            'remove_image' => 'boolean',
++            'remove_attachment' => 'boolean',
+         ]);
+ 
++        if ($request->boolean('remove_image')) {
++            $validated = array_merge($validated, $this->emptyImageAttributes());
++        }
++
++        if ($request->boolean('remove_attachment')) {
++            $validated = array_merge($validated, $this->emptyPdfAttributes());
++        }
++
+         if ($request->hasFile('image')) {
+-            if ($event->image && str_starts_with($event->image, '/storage/')) {
+-                Storage::disk('public')->delete(str_replace('/storage/', '', $event->image));
+-            }
+-            $path = $request->file('image')->store('events', 'public');
+-            $validated['image'] = '/storage/' . $path;
++            $validated = array_merge(
++                array_diff_key($validated, array_flip(['image'])),
++                $this->buildImageAttributes($request->file('image'))
++            );
+         }
+ 
+         if ($request->hasFile('attachment')) {
+-            if ($event->attachment && str_starts_with($event->attachment, '/storage/')) {
+-                Storage::disk('public')->delete(str_replace('/storage/', '', $event->attachment));
+-            }
+-            $path = $request->file('attachment')->store('events/attachments', 'public');
+-            $validated['attachment'] = '/storage/' . $path;
++            $validated = array_merge(
++                array_diff_key($validated, array_flip(['attachment'])),
++                $this->buildPdfAttributes($request->file('attachment'))
++            );
+         }
+ 
+         $event->update($validated);
+ 
+         return response()->json([
+             'success' => true,
+-            'data' => $event,
++            'data' => $event->fresh(),
+             'message' => 'Event updated successfully.',
+         ]);
+     }
+ 
+     public function destroy(Event $event): JsonResponse
+     {
+-        if ($event->image && str_starts_with($event->image, '/storage/')) {
+-            Storage::disk('public')->delete(str_replace('/storage/', '', $event->image));
+-        }
+-        if ($event->attachment && str_starts_with($event->attachment, '/storage/')) {
+-            Storage::disk('public')->delete(str_replace('/storage/', '', $event->attachment));
+-        }
+         $event->delete();
+ 
+         return response()->json([
+@@ -135,4 +152,152 @@ public function destroy(Event $event): JsonResponse
+             'message' => 'Event deleted.',
+         ]);
+     }
++
++    /**
++     * Public endpoint — streams the event image inline.
++     */
++    public function image(Event $event): Response
++    {
++        abort_unless($event->is_active, 404);
++        abort_unless(filled($event->image_content), 404);
++
++        return $this->streamImage($event, false);
++    }
++
++    /**
++     * Admin endpoint — streams the event image inline (including inactive).
++     */
++    public function previewImage(Event $event): Response
++    {
++        abort_unless(filled($event->image_content), 404);
++
++        return $this->streamImage($event, true);
++    }
++
++    /**
++     * Public endpoint — streams the event PDF attachment inline (opens in new tab).
++     */
++    public function attachment(Event $event): Response
++    {
++        abort_unless($event->is_active, 404);
++        abort_unless(filled($event->pdf_content), 404);
++
++        return $this->streamPdf($event, false);
++    }
++
++    /**
++     * Admin endpoint — streams the PDF for previewing drafts too.
++     */
++    public function previewAttachment(Event $event): Response
++    {
++        abort_unless(filled($event->pdf_content), 404);
++
++        return $this->streamPdf($event, true);
++    }
++
++    // ── Private helpers ───────────────────────────────────────────────────────
++
++    /** @return array<string, mixed> */
++    private function buildImageAttributes(UploadedFile $file): array
++    {
++        $compressed = gzencode($file->get(), 6);
++
++        if ($compressed === false) {
++            throw new RuntimeException('Unable to compress the uploaded image.');
++        }
++
++        return [
++            'image_name' => $file->getClientOriginalName(),
++            'image_mime_type' => $file->getClientMimeType() ?: 'image/jpeg',
++            'image_size' => $file->getSize(),
++            'image_content' => base64_encode($compressed),
++        ];
++    }
++
++    /** @return array<string, null> */
++    private function emptyImageAttributes(): array
++    {
++        return [
++            'image_name' => null,
++            'image_mime_type' => null,
++            'image_size' => null,
++            'image_content' => null,
++        ];
++    }
++
++    /** @return array<string, mixed> */
++    private function buildPdfAttributes(UploadedFile $file): array
++    {
++        $compressed = gzencode($file->get(), 9);
++
++        if ($compressed === false) {
++            throw new RuntimeException('Unable to compress the uploaded PDF.');
++        }
++
++        return [
++            'pdf_name' => $file->getClientOriginalName(),
++            'pdf_mime_type' => $file->getClientMimeType() ?: 'application/pdf',
++            'pdf_size' => $file->getSize(),
++            'pdf_content' => base64_encode($compressed),
++        ];
++    }
++
++    /** @return array<string, null> */
++    private function emptyPdfAttributes(): array
++    {
++        return [
++            'pdf_name' => null,
++            'pdf_mime_type' => null,
++            'pdf_size' => null,
++            'pdf_content' => null,
++        ];
++    }
++
++    private function streamImage(Event $event, bool $isAdminPreview): Response
++    {
++        $decoded = base64_decode($event->image_content, true);
++        abort_if($decoded === false, 500, 'Stored image could not be decoded.');
++
++        $content = gzdecode($decoded);
++        abort_if($content === false, 500, 'Stored image could not be decompressed.');
++
++        $fileName = $event->image_name ?? "{$event->title}.jpg";
++
++        return response($content, 200, [
++            'Content-Type' => $event->image_mime_type ?: 'image/jpeg',
++            'Content-Disposition' => 'inline; filename="'.addslashes($fileName).'"',
++            'Content-Length' => (string) strlen($content),
++            'Cache-Control' => $isAdminPreview ? 'private, no-store' : 'public, max-age=300',
++            'X-Content-Type-Options' => 'nosniff',
++        ]);
++    }
++
++    private function streamPdf(Event $event, bool $isAdminPreview): Response
++    {
++        $decoded = base64_decode($event->pdf_content, true);
++        abort_if($decoded === false, 500, 'Stored PDF could not be decoded.');
++
++        $content = gzdecode($decoded);
++        abort_if($content === false, 500, 'Stored PDF could not be decompressed.');
++
++        $fileName = $this->safeInlineFilename($event->pdf_name ?? "{$event->title}.pdf");
++
++        return response($content, 200, [
++            'Content-Type' => $event->pdf_mime_type ?: 'application/pdf',
++            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
++            'Content-Length' => (string) strlen($content),
++            'Cache-Control' => $isAdminPreview ? 'private, no-store' : 'public, max-age=300',
++            'X-Content-Type-Options' => 'nosniff',
++        ]);
++    }
++
++    private function safeInlineFilename(string $name): string
++    {
++        $clean = Str::of($name)
++            ->replaceMatches('/[^A-Za-z0-9._-]+/', '_')
++            ->trim('_')
++            ->value();
++
++        return Str::endsWith(Str::lower($clean), '.pdf') ? $clean : "{$clean}.pdf";
++    }
+ }
+diff --git a/app/Http/Controllers/PlacementController.php b/app/Http/Controllers/PlacementController.php
+index 9590f76..3b117de 100644
+--- a/app/Http/Controllers/PlacementController.php
++++ b/app/Http/Controllers/PlacementController.php
+@@ -2,10 +2,10 @@
+ 
+ namespace App\Http\Controllers;
+ 
+-use App\Models\Placement;
+ use App\Http\Requests\StorePlacementRequest;
++use App\Http\Requests\UpdatePlacementRequest;
++use App\Models\Placement;
+ use Illuminate\Http\JsonResponse;
+-use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Storage;
+ 
+ class PlacementController extends Controller
+@@ -31,16 +31,7 @@ public function all(): JsonResponse
+             ->orderBy('package_lpa', 'desc')
+             ->paginate(25);
+ 
+-        return response()->json([
+-            'success' => true,
+-            'data' => $placements->items(),
+-            'meta' => [
+-                'current_page' => $placements->currentPage(),
+-                'last_page' => $placements->lastPage(),
+-                'total' => $placements->total(),
+-                'per_page' => $placements->perPage(),
+-            ],
+-        ]);
++        return response()->json($placements);
+     }
+ 
+     public function store(StorePlacementRequest $request): JsonResponse
+@@ -49,7 +40,7 @@ public function store(StorePlacementRequest $request): JsonResponse
+ 
+         if ($request->hasFile('logo')) {
+             $path = $request->file('logo')->store('placements', 'public');
+-            $validated['logo'] = '/storage/' . $path;
++            $validated['logo'] = '/storage/'.$path;
+         }
+ 
+         $placement = Placement::create($validated);
+@@ -69,23 +60,16 @@ public function show(Placement $placement): JsonResponse
+         ]);
+     }
+ 
+-    public function update(Request $request, Placement $placement): JsonResponse
++    public function update(UpdatePlacementRequest $request, Placement $placement): JsonResponse
+     {
+-        $validated = $request->validate([
+-            'company' => 'sometimes|string|max:255',
+-            'package_lpa' => 'sometimes|numeric|min:0',
+-            'student_count' => 'sometimes|integer|min:0',
+-            'year' => 'sometimes|integer|min:1900',
+-            'is_active' => 'boolean',
+-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+-        ]);
++        $validated = $request->validated();
+ 
+         if ($request->hasFile('logo')) {
+             if ($placement->logo && str_starts_with($placement->logo, '/storage/')) {
+                 Storage::disk('public')->delete(str_replace('/storage/', '', $placement->logo));
+             }
+             $path = $request->file('logo')->store('placements', 'public');
+-            $validated['logo'] = '/storage/' . $path;
++            $validated['logo'] = '/storage/'.$path;
+         }
+ 
+         $placement->update($validated);
+diff --git a/app/Http/Controllers/PlacementYearStatController.php b/app/Http/Controllers/PlacementYearStatController.php
+new file mode 100644
+index 0000000..f3ba4cd
+--- /dev/null
++++ b/app/Http/Controllers/PlacementYearStatController.php
+@@ -0,0 +1,72 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Models\PlacementYearStat;
++use Illuminate\Http\JsonResponse;
++use Illuminate\Http\Request;
++
++class PlacementYearStatController extends Controller
++{
++    /**
++     * Public endpoint — returns all stats ordered for the homepage bar chart.
++     */
++    public function index(): JsonResponse
++    {
++        $stats = PlacementYearStat::orderBy('sort_order')->orderBy('id')->get();
++
++        return response()->json($stats);
++    }
++
++    /**
++     * Admin — create a new year stat.
++     */
++    public function store(Request $request): JsonResponse
++    {
++        $validated = $request->validate([
++            'year' => ['required', 'string', 'max:20', 'unique:placement_year_stats,year'],
++            'count' => ['required', 'integer', 'min:0'],
++            'is_covid' => ['sometimes', 'boolean'],
++            'is_ongoing' => ['sometimes', 'boolean'],
++            'sort_order' => ['sometimes', 'integer', 'min:0'],
++        ]);
++
++        $stat = PlacementYearStat::create([
++            'year' => $validated['year'],
++            'count' => $validated['count'],
++            'is_covid' => (bool) ($validated['is_covid'] ?? false),
++            'is_ongoing' => (bool) ($validated['is_ongoing'] ?? false),
++            'sort_order' => $validated['sort_order'] ?? (PlacementYearStat::max('sort_order') ?? 0) + 1,
++        ]);
++
++        return response()->json(['message' => 'Stat created.', 'stat' => $stat], 201);
++    }
++
++    /**
++     * Admin — update an existing year stat.
++     */
++    public function update(Request $request, PlacementYearStat $placementYearStat): JsonResponse
++    {
++        $validated = $request->validate([
++            'year' => ['sometimes', 'string', 'max:20', 'unique:placement_year_stats,year,'.$placementYearStat->id],
++            'count' => ['sometimes', 'integer', 'min:0'],
++            'is_covid' => ['sometimes', 'boolean'],
++            'is_ongoing' => ['sometimes', 'boolean'],
++            'sort_order' => ['sometimes', 'integer', 'min:0'],
++        ]);
++
++        $placementYearStat->update($validated);
++
++        return response()->json(['message' => 'Stat updated.', 'stat' => $placementYearStat->fresh()]);
++    }
++
++    /**
++     * Admin — delete a year stat.
++     */
++    public function destroy(PlacementYearStat $placementYearStat): JsonResponse
++    {
++        $placementYearStat->delete();
++
++        return response()->json(['message' => 'Stat deleted.']);
++    }
++}
+diff --git a/app/Http/Requests/StoreEventRequest.php b/app/Http/Requests/StoreEventRequest.php
+index 6413714..c806821 100644
+--- a/app/Http/Requests/StoreEventRequest.php
++++ b/app/Http/Requests/StoreEventRequest.php
+@@ -31,6 +31,7 @@ public function rules(): array
+             'expiry_time' => 'nullable|string|max:255',
+             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+             'attachment' => 'nullable|file|mimes:pdf|max:10240',
++            'external_link' => 'nullable|url|max:2048',
+         ];
+     }
+ }
+diff --git a/app/Http/Requests/UpdatePlacementRequest.php b/app/Http/Requests/UpdatePlacementRequest.php
+index 3c19031..0d3e0c2 100644
+--- a/app/Http/Requests/UpdatePlacementRequest.php
++++ b/app/Http/Requests/UpdatePlacementRequest.php
+@@ -6,23 +6,20 @@
+ 
+ class UpdatePlacementRequest extends FormRequest
+ {
+-    /**
+-     * Determine if the user is authorized to make this request.
+-     */
+     public function authorize(): bool
+     {
+-        return false;
++        return true;
+     }
+ 
+-    /**
+-     * Get the validation rules that apply to the request.
+-     *
+-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+-     */
+     public function rules(): array
+     {
+         return [
+-            //
++            'company' => 'sometimes|string|max:255',
++            'package_lpa' => 'sometimes|numeric|min:0',
++            'student_count' => 'sometimes|integer|min:0',
++            'year' => 'sometimes|integer|min:1900',
++            'is_active' => 'sometimes|boolean',
++            'logo' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+         ];
+     }
+ }
+diff --git a/app/Models/Event.php b/app/Models/Event.php
+index d652a98..0ae984d 100644
+--- a/app/Models/Event.php
++++ b/app/Models/Event.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Models;
+ 
++use Illuminate\Database\Eloquent\Casts\Attribute;
+ use Illuminate\Database\Eloquent\Model;
+ 
+ class Event extends Model
+@@ -13,14 +14,37 @@ class Event extends Model
+         'date',
+         'time',
+         'venue',
+-        'image',
+         'category',
+         'status',
+         'is_featured',
+         'is_active',
+         'expiry_date',
+         'expiry_time',
++        'image_name',
++        'image_mime_type',
++        'image_size',
++        'image_content',
++        'pdf_name',
++        'pdf_mime_type',
++        'pdf_size',
++        'pdf_content',
++        'external_link',
++    ];
++
++    protected $hidden = [
++        'image_content',
++        'pdf_content',
++    ];
++
++    protected $appends = [
++        'has_image',
++        'image',
++        'image_url',
++        'admin_image_url',
++        'has_pdf',
+         'attachment',
++        'pdf_url',
++        'admin_pdf_url',
+     ];
+ 
+     protected function casts(): array
+@@ -33,11 +57,63 @@ protected function casts(): array
+         ];
+     }
+ 
+-    public function getAttachmentAttribute($value)
++    protected function hasImage(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): bool => filled($this->image_content),
++        );
++    }
++
++    protected function imageUrl(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): ?string => $this->has_image
++                ? (auth()->check() ? "/api/events/{$this->id}/image-preview" : "/api/events/{$this->id}/image")
++                : null,
++        );
++    }
++
++    protected function adminImageUrl(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): ?string => $this->has_image ? "/api/events/{$this->id}/image-preview" : null,
++        );
++    }
++
++    protected function hasPdf(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): bool => filled($this->pdf_content),
++        );
++    }
++
++    protected function pdfUrl(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): ?string => $this->has_pdf
++                ? (auth()->check() ? "/api/events/{$this->id}/attachment-preview" : "/api/events/{$this->id}/attachment")
++                : null,
++        );
++    }
++
++    protected function adminPdfUrl(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): ?string => $this->has_pdf ? "/api/events/{$this->id}/attachment-preview" : null,
++        );
++    }
++
++    protected function image(): Attribute
++    {
++        return Attribute::make(
++            get: fn (): ?string => $this->image_url,
++        );
++    }
++
++    protected function attachment(): Attribute
+     {
+-        if ($value) {
+-            return url($value);
+-        }
+-        return null;
++        return Attribute::make(
++            get: fn (): ?string => $this->pdf_url,
++        );
+     }
+ }
+diff --git a/app/Models/PlacementYearStat.php b/app/Models/PlacementYearStat.php
+new file mode 100644
+index 0000000..7581804
+--- /dev/null
++++ b/app/Models/PlacementYearStat.php
+@@ -0,0 +1,29 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Factories\HasFactory;
++use Illuminate\Database\Eloquent\Model;
++
++class PlacementYearStat extends Model
++{
++    use HasFactory;
++
++    protected $fillable = [
++        'year',
++        'count',
++        'is_covid',
++        'is_ongoing',
++        'sort_order',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'count' => 'integer',
++            'is_covid' => 'boolean',
++            'is_ongoing' => 'boolean',
++            'sort_order' => 'integer',
++        ];
++    }
++}
+diff --git a/bootstrap/app.php b/bootstrap/app.php
+index 0f2e056..b391030 100644
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -18,10 +18,7 @@
+         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+ 
+         $middleware->validateCsrfTokens(except: [
+-            'api/auth/csrf-token',
+-            'api/auth/login',
+-            'api/auth/logout',
+-            'api/auth/me',
++            'api/*',
+         ]);
+ 
+         $middleware->web(append: [
+diff --git a/config/session.php b/config/session.php
+index 5b541b7..f7d68be 100644
+--- a/config/session.php
++++ b/config/session.php
+@@ -2,6 +2,22 @@
+ 
+ use Illuminate\Support\Str;
+ 
++$appUrl = (string) env('APP_URL', '');
++$frontendUrl = (string) env('FRONTEND_URL', '');
++
++$appScheme = parse_url($appUrl, PHP_URL_SCHEME);
++$appHost = parse_url($appUrl, PHP_URL_HOST);
++$frontendScheme = parse_url($frontendUrl, PHP_URL_SCHEME);
++$frontendHost = parse_url($frontendUrl, PHP_URL_HOST);
++
++$usesHttps = $appScheme === 'https';
++$hasDistinctFrontendHost = is_string($appHost) && $appHost !== ''
++    && is_string($frontendHost) && $frontendHost !== ''
++    && ! hash_equals($appHost, $frontendHost);
++$shouldUseCrossSiteCookiesByDefault = $usesHttps
++    && $frontendScheme === 'https'
++    && $hasDistinctFrontendHost;
++
+ return [
+ 
+     /*
+@@ -156,7 +172,7 @@
+     |
+     */
+ 
+-    'domain' => env('SESSION_DOMAIN'),
++    'domain' => env('SESSION_DOMAIN') ?: null,
+ 
+     /*
+     |--------------------------------------------------------------------------
+@@ -169,7 +185,7 @@
+     |
+     */
+ 
+-    'secure' => env('SESSION_SECURE_COOKIE'),
++    'secure' => env('SESSION_SECURE_COOKIE', $usesHttps),
+ 
+     /*
+     |--------------------------------------------------------------------------
+@@ -199,7 +215,7 @@
+     |
+     */
+ 
+-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
++    'same_site' => env('SESSION_SAME_SITE', $shouldUseCrossSiteCookiesByDefault ? 'none' : 'lax'),
+ 
+     /*
+     |--------------------------------------------------------------------------
+@@ -212,6 +228,6 @@
+     |
+     */
+ 
+-    'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
++    'partitioned' => env('SESSION_PARTITIONED_COOKIE', $shouldUseCrossSiteCookiesByDefault),
+ 
+ ];
+diff --git a/database/factories/PlacementYearStatFactory.php b/database/factories/PlacementYearStatFactory.php
+new file mode 100644
+index 0000000..b60e354
+--- /dev/null
++++ b/database/factories/PlacementYearStatFactory.php
+@@ -0,0 +1,36 @@
++<?php
++
++namespace Database\Factories;
++
++use Illuminate\Database\Eloquent\Factories\Factory;
++
++/**
++ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PlacementYearStat>
++ */
++class PlacementYearStatFactory extends Factory
++{
++    public function definition(): array
++    {
++        return [
++            'year' => fake()->unique()->numerify('20##-##'),
++            'count' => fake()->numberBetween(100, 400),
++            'is_covid' => false,
++            'is_ongoing' => false,
++            'sort_order' => fake()->unique()->numberBetween(1, 999),
++        ];
++    }
++
++    public function covid(): static
++    {
++        return $this->state(fn (array $attributes) => [
++            'is_covid' => true,
++        ]);
++    }
++
++    public function ongoing(): static
++    {
++        return $this->state(fn (array $attributes) => [
++            'is_ongoing' => true,
++        ]);
++    }
++}
+diff --git a/database/migrations/2026_03_16_000001_create_placement_year_stats_table.php b/database/migrations/2026_03_16_000001_create_placement_year_stats_table.php
+new file mode 100644
+index 0000000..bd7574d
+--- /dev/null
++++ b/database/migrations/2026_03_16_000001_create_placement_year_stats_table.php
+@@ -0,0 +1,26 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('placement_year_stats', function (Blueprint $table) {
++            $table->id();
++            $table->string('year', 20);          // e.g. "2025-26"
++            $table->unsignedInteger('count');     // total students placed
++            $table->boolean('is_covid')->default(false);
++            $table->boolean('is_ongoing')->default(false);
++            $table->unsignedInteger('sort_order')->default(0); // controls chart bar order
++            $table->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('placement_year_stats');
++    }
++};
+diff --git a/database/migrations/2026_03_16_000002_seed_placement_year_stats.php b/database/migrations/2026_03_16_000002_seed_placement_year_stats.php
+new file mode 100644
+index 0000000..b081168
+--- /dev/null
++++ b/database/migrations/2026_03_16_000002_seed_placement_year_stats.php
+@@ -0,0 +1,46 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Support\Facades\DB;
++
++/**
++ * Seeds the initial placement year stats that were previously hardcoded
++ * in the frontend Placements component.
++ */
++return new class extends Migration
++{
++    public function up(): void
++    {
++        $rows = [
++            ['year' => '2017-18', 'count' => 299, 'is_covid' => false, 'is_ongoing' => false, 'sort_order' => 1],
++            ['year' => '2018-19', 'count' => 320, 'is_covid' => false, 'is_ongoing' => false, 'sort_order' => 2],
++            ['year' => '2019-20', 'count' => 263, 'is_covid' => true,  'is_ongoing' => false, 'sort_order' => 3],
++            ['year' => '2020-21', 'count' => 305, 'is_covid' => true,  'is_ongoing' => false, 'sort_order' => 4],
++            ['year' => '2021-22', 'count' => 257, 'is_covid' => true,  'is_ongoing' => false, 'sort_order' => 5],
++            ['year' => '2022-23', 'count' => 261, 'is_covid' => false, 'is_ongoing' => false, 'sort_order' => 6],
++            ['year' => '2023-24', 'count' => 228, 'is_covid' => false, 'is_ongoing' => false, 'sort_order' => 7],
++            ['year' => '2024-25', 'count' => 241, 'is_covid' => false, 'is_ongoing' => false, 'sort_order' => 8],
++            ['year' => '2025-26', 'count' => 140, 'is_covid' => false, 'is_ongoing' => true,  'sort_order' => 9],
++        ];
++
++        $now = now();
++        foreach ($rows as &$row) {
++            $row['created_at'] = $now;
++            $row['updated_at'] = $now;
++        }
++
++        DB::table('placement_year_stats')->insert($rows);
++    }
++
++    public function down(): void
++    {
++        // Only remove the originally seeded rows — do NOT truncate, which would
++        // destroy any data the admin has added since this migration ran.
++        $seededYears = [
++            '2017-18', '2018-19', '2019-20', '2020-21', '2021-22',
++            '2022-23', '2023-24', '2024-25', '2025-26',
++        ];
++
++        DB::table('placement_year_stats')->whereIn('year', $seededYears)->delete();
++    }
++};
+diff --git a/database/migrations/2026_03_16_000003_add_unique_year_to_placement_year_stats.php b/database/migrations/2026_03_16_000003_add_unique_year_to_placement_year_stats.php
+new file mode 100644
+index 0000000..fb44d01
+--- /dev/null
++++ b/database/migrations/2026_03_16_000003_add_unique_year_to_placement_year_stats.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::table('placement_year_stats', function (Blueprint $table) {
++            $table->unique('year');
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('placement_year_stats', function (Blueprint $table) {
++            $table->dropUnique(['year']);
++        });
++    }
++};
+diff --git a/database/migrations/2026_03_17_153050_add_db_file_fields_and_external_link_to_events_table.php b/database/migrations/2026_03_17_153050_add_db_file_fields_and_external_link_to_events_table.php
+new file mode 100644
+index 0000000..d01b122
+--- /dev/null
++++ b/database/migrations/2026_03_17_153050_add_db_file_fields_and_external_link_to_events_table.php
+@@ -0,0 +1,51 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /**
++     * Run the migrations.
++     */
++    public function up(): void
++    {
++        Schema::table('events', function (Blueprint $table) {
++            // Drop old disk-path columns
++            $table->dropColumn(['image', 'attachment']);
++
++            // Image stored in DB (gzip-compressed, base64-encoded)
++            $table->string('image_name')->nullable()->after('venue');
++            $table->string('image_mime_type')->nullable()->after('image_name');
++            $table->unsignedInteger('image_size')->nullable()->after('image_mime_type');
++            $table->longText('image_content')->nullable()->after('image_size');
++
++            // PDF attachment stored in DB (gzip-compressed, base64-encoded)
++            $table->string('pdf_name')->nullable()->after('image_content');
++            $table->string('pdf_mime_type')->nullable()->after('pdf_name');
++            $table->unsignedInteger('pdf_size')->nullable()->after('pdf_mime_type');
++            $table->longText('pdf_content')->nullable()->after('pdf_size');
++
++            // External link
++            $table->string('external_link')->nullable()->after('pdf_content');
++        });
++    }
++
++    /**
++     * Reverse the migrations.
++     */
++    public function down(): void
++    {
++        Schema::table('events', function (Blueprint $table) {
++            $table->dropColumn([
++                'image_name', 'image_mime_type', 'image_size', 'image_content',
++                'pdf_name', 'pdf_mime_type', 'pdf_size', 'pdf_content',
++                'external_link',
++            ]);
++
++            $table->string('image')->nullable();
++            $table->string('attachment')->nullable();
++        });
++    }
++};
+diff --git a/routes/api.php b/routes/api.php
+index f699579..54a6f77 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -3,6 +3,7 @@
+ use App\Http\Controllers\AdmissionEnquiryController;
+ use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
+ use App\Http\Controllers\NoticeController;
++use App\Http\Controllers\PlacementYearStatController;
+ use Illuminate\Support\Facades\Route;
+ 
+ Route::middleware('web')->prefix('auth')->group(function (): void {
+@@ -39,6 +40,8 @@
+ // Events — admin management
+ Route::middleware(['web', 'auth'])->group(function (): void {
+     Route::get('/events/all', [\App\Http\Controllers\EventController::class, 'all']);
++    Route::get('/events/{event}/image-preview', [\App\Http\Controllers\EventController::class, 'previewImage']);
++    Route::get('/events/{event}/attachment-preview', [\App\Http\Controllers\EventController::class, 'previewAttachment']);
+     Route::apiResource('events', \App\Http\Controllers\EventController::class)->except(['index']);
+ 
+     // Placements — admin management
+@@ -48,6 +51,18 @@
+ 
+ // Events — public read
+ Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
++Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
++Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
+ 
+ // Placements — public read
+ Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
++
++// Placement year stats — public read for homepage chart
++Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);
++
++// Placement year stats — admin CRUD
++Route::middleware(['web', 'auth'])->group(function (): void {
++    Route::post('/placement-year-stats', [PlacementYearStatController::class, 'store']);
++    Route::patch('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'update']);
++    Route::delete('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'destroy']);
++});
+diff --git a/tests/Feature/EventAndPlacementApiContractTest.php b/tests/Feature/EventAndPlacementApiContractTest.php
+new file mode 100644
+index 0000000..5613c1f
+--- /dev/null
++++ b/tests/Feature/EventAndPlacementApiContractTest.php
+@@ -0,0 +1,324 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Event;
++use App\Models\Placement;
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Http\UploadedFile;
++use Illuminate\Support\Facades\Storage;
++use PHPUnit\Framework\Attributes\Test;
++use Tests\TestCase;
++
++class EventAndPlacementApiContractTest extends TestCase
++{
++    use RefreshDatabase;
++
++    private function admin(): User
++    {
++        return User::factory()->create(['role' => 'super']);
++    }
++
++    /** @return array<string, mixed> */
++    private function eventPayload(array $overrides = []): array
++    {
++        return array_merge([
++            'title' => 'Campus Hiring Connect',
++            'organizer' => 'Training and Placement Cell',
++            'description' => 'Meet recruiters and alumni mentors.',
++            'date' => now()->addDays(7)->toDateString(),
++            'time' => '10:00',
++            'venue' => 'Seminar Hall',
++            'category' => 'Technical',
++            'status' => 'Upcoming',
++            'is_featured' => false,
++            'is_active' => true,
++            'expiry_date' => now()->addDays(7)->toDateString(),
++            'expiry_time' => '23:59',
++        ], $overrides);
++    }
++
++    /** @return array<string, mixed> */
++    private function placementPayload(array $overrides = []): array
++    {
++        return array_merge([
++            'company' => 'Tata Consultancy Services',
++            'package_lpa' => 7.5,
++            'student_count' => 42,
++            'year' => 2026,
++            'is_active' => true,
++        ], $overrides);
++    }
++
++    #[Test]
++    public function public_events_endpoint_only_returns_active_non_cancelled_non_expired_events(): void
++    {
++        Event::query()->create($this->eventPayload(['title' => 'Visible Event', 'is_featured' => true]));
++        Event::query()->create($this->eventPayload(['title' => 'Inactive Event', 'is_active' => false]));
++        Event::query()->create($this->eventPayload(['title' => 'Cancelled Event', 'status' => 'Cancelled']));
++        Event::query()->create($this->eventPayload([
++            'title' => 'Expired Event',
++            'date' => now()->subDays(2)->toDateString(),
++            'expiry_date' => now()->subDay()->toDateString(),
++            'expiry_time' => '08:00',
++        ]));
++
++        $response = $this->getJson('/api/events');
++
++        $response->assertOk()
++            ->assertJsonPath('success', true);
++
++        $titles = array_column($response->json('data'), 'title');
++
++        $this->assertSame(['Visible Event'], $titles);
++    }
++
++    #[Test]
++    public function events_all_endpoint_returns_the_raw_paginator_shape_expected_by_the_admin_client(): void
++    {
++        $admin = $this->admin();
++        Event::query()->create($this->eventPayload());
++
++        $this->actingAs($admin)
++            ->getJson('/api/events/all')
++            ->assertOk()
++            ->assertJsonStructure([
++                'data',
++                'current_page',
++                'last_page',
++                'per_page',
++                'total',
++            ])
++            ->assertJsonMissingPath('meta');
++    }
++
++    #[Test]
++    public function placements_all_endpoint_returns_the_raw_paginator_shape_expected_by_the_admin_client(): void
++    {
++        $admin = $this->admin();
++        Placement::query()->create($this->placementPayload());
++
++        $this->actingAs($admin)
++            ->getJson('/api/placements/all')
++            ->assertOk()
++            ->assertJsonStructure([
++                'data',
++                'current_page',
++                'last_page',
++                'per_page',
++                'total',
++            ])
++            ->assertJsonMissingPath('meta');
++    }
++
++    #[Test]
++    public function store_event_with_image_stores_content_in_db_and_exposes_image_url(): void
++    {
++        $admin = $this->admin();
++        $file = UploadedFile::fake()->create('banner.jpg', 50, 'image/jpeg');
++
++        $response = $this->actingAs($admin)
++            ->postJson('/api/events', array_merge($this->eventPayload(), ['image' => $file]));
++
++        $response->assertCreated()
++            ->assertJsonPath('success', true)
++            ->assertJsonPath('data.has_image', true)
++            ->assertJsonStructure(['data' => ['image_url']]);
++
++        $event = Event::find($response->json('data.id'));
++        $this->assertNotNull($event->image_content);
++        $this->assertNotNull($event->image_name);
++        $this->assertNotNull($event->image_mime_type);
++        $this->assertNotNull($event->image_size);
++        $this->assertStringStartsWith('/api/events/', $event->image_url);
++    }
++
++    #[Test]
++    public function store_event_with_pdf_stores_content_in_db_and_exposes_pdf_url(): void
++    {
++        $admin = $this->admin();
++        $file = UploadedFile::fake()->create('brochure.pdf', 512, 'application/pdf');
++
++        $response = $this->actingAs($admin)
++            ->postJson('/api/events', array_merge($this->eventPayload(), ['attachment' => $file]));
++
++        $response->assertCreated()
++            ->assertJsonPath('success', true)
++            ->assertJsonPath('data.has_pdf', true)
++            ->assertJsonStructure(['data' => ['pdf_url']]);
++
++        $event = Event::find($response->json('data.id'));
++        $this->assertNotNull($event->pdf_content);
++        $this->assertSame('brochure.pdf', $event->pdf_name);
++        $this->assertStringStartsWith('/api/events/', $event->pdf_url);
++    }
++
++    #[Test]
++    public function store_event_with_external_link_stores_and_returns_it(): void
++    {
++        $admin = $this->admin();
++        $link = 'https://example.com/register';
++
++        $response = $this->actingAs($admin)
++            ->postJson('/api/events', array_merge($this->eventPayload(), ['external_link' => $link]));
++
++        $response->assertCreated()
++            ->assertJsonPath('data.external_link', $link);
++
++        $this->assertDatabaseHas('events', ['external_link' => $link]);
++    }
++
++    #[Test]
++    public function public_image_endpoint_streams_image_for_active_event(): void
++    {
++        $file = UploadedFile::fake()->create('banner.png', 50, 'image/png');
++        $compressed = gzencode($file->get(), 6);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(), [
++            'image_name' => 'banner.png',
++            'image_mime_type' => 'image/png',
++            'image_size' => $file->getSize(),
++            'image_content' => base64_encode($compressed),
++        ]));
++
++        $this->getJson("/api/events/{$event->id}/image")
++            ->assertOk()
++            ->assertHeader('Content-Type', 'image/png');
++    }
++
++    #[Test]
++    public function public_image_endpoint_returns_404_for_inactive_event(): void
++    {
++        $file = UploadedFile::fake()->create('banner.jpg', 50, 'image/jpeg');
++        $compressed = gzencode($file->get(), 6);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(['is_active' => false]), [
++            'image_name' => 'banner.jpg',
++            'image_mime_type' => 'image/jpeg',
++            'image_size' => $file->getSize(),
++            'image_content' => base64_encode($compressed),
++        ]));
++
++        $this->getJson("/api/events/{$event->id}/image")
++            ->assertNotFound();
++    }
++
++    #[Test]
++    public function public_attachment_endpoint_streams_pdf_for_active_event(): void
++    {
++        $file = UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf');
++        $compressed = gzencode($file->get(), 9);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(), [
++            'pdf_name' => 'doc.pdf',
++            'pdf_mime_type' => 'application/pdf',
++            'pdf_size' => $file->getSize(),
++            'pdf_content' => base64_encode($compressed),
++        ]));
++
++        $this->get("/api/events/{$event->id}/attachment")
++            ->assertOk()
++            ->assertHeader('Content-Type', 'application/pdf');
++    }
++
++    #[Test]
++    public function public_attachment_endpoint_returns_404_for_inactive_event(): void
++    {
++        $file = UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf');
++        $compressed = gzencode($file->get(), 9);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(['is_active' => false]), [
++            'pdf_name' => 'doc.pdf',
++            'pdf_mime_type' => 'application/pdf',
++            'pdf_size' => $file->getSize(),
++            'pdf_content' => base64_encode($compressed),
++        ]));
++
++        $this->get("/api/events/{$event->id}/attachment")
++            ->assertNotFound();
++    }
++
++    #[Test]
++    public function admin_attachment_preview_streams_pdf_for_inactive_event(): void
++    {
++        $admin = $this->admin();
++        $file = UploadedFile::fake()->create('draft.pdf', 100, 'application/pdf');
++        $compressed = gzencode($file->get(), 9);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(['is_active' => false]), [
++            'pdf_name' => 'draft.pdf',
++            'pdf_mime_type' => 'application/pdf',
++            'pdf_size' => $file->getSize(),
++            'pdf_content' => base64_encode($compressed),
++        ]));
++
++        $this->actingAs($admin)
++            ->get("/api/events/{$event->id}/attachment-preview")
++            ->assertOk()
++            ->assertHeader('Content-Type', 'application/pdf');
++    }
++
++    #[Test]
++    public function event_api_response_hides_raw_file_content_from_json(): void
++    {
++        $admin = $this->admin();
++        $file = UploadedFile::fake()->create('secret.pdf', 50, 'application/pdf');
++        $compressed = gzencode($file->get(), 9);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(), [
++            'pdf_name' => 'secret.pdf',
++            'pdf_mime_type' => 'application/pdf',
++            'pdf_size' => $file->getSize(),
++            'pdf_content' => base64_encode($compressed),
++        ]));
++
++        $this->actingAs($admin)
++            ->getJson("/api/events/{$event->id}")
++            ->assertOk()
++            ->assertJsonMissingPath('data.pdf_content')
++            ->assertJsonMissingPath('data.image_content')
++            ->assertJsonPath('data.has_pdf', true)
++            ->assertJsonStructure(['data' => ['pdf_url']]);
++    }
++
++    #[Test]
++    public function update_event_replaces_pdf_with_new_upload(): void
++    {
++        $admin = $this->admin();
++        $original = UploadedFile::fake()->create('old.pdf', 50, 'application/pdf');
++        $originalCompressed = gzencode($original->get(), 9);
++
++        $event = Event::query()->create(array_merge($this->eventPayload(), [
++            'pdf_name' => 'old.pdf',
++            'pdf_mime_type' => 'application/pdf',
++            'pdf_size' => $original->getSize(),
++            'pdf_content' => base64_encode($originalCompressed),
++        ]));
++
++        $newFile = UploadedFile::fake()->create('new.pdf', 80, 'application/pdf');
++
++        $this->actingAs($admin)
++            ->postJson("/api/events/{$event->id}", [
++                '_method' => 'PATCH',
++                'attachment' => $newFile,
++            ])
++            ->assertOk()
++            ->assertJsonPath('data.pdf_name', 'new.pdf');
++
++        $this->assertDatabaseHas('events', ['id' => $event->id, 'pdf_name' => 'new.pdf']);
++    }
++
++    #[Test]
++    public function external_link_is_returned_in_public_events_index(): void
++    {
++        $link = 'https://register.example.com';
++        Event::query()->create($this->eventPayload(['external_link' => $link]));
++
++        $response = $this->getJson('/api/events');
++        $response->assertOk();
++
++        $externalLinks = array_column($response->json('data'), 'external_link');
++        $this->assertContains($link, $externalLinks);
++    }
++}
+diff --git a/tests/Feature/PlacementYearStatTest.php b/tests/Feature/PlacementYearStatTest.php
+new file mode 100644
+index 0000000..efff173
+--- /dev/null
++++ b/tests/Feature/PlacementYearStatTest.php
+@@ -0,0 +1,425 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\PlacementYearStat;
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use PHPUnit\Framework\Attributes\Test;
++use Tests\TestCase;
++
++class PlacementYearStatTest extends TestCase
++{
++    use RefreshDatabase;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        // The seed migration pre-populates 9 rows; truncate for predictable test state.
++        PlacementYearStat::query()->delete();
++    }
++
++    private function admin(): User
++    {
++        return User::factory()->create(['role' => 'super']);
++    }
++
++    /** @return array<string, mixed> */
++    private function validPayload(): array
++    {
++        return [
++            'year' => '2026-27',
++            'count' => 280,
++        ];
++    }
++
++    // -------------------------------------------------------------------------
++    // Public index
++    // -------------------------------------------------------------------------
++
++    #[Test]
++    public function it_returns_all_stats_ordered_by_sort_order(): void
++    {
++        PlacementYearStat::factory()->create(['year' => '2024-25', 'count' => 241, 'sort_order' => 2]);
++        PlacementYearStat::factory()->create(['year' => '2023-24', 'count' => 228, 'sort_order' => 1]);
++        PlacementYearStat::factory()->create(['year' => '2025-26', 'count' => 140, 'sort_order' => 3]);
++
++        $response = $this->getJson('/api/placement-year-stats');
++
++        $response->assertStatus(200);
++        $years = array_column($response->json(), 'year');
++        $this->assertSame(['2023-24', '2024-25', '2025-26'], $years);
++    }
++
++    #[Test]
++    public function public_index_returns_expected_json_structure(): void
++    {
++        PlacementYearStat::factory()->create();
++
++        $this->getJson('/api/placement-year-stats')
++            ->assertStatus(200)
++            ->assertJsonStructure([
++                ['id', 'year', 'count', 'is_covid', 'is_ongoing', 'sort_order'],
++            ]);
++    }
++
++    #[Test]
++    public function public_index_returns_empty_array_when_no_stats_exist(): void
++    {
++        $this->getJson('/api/placement-year-stats')
++            ->assertStatus(200)
++            ->assertExactJson([]);
++    }
++
++    #[Test]
++    public function public_index_does_not_require_authentication(): void
++    {
++        $this->getJson('/api/placement-year-stats')->assertStatus(200);
++    }
++
++    // -------------------------------------------------------------------------
++    // Admin — store
++    // -------------------------------------------------------------------------
++
++    #[Test]
++    public function admin_can_create_a_placement_year_stat(): void
++    {
++        $admin = $this->admin();
++
++        $response = $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', $this->validPayload());
++
++        $response->assertStatus(201)
++            ->assertJsonFragment(['message' => 'Stat created.'])
++            ->assertJsonPath('stat.year', '2026-27')
++            ->assertJsonPath('stat.count', 280)
++            ->assertJsonPath('stat.is_covid', false)
++            ->assertJsonPath('stat.is_ongoing', false);
++
++        $this->assertDatabaseHas('placement_year_stats', ['year' => '2026-27', 'count' => 280]);
++    }
++
++    #[Test]
++    public function admin_can_create_a_covid_year_stat(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', [
++                ...$this->validPayload(),
++                'is_covid' => true,
++            ])
++            ->assertStatus(201)
++            ->assertJsonPath('stat.is_covid', true);
++
++        $this->assertDatabaseHas('placement_year_stats', ['year' => '2026-27', 'is_covid' => true]);
++    }
++
++    #[Test]
++    public function admin_can_create_an_ongoing_year_stat(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', [
++                ...$this->validPayload(),
++                'is_ongoing' => true,
++            ])
++            ->assertStatus(201)
++            ->assertJsonPath('stat.is_ongoing', true);
++    }
++
++    #[Test]
++    public function store_auto_assigns_sort_order_after_existing_entries(): void
++    {
++        PlacementYearStat::factory()->create(['sort_order' => 5]);
++
++        $admin = $this->admin();
++        $response = $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', $this->validPayload());
++
++        $response->assertStatus(201)
++            ->assertJsonPath('stat.sort_order', 6);
++    }
++
++    #[Test]
++    public function store_accepts_explicit_sort_order(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', [
++                ...$this->validPayload(),
++                'sort_order' => 99,
++            ])
++            ->assertStatus(201)
++            ->assertJsonPath('stat.sort_order', 99);
++    }
++
++    #[Test]
++    public function store_requires_year(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', ['count' => 250])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['year']);
++    }
++
++    #[Test]
++    public function store_requires_count(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', ['year' => '2026-27'])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['count']);
++    }
++
++    #[Test]
++    public function store_rejects_negative_count(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', ['year' => '2026-27', 'count' => -1])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['count']);
++    }
++
++    #[Test]
++    public function store_rejects_non_integer_count(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', ['year' => '2026-27', 'count' => 'not-a-number'])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['count']);
++    }
++
++    #[Test]
++    public function store_rejects_duplicate_year_label(): void
++    {
++        PlacementYearStat::factory()->create(['year' => '2024-25']);
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', ['year' => '2024-25', 'count' => 200])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['year']);
++    }
++
++    #[Test]
++    public function store_rejects_year_label_longer_than_20_characters(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->postJson('/api/placement-year-stats', [
++                'year' => str_repeat('x', 21),
++                'count' => 100,
++            ])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['year']);
++    }
++
++    #[Test]
++    public function store_requires_authentication(): void
++    {
++        $this->postJson('/api/placement-year-stats', $this->validPayload())
++            ->assertStatus(401);
++    }
++
++    // -------------------------------------------------------------------------
++    // Admin — update
++    // -------------------------------------------------------------------------
++
++    #[Test]
++    public function admin_can_update_count(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create(['year' => '2024-25', 'count' => 241]);
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['count' => 260])
++            ->assertStatus(200)
++            ->assertJsonFragment(['message' => 'Stat updated.'])
++            ->assertJsonPath('stat.count', 260);
++
++        $this->assertDatabaseHas('placement_year_stats', ['id' => $stat->id, 'count' => 260]);
++    }
++
++    #[Test]
++    public function admin_can_update_year_label(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create(['year' => '2024-25']);
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['year' => '2024-2025'])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.year', '2024-2025');
++    }
++
++    #[Test]
++    public function admin_can_toggle_is_covid(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create(['is_covid' => false]);
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['is_covid' => true])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.is_covid', true);
++
++        $this->assertDatabaseHas('placement_year_stats', ['id' => $stat->id, 'is_covid' => true]);
++    }
++
++    #[Test]
++    public function admin_can_toggle_is_ongoing(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->ongoing()->create();
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['is_ongoing' => false])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.is_ongoing', false);
++    }
++
++    #[Test]
++    public function admin_can_update_sort_order(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create(['sort_order' => 3]);
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['sort_order' => 1])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.sort_order', 1);
++    }
++
++    #[Test]
++    public function update_partial_patch_does_not_overwrite_other_fields(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->covid()->create(['year' => '2020-21', 'count' => 305]);
++
++        // Only update count — is_covid should remain true
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['count' => 310])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.is_covid', true)
++            ->assertJsonPath('stat.year', '2020-21');
++    }
++
++    #[Test]
++    public function update_rejects_year_label_already_used_by_another_row(): void
++    {
++        PlacementYearStat::factory()->create(['year' => '2023-24']);
++        $stat = PlacementYearStat::factory()->create(['year' => '2024-25']);
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['year' => '2023-24'])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['year']);
++    }
++
++    #[Test]
++    public function update_allows_saving_same_year_label_on_the_same_row(): void
++    {
++        $stat = PlacementYearStat::factory()->create(['year' => '2024-25', 'count' => 241]);
++        $admin = $this->admin();
++
++        // Sending same year + different count should succeed (not a duplicate)
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['year' => '2024-25', 'count' => 260])
++            ->assertStatus(200)
++            ->assertJsonPath('stat.count', 260);
++    }
++
++    #[Test]
++    public function update_rejects_negative_count(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create();
++
++        $this->actingAs($admin)
++            ->patchJson("/api/placement-year-stats/{$stat->id}", ['count' => -5])
++            ->assertStatus(422)
++            ->assertJsonValidationErrors(['count']);
++    }
++
++    #[Test]
++    public function update_returns_404_for_nonexistent_stat(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->patchJson('/api/placement-year-stats/99999', ['count' => 200])
++            ->assertStatus(404);
++    }
++
++    #[Test]
++    public function update_requires_authentication(): void
++    {
++        $stat = PlacementYearStat::factory()->create();
++
++        $this->patchJson("/api/placement-year-stats/{$stat->id}", ['count' => 200])
++            ->assertStatus(401);
++    }
++
++    // -------------------------------------------------------------------------
++    // Admin — destroy
++    // -------------------------------------------------------------------------
++
++    #[Test]
++    public function admin_can_delete_a_placement_year_stat(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create();
++
++        $this->actingAs($admin)
++            ->deleteJson("/api/placement-year-stats/{$stat->id}")
++            ->assertStatus(200)
++            ->assertJsonFragment(['message' => 'Stat deleted.']);
++
++        $this->assertDatabaseMissing('placement_year_stats', ['id' => $stat->id]);
++    }
++
++    #[Test]
++    public function deleted_stat_no_longer_appears_in_public_index(): void
++    {
++        $admin = $this->admin();
++        $stat = PlacementYearStat::factory()->create(['year' => '2026-27']);
++
++        $this->actingAs($admin)->deleteJson("/api/placement-year-stats/{$stat->id}");
++
++        $response = $this->getJson('/api/placement-year-stats');
++        $years = array_column($response->json(), 'year');
++        $this->assertNotContains('2026-27', $years);
++    }
++
++    #[Test]
++    public function destroy_returns_404_for_nonexistent_stat(): void
++    {
++        $admin = $this->admin();
++
++        $this->actingAs($admin)
++            ->deleteJson('/api/placement-year-stats/99999')
++            ->assertStatus(404);
++    }
++
++    #[Test]
++    public function destroy_requires_authentication(): void
++    {
++        $stat = PlacementYearStat::factory()->create();
++
++        $this->deleteJson("/api/placement-year-stats/{$stat->id}")
++            ->assertStatus(401);
++    }
++}
+diff --git a/tests/Feature/SessionCookieConfigurationTest.php b/tests/Feature/SessionCookieConfigurationTest.php
+new file mode 100644
+index 0000000..fe7500f
+--- /dev/null
++++ b/tests/Feature/SessionCookieConfigurationTest.php
+@@ -0,0 +1,124 @@
++<?php
++
++namespace Tests\Feature;
++
++use PHPUnit\Framework\Attributes\Test;
++use Tests\TestCase;
++
++class SessionCookieConfigurationTest extends TestCase
++{
++    #[Test]
++    public function it_defaults_to_secure_cross_site_cookies_for_https_frontend_and_api_origins(): void
++    {
++        $config = $this->loadSessionConfig([
++            'APP_URL' => 'https://vcet-api.onrender.com',
++            'FRONTEND_URL' => 'https://vcet-edu-in.vercel.app',
++            'SESSION_DOMAIN' => '',
++            'SESSION_SECURE_COOKIE' => null,
++            'SESSION_SAME_SITE' => null,
++            'SESSION_PARTITIONED_COOKIE' => null,
++        ]);
++
++        $this->assertTrue($config['secure']);
++        $this->assertSame('none', $config['same_site']);
++        $this->assertTrue($config['partitioned']);
++        $this->assertNull($config['domain']);
++    }
++
++    #[Test]
++    public function it_keeps_lax_cookies_for_local_development_defaults(): void
++    {
++        $config = $this->loadSessionConfig([
++            'APP_URL' => 'http://localhost:8000',
++            'FRONTEND_URL' => 'http://localhost:3000',
++            'SESSION_DOMAIN' => 'localhost',
++            'SESSION_SECURE_COOKIE' => null,
++            'SESSION_SAME_SITE' => null,
++            'SESSION_PARTITIONED_COOKIE' => null,
++        ]);
++
++        $this->assertFalse($config['secure']);
++        $this->assertSame('lax', $config['same_site']);
++        $this->assertFalse($config['partitioned']);
++        $this->assertSame('localhost', $config['domain']);
++    }
++
++    #[Test]
++    public function explicit_session_cookie_overrides_are_respected(): void
++    {
++        $config = $this->loadSessionConfig([
++            'APP_URL' => 'https://vcet-api.onrender.com',
++            'FRONTEND_URL' => 'https://vcet-edu-in.vercel.app',
++            'SESSION_DOMAIN' => '',
++            'SESSION_SECURE_COOKIE' => 'false',
++            'SESSION_SAME_SITE' => 'lax',
++            'SESSION_PARTITIONED_COOKIE' => 'false',
++        ]);
++
++        $this->assertFalse($config['secure']);
++        $this->assertSame('lax', $config['same_site']);
++        $this->assertFalse($config['partitioned']);
++    }
++
++    /**
++     * @param  array<string, string|null>  $overrides
++     * @return array<string, mixed>
++     */
++    private function loadSessionConfig(array $overrides): array
++    {
++        $environmentNames = [
++            'APP_URL',
++            'FRONTEND_URL',
++            'SESSION_DOMAIN',
++            'SESSION_SECURE_COOKIE',
++            'SESSION_SAME_SITE',
++            'SESSION_PARTITIONED_COOKIE',
++        ];
++
++        $originalValues = [];
++
++        foreach ($environmentNames as $name) {
++            $originalValues[$name] = getenv($name);
++        }
++
++        try {
++            foreach ($overrides as $name => $value) {
++                $this->setEnvironmentVariable($name, $value);
++            }
++
++            return require base_path('config/session.php');
++        } finally {
++            foreach ($environmentNames as $name) {
++                $this->restoreEnvironmentVariable($name, $originalValues[$name]);
++            }
++        }
++    }
++
++    private function setEnvironmentVariable(string $name, ?string $value): void
++    {
++        if ($value === null) {
++            putenv($name);
++            unset($_ENV[$name], $_SERVER[$name]);
++
++            return;
++        }
++
++        putenv("{$name}={$value}");
++        $_ENV[$name] = $value;
++        $_SERVER[$name] = $value;
++    }
++
++    private function restoreEnvironmentVariable(string $name, string|false $value): void
++    {
++        if ($value === false) {
++            putenv($name);
++            unset($_ENV[$name], $_SERVER[$name]);
++
++            return;
++        }
++
++        putenv("{$name}={$value}");
++        $_ENV[$name] = $value;
++        $_SERVER[$name] = $value;
++    }
++}

@@ -4,6 +4,8 @@ use App\Http\Controllers\AdmissionEnquiryController;
 use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PlacementYearStatController;
+use App\Http\Controllers\HeroSlideController;
+use App\Http\Controllers\GalleryController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
@@ -65,4 +67,24 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/placement-year-stats', [PlacementYearStatController::class, 'store']);
     Route::patch('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'update']);
     Route::delete('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'destroy']);
+    
+    // Hero Slides - Admin CRUD
+    Route::post('/hero-slides', [HeroSlideController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/hero-slides/{heroSlide}', [HeroSlideController::class, 'update']); 
+    Route::delete('/hero-slides/{heroSlide}', [HeroSlideController::class, 'destroy']);
+
+    // Galleries - Admin CRUD
+    Route::post('/galleries', [GalleryController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/galleries/{gallery}', [GalleryController::class, 'update']); 
+    Route::delete('/galleries/{gallery}', [GalleryController::class, 'destroy']);
 });
+
+// Hero Slides - Public read
+Route::get('/hero-slides', [HeroSlideController::class, 'index']);
+Route::get('/hero-slides/{heroSlide}', [HeroSlideController::class, 'show']);
+Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']);
+
+// Galleries - Public read
+Route::get('/galleries', [GalleryController::class, 'index']);
+Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
+Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
