@@ -6,6 +6,9 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PlacementYearStatController;
 use App\Http\Controllers\HeroSlideController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\TestimonialController;
+use App\Http\Controllers\NewsTickerController;
+use App\Http\Controllers\AchievementController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
@@ -71,12 +74,34 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     // Hero Slides - Admin CRUD
     Route::post('/hero-slides', [HeroSlideController::class, 'store']);
     Route::match(['post', 'put', 'patch'], '/hero-slides/{heroSlide}', [HeroSlideController::class, 'update']); 
-    Route::delete('/hero-slides/{heroSlide}', [HeroSlideController::class, 'destroy']);
+    Route::delete('/hero-slides/{heroSlide}', [HeroSlideController::class, 'destroy']);    // Galleries - Admin CRUD
+    Route::post('/galleries', [GalleryController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/galleries/{gallery}', [GalleryController::class, 'update']);
+    Route::delete('/galleries/{gallery}', [GalleryController::class, 'destroy']);
 
     // Galleries - Admin CRUD
     Route::post('/galleries', [GalleryController::class, 'store']);
-    Route::match(['post', 'put', 'patch'], '/galleries/{gallery}', [GalleryController::class, 'update']); 
+    Route::match(['post', 'put', 'patch'], '/galleries/{gallery}', [GalleryController::class, 'update']);
     Route::delete('/galleries/{gallery}', [GalleryController::class, 'destroy']);
+
+    // Testimonials - Admin CRUD
+    Route::post('/testimonials', [TestimonialController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/testimonials/{testimonial}', [TestimonialController::class, 'update']);
+    Route::delete('/testimonials/{testimonial}', [TestimonialController::class, 'destroy']);
+
+    // News Ticker - Admin CRUD
+    Route::get('/news-ticker/all', [NewsTickerController::class, 'all']);
+    Route::get('/news-ticker/{newsTicker}', [NewsTickerController::class, 'show']);
+    Route::post('/news-ticker', [NewsTickerController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/news-ticker/{newsTicker}', [NewsTickerController::class, 'update']);
+    Route::delete('/news-ticker/{newsTicker}', [NewsTickerController::class, 'destroy']);
+
+    // Achievements - Admin CRUD
+    Route::get('/achievements/all', [AchievementController::class, 'all']);
+    Route::get('/achievements/{achievement}', [AchievementController::class, 'show']);
+    Route::post('/achievements', [AchievementController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
+    Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
 });
 
 // Hero Slides - Public read
@@ -88,3 +113,18 @@ Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']
 Route::get('/galleries', [GalleryController::class, 'index']);
 Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
 Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
+
+
+// Testimonials - Public read
+Route::get('/testimonials', [TestimonialController::class, 'index']);
+Route::get('/testimonials/{testimonial}', [TestimonialController::class, 'show']);
+Route::get('/testimonials/{id}/image', [TestimonialController::class, 'serveImage']);
+
+// News Ticker - Public read
+Route::get('/news-ticker', [NewsTickerController::class, 'index']);
+
+// Achievements - Public read
+Route::get('/achievements', [AchievementController::class, 'index']);
+
+
+
