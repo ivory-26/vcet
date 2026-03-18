@@ -11,6 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('galleries');
+
         Schema::create('galleries', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
@@ -18,14 +20,19 @@ return new class extends Migration
             $table->string('image_name')->nullable();
             $table->string('image_mime_type')->nullable();
             $table->integer('image_size')->nullable();
-            $table->mediumText('image_content')->nullable();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
 
-        // Ensure proper LONGBLOB for large images
-        \Illuminate\Support\Facades\DB::statement('ALTER TABLE galleries CHANGE image_content image_content LONGBLOB');
+        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        if ($driver === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE galleries ADD image_content LONGBLOB');
+        } elseif ($driver === 'pgsql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE galleries ADD image_content BYTEA');
+        } else {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE galleries ADD image_content BLOB');
+        }
     }
 
     /**

@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Drop first in case a previous run partially failed on non-transactional DBs
+        Schema::dropIfExists('hero_slides');
+
         Schema::create('hero_slides', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
@@ -18,16 +21,21 @@ return new class extends Migration
             $table->string('image_name')->nullable();
             $table->string('image_mime_type')->nullable();
             $table->integer('image_size')->nullable();
-            $table->mediumText('image_content')->nullable(); // Standardizing on mediumText based on other implementations or binary
             $table->string('button_text')->nullable();
             $table->string('button_link')->nullable();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
-        
-        // For larger images, we might want to ensure it's LONGBLOB
-        DB::statement('ALTER TABLE hero_slides CHANGE image_content image_content LONGBLOB');
+
+        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        if ($driver === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE hero_slides ADD image_content LONGBLOB');
+        } elseif ($driver === 'pgsql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE hero_slides ADD image_content BYTEA');
+        } else {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE hero_slides ADD image_content BLOB');
+        }
     }
 
     /**

@@ -9,6 +9,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('testimonials');
+
         Schema::create('testimonials', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -22,7 +24,14 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE testimonials ADD photo_content LONGBLOB');
+        $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+        if ($driver === 'mysql') {
+            DB::statement('ALTER TABLE testimonials ADD photo_content LONGBLOB');
+        } elseif ($driver === 'pgsql') {
+            DB::statement('ALTER TABLE testimonials ADD photo_content BYTEA');
+        } else {
+            DB::statement('ALTER TABLE testimonials ADD photo_content BLOB');
+        }
     }
 
     public function down(): void
