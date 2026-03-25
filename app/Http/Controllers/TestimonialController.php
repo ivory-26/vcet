@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Testimonial;
+use App\Support\ProjectUploads;
 use Illuminate\Http\Request;
 
 class TestimonialController extends Controller
@@ -19,17 +20,17 @@ class TestimonialController extends Controller
 
         return response()->json([
             'data' => $items,
-            'message' => 'Testimonials fetched successfully'
+            'message' => 'Testimonials fetched successfully',
         ]);
     }
 
     public function show($id)
     {
         $item = Testimonial::findOrFail($id);
-        
+
         return response()->json([
             'data' => $item,
-            'message' => 'Testimonial fetched successfully'
+            'message' => 'Testimonial fetched successfully',
         ]);
     }
 
@@ -48,17 +49,19 @@ class TestimonialController extends Controller
 
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
-            $testimonial->photo_name = $file->getClientOriginalName();
-            $testimonial->photo_mime_type = $file->getMimeType();
-            $testimonial->photo_size = $file->getSize();
-            $testimonial->photo_content = file_get_contents($file->getRealPath());
+            $mimeType = $file->getMimeType();
+            $size = $file->getSize();
+            $testimonial->photo_name = ProjectUploads::store($file);
+            $testimonial->photo_mime_type = $mimeType;
+            $testimonial->photo_size = $size;
+            $testimonial->photo_content = null;
         }
 
         $testimonial->save();
 
         return response()->json([
             'data' => $testimonial,
-            'message' => 'Testimonial created successfully'
+            'message' => 'Testimonial created successfully',
         ], 201);
     }
 
@@ -78,28 +81,32 @@ class TestimonialController extends Controller
         $testimonial->fill($validated);
 
         if ($request->hasFile('photo')) {
+            ProjectUploads::deleteAny($testimonial->photo_name);
             $file = $request->file('photo');
-            $testimonial->photo_name = $file->getClientOriginalName();
-            $testimonial->photo_mime_type = $file->getMimeType();
-            $testimonial->photo_size = $file->getSize();
-            $testimonial->photo_content = file_get_contents($file->getRealPath());
+            $mimeType = $file->getMimeType();
+            $size = $file->getSize();
+            $testimonial->photo_name = ProjectUploads::store($file);
+            $testimonial->photo_mime_type = $mimeType;
+            $testimonial->photo_size = $size;
+            $testimonial->photo_content = null;
         }
 
         $testimonial->save();
 
         return response()->json([
             'data' => $testimonial,
-            'message' => 'Testimonial updated successfully'
+            'message' => 'Testimonial updated successfully',
         ]);
     }
 
     public function destroy($id)
     {
         $testimonial = Testimonial::findOrFail($id);
+        ProjectUploads::deleteAny($testimonial->photo_name);
         $testimonial->delete();
 
         return response()->json([
-            'message' => 'Testimonial deleted successfully'
+            'message' => 'Testimonial deleted successfully',
         ]);
     }
 
@@ -107,11 +114,20 @@ class TestimonialController extends Controller
     {
         $testimonial = Testimonial::findOrFail($id);
 
-        if (!$testimonial->photo_content) {
+        $content = ProjectUploads::read($testimonial->photo_name);
+
+        if ($content === null && $testimonial->photo_content) {
+            $content = $testimonial->photo_content;
+            if ($testimonial->photo_name) {
+                ProjectUploads::put($testimonial->photo_name, $content);
+            }
+        }
+
+        if ($content === null) {
             abort(404, 'Image not found');
         }
 
-        return response($testimonial->photo_content)
+        return response($content)
             ->header('Content-Type', $testimonial->photo_mime_type)
             ->header('Cache-Control', 'max-age=86400');
     }

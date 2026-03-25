@@ -5,19 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreNoticeRequest;
 use App\Http\Requests\UpdateNoticeRequest;
 use App\Models\Notice;
+use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 class NoticeController extends Controller
 {
-    /**
-     * Public endpoint — returns active, non-expired notices for the frontend.
-     */
     public function index(): JsonResponse
     {
         $notices = Notice::query()
@@ -32,9 +29,6 @@ class NoticeController extends Controller
         return response()->json($notices);
     }
 
-    /**
-     * Admin endpoint — returns all notices (including inactive/deleted) paginated.
-     */
     public function all(): JsonResponse
     {
         $notices = Notice::withTrashed()
@@ -45,9 +39,6 @@ class NoticeController extends Controller
         return response()->json($notices);
     }
 
-    /**
-     * Store a new notice.
-     */
     public function store(StoreNoticeRequest $request): JsonResponse
     {
         $userId = (int) $request->user()->getAuthIdentifier();
@@ -68,25 +59,21 @@ class NoticeController extends Controller
         ], 201);
     }
 
-    /**
-     * Update notice content / metadata.
-     */
     public function update(UpdateNoticeRequest $request, Notice $notice): JsonResponse
     {
         $validated = Arr::except($request->validated(), ['pdf', 'remove_pdf']);
+        $hasNewPdf = $request->file('pdf') instanceof UploadedFile;
 
-        if ($request->boolean('remove_pdf')) {
-            $validated = [
-                ...$validated,
-                ...$this->emptyPdfAttributes(),
-            ];
+        if ($request->boolean('remove_pdf') || $hasNewPdf) {
+            ProjectUploads::deleteAny($notice->pdf_name);
         }
 
-        if ($request->file('pdf') instanceof UploadedFile) {
-            $validated = [
-                ...$validated,
-                ...$this->buildPdfAttributes($request->file('pdf')),
-            ];
+        if ($request->boolean('remove_pdf')) {
+            $validated = [...$validated, ...$this->emptyPdfAttributes()];
+        }
+
+        if ($hasNewPdf) {
+            $validated = [...$validated, ...$this->buildPdfAttributes($request->file('pdf'))];
         }
 
         $notice->update($validated);
@@ -97,9 +84,6 @@ class NoticeController extends Controller
         ]);
     }
 
-    /**
-     * Public endpoint — streams the PDF inline for active notices.
-     */
     public function pdf(Notice $notice): Response
     {
         abort_unless($notice->is_active, 404);
@@ -108,17 +92,11 @@ class NoticeController extends Controller
         return $this->streamPdf($notice, false);
     }
 
-    /**
-     * Admin endpoint — streams the PDF inline for previewing drafts too.
-     */
     public function previewPdf(Notice $notice): Response
     {
         return $this->streamPdf($notice, true);
     }
 
-    /**
-     * Activate a notice.
-     */
     public function activate(Notice $notice): JsonResponse
     {
         $notice->update(['is_active' => true]);
@@ -126,9 +104,6 @@ class NoticeController extends Controller
         return response()->json(['message' => 'Notice activated.', 'notice' => $notice]);
     }
 
-    /**
-     * Deactivate a notice.
-     */
     public function deactivate(Notice $notice): JsonResponse
     {
         $notice->update(['is_active' => false]);
@@ -136,9 +111,6 @@ class NoticeController extends Controller
         return response()->json(['message' => 'Notice deactivated.', 'notice' => $notice]);
     }
 
-    /**
-     * Set (or clear) a scheduled deactivation date/time.
-     */
     public function setDeactivatesAt(Request $request, Notice $notice): JsonResponse
     {
         $request->validate([
@@ -153,19 +125,14 @@ class NoticeController extends Controller
         ]);
     }
 
-    /**
-     * Soft-delete a notice.
-     */
     public function destroy(Notice $notice): JsonResponse
     {
+        ProjectUploads::deleteAny($notice->pdf_name);
         $notice->delete();
 
         return response()->json(['message' => 'Notice deleted.']);
     }
 
-    /**
-     * Restore a soft-deleted notice.
-     */
     public function restore(int $id): JsonResponse
     {
         $notice = Notice::withTrashed()->findOrFail($id);
@@ -174,32 +141,24 @@ class NoticeController extends Controller
         return response()->json(['message' => 'Notice restored.', 'notice' => $notice]);
     }
 
-    /**
-     * @return array<string, string|int|null>
-     */
     private function buildPdfAttributes(?UploadedFile $file): array
     {
         if (! $file instanceof UploadedFile) {
             return $this->emptyPdfAttributes();
         }
 
-        $compressed = gzencode($file->get(), 9);
-
-        if ($compressed === false) {
-            throw new RuntimeException('Unable to compress the uploaded PDF.');
-        }
+        $mimeType = $file->getClientMimeType() ?: 'application/pdf';
+        $size = $file->getSize();
+        $storedName = ProjectUploads::store($file);
 
         return [
-            'pdf_name' => $file->getClientOriginalName(),
-            'pdf_mime_type' => $file->getClientMimeType() ?: 'application/pdf',
-            'pdf_size' => $file->getSize(),
-            'pdf_content' => base64_encode($compressed),
+            'pdf_name' => $storedName,
+            'pdf_mime_type' => $mimeType,
+            'pdf_size' => $size,
+            'pdf_content' => null,
         ];
     }
 
-    /**
-     * @return array<string, null>
-     */
     private function emptyPdfAttributes(): array
     {
         return [
@@ -212,13 +171,8 @@ class NoticeController extends Controller
 
     private function streamPdf(Notice $notice, bool $isAdminPreview): Response
     {
-        abort_unless(filled($notice->pdf_content), 404);
-
-        $decoded = base64_decode($notice->pdf_content, true);
-        abort_if($decoded === false, 500, 'Stored PDF could not be decoded.');
-
-        $content = gzdecode($decoded);
-        abort_if($content === false, 500, 'Stored PDF could not be decompressed.');
+        $content = $this->resolvePdfContent($notice);
+        abort_if($content === null, 404);
 
         $fileName = $this->safeInlineFilename($notice->pdf_name ?? "{$notice->title}.pdf");
 
@@ -229,6 +183,35 @@ class NoticeController extends Controller
             'Cache-Control' => $isAdminPreview ? 'private, no-store' : 'public, max-age=300',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function resolvePdfContent(Notice $notice): ?string
+    {
+        $content = ProjectUploads::read($notice->pdf_name);
+
+        if ($content !== null) {
+            return $content;
+        }
+
+        if (! filled($notice->pdf_content)) {
+            return null;
+        }
+
+        $decoded = base64_decode($notice->pdf_content, true);
+        if ($decoded === false) {
+            abort(500, 'Stored PDF could not be decoded.');
+        }
+
+        $content = gzdecode($decoded);
+        if ($content === false) {
+            abort(500, 'Stored PDF could not be decompressed.');
+        }
+
+        if ($notice->pdf_name) {
+            ProjectUploads::put($notice->pdf_name, $content);
+        }
+
+        return $content;
     }
 
     private function safeInlineFilename(string $name): string

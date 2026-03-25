@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,7 +27,7 @@ class Testimonial extends Model
     ];
 
     protected $appends = [
-        'photo', // to match frontend type
+        'photo',
     ];
 
     protected $casts = [
@@ -35,10 +36,25 @@ class Testimonial extends Model
         'photo_size' => 'integer',
     ];
 
-    public function getPhotoAttribute()
+    public function getPhotoAttribute(): ?string
     {
-        return $this->photo_name 
-            ? url('/api/testimonials/' . $this->id . '/image') 
-            : null;
+        return ProjectUploads::url($this->ensurePhotoFile());
+    }
+
+    private function ensurePhotoFile(): ?string
+    {
+        if (! filled($this->photo_name)) {
+            return null;
+        }
+
+        if (ProjectUploads::exists($this->photo_name)) {
+            return $this->photo_name;
+        }
+
+        if (! filled($this->photo_content)) {
+            return $this->photo_name;
+        }
+
+        return ProjectUploads::put($this->photo_name, $this->photo_content);
     }
 }

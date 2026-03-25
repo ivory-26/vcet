@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Gallery;
+use App\Support\ProjectUploads;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class GalleryController extends Controller
 {
@@ -17,9 +17,10 @@ class GalleryController extends Controller
         }
 
         $galleries = $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+
         return response()->json([
             'success' => true,
-            'data' => $galleries
+            'data' => $galleries,
         ]);
     }
 
@@ -30,7 +31,7 @@ class GalleryController extends Controller
             'subtitle' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
-            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240', // 10MB limit
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $gallery = new Gallery();
@@ -38,13 +39,15 @@ class GalleryController extends Controller
         $gallery->subtitle = $validated['subtitle'] ?? null;
         $gallery->sort_order = $validated['sort_order'] ?? 0;
         $gallery->is_active = $request->has('is_active') ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN) : true;
-        
+
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $gallery->image_name = $file->getClientOriginalName();
-            $gallery->image_mime_type = $file->getMimeType();
-            $gallery->image_size = $file->getSize();
-            $gallery->image_content = file_get_contents($file->getRealPath());
+            $mimeType = $file->getMimeType();
+            $size = $file->getSize();
+            $gallery->image_name = ProjectUploads::store($file);
+            $gallery->image_mime_type = $mimeType;
+            $gallery->image_size = $size;
+            $gallery->image_content = null;
         }
 
         $gallery->save();
@@ -67,20 +70,28 @@ class GalleryController extends Controller
             'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        if ($request->has('title')) $gallery->title = $validated['title'];
-        if ($request->has('subtitle')) $gallery->subtitle = $validated['subtitle'];
-        if ($request->has('sort_order')) $gallery->sort_order = $validated['sort_order'];
-        
+        if ($request->has('title')) {
+            $gallery->title = $validated['title'];
+        }
+        if ($request->has('subtitle')) {
+            $gallery->subtitle = $validated['subtitle'];
+        }
+        if ($request->has('sort_order')) {
+            $gallery->sort_order = $validated['sort_order'];
+        }
         if ($request->has('is_active')) {
             $gallery->is_active = filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN);
         }
 
         if ($request->hasFile('image')) {
+            ProjectUploads::deleteAny($gallery->image_name);
             $file = $request->file('image');
-            $gallery->image_name = $file->getClientOriginalName();
-            $gallery->image_mime_type = $file->getMimeType();
-            $gallery->image_size = $file->getSize();
-            $gallery->image_content = file_get_contents($file->getRealPath());
+            $mimeType = $file->getMimeType();
+            $size = $file->getSize();
+            $gallery->image_name = ProjectUploads::store($file);
+            $gallery->image_mime_type = $mimeType;
+            $gallery->image_size = $size;
+            $gallery->image_content = null;
         }
 
         $gallery->save();
@@ -90,7 +101,9 @@ class GalleryController extends Controller
 
     public function destroy(Gallery $gallery)
     {
+        ProjectUploads::deleteAny($gallery->image_name);
         $gallery->delete();
+
         return response()->json(['success' => true, 'message' => 'Gallery deleted.']);
     }
 
@@ -98,11 +111,20 @@ class GalleryController extends Controller
     {
         $gallery = Gallery::findOrFail($id);
 
-        if (!$gallery->image_content) {
+        $content = ProjectUploads::read($gallery->image_name);
+
+        if ($content === null && $gallery->image_content) {
+            $content = $gallery->image_content;
+            if ($gallery->image_name) {
+                ProjectUploads::put($gallery->image_name, $content);
+            }
+        }
+
+        if ($content === null) {
             abort(404);
         }
 
-        return response($gallery->image_content)
+        return response($content)
             ->header('Content-Type', $gallery->image_mime_type)
             ->header('Cache-Control', 'public, max-age=86400');
     }

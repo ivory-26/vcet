@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,7 +22,7 @@ class HeroSlide extends Model
     ];
 
     protected $hidden = [
-        'image_content', // Hide content by default so list requests aren't massive
+        'image_content',
     ];
 
     protected $appends = [
@@ -39,7 +40,24 @@ class HeroSlide extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->id ? url("/api/hero-slides/{$this->id}/image") : null
+            get: fn (): ?string => ProjectUploads::url($this->ensureImageFile())
         );
+    }
+
+    private function ensureImageFile(): ?string
+    {
+        if (! filled($this->image_name)) {
+            return null;
+        }
+
+        if (ProjectUploads::exists($this->image_name)) {
+            return $this->image_name;
+        }
+
+        if (! filled($this->image_content)) {
+            return $this->image_name;
+        }
+
+        return ProjectUploads::put($this->image_name, $this->image_content);
     }
 }

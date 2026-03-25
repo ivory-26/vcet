@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEventRequest;
 use App\Models\Event;
+use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 class EventController extends Controller
 {
@@ -112,6 +112,17 @@ class EventController extends Controller
             'remove_attachment' => 'boolean',
         ]);
 
+        $hasNewImage = $request->hasFile('image');
+        $hasNewAttachment = $request->hasFile('attachment');
+
+        if ($request->boolean('remove_image') || $hasNewImage) {
+            ProjectUploads::deleteAny($event->image_name);
+        }
+
+        if ($request->boolean('remove_attachment') || $hasNewAttachment) {
+            ProjectUploads::deleteAny($event->pdf_name);
+        }
+
         if ($request->boolean('remove_image')) {
             $validated = array_merge($validated, $this->emptyImageAttributes());
         }
@@ -120,14 +131,14 @@ class EventController extends Controller
             $validated = array_merge($validated, $this->emptyPdfAttributes());
         }
 
-        if ($request->hasFile('image')) {
+        if ($hasNewImage) {
             $validated = array_merge(
                 array_diff_key($validated, array_flip(['image'])),
                 $this->buildImageAttributes($request->file('image'))
             );
         }
 
-        if ($request->hasFile('attachment')) {
+        if ($hasNewAttachment) {
             $validated = array_merge(
                 array_diff_key($validated, array_flip(['attachment'])),
                 $this->buildPdfAttributes($request->file('attachment'))
@@ -145,6 +156,8 @@ class EventController extends Controller
 
     public function destroy(Event $event): JsonResponse
     {
+        ProjectUploads::deleteAny($event->image_name);
+        ProjectUploads::deleteAny($event->pdf_name);
         $event->delete();
 
         return response()->json([
@@ -153,68 +166,50 @@ class EventController extends Controller
         ]);
     }
 
-    /**
-     * Public endpoint — streams the event image inline.
-     */
     public function image(Event $event): Response
     {
         abort_unless($event->is_active, 404);
-        abort_unless(filled($event->image_content), 404);
+        abort_unless(filled($event->image_name) || filled($event->image_content), 404);
 
         return $this->streamImage($event, false);
     }
 
-    /**
-     * Admin endpoint — streams the event image inline (including inactive).
-     */
     public function previewImage(Event $event): Response
     {
-        abort_unless(filled($event->image_content), 404);
+        abort_unless(filled($event->image_name) || filled($event->image_content), 404);
 
         return $this->streamImage($event, true);
     }
 
-    /**
-     * Public endpoint — streams the event PDF attachment inline (opens in new tab).
-     */
     public function attachment(Event $event): Response
     {
         abort_unless($event->is_active, 404);
-        abort_unless(filled($event->pdf_content), 404);
+        abort_unless(filled($event->pdf_name) || filled($event->pdf_content), 404);
 
         return $this->streamPdf($event, false);
     }
 
-    /**
-     * Admin endpoint — streams the PDF for previewing drafts too.
-     */
     public function previewAttachment(Event $event): Response
     {
-        abort_unless(filled($event->pdf_content), 404);
+        abort_unless(filled($event->pdf_name) || filled($event->pdf_content), 404);
 
         return $this->streamPdf($event, true);
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
-
-    /** @return array<string, mixed> */
     private function buildImageAttributes(UploadedFile $file): array
     {
-        $compressed = gzencode($file->get(), 6);
-
-        if ($compressed === false) {
-            throw new RuntimeException('Unable to compress the uploaded image.');
-        }
+        $mimeType = $file->getClientMimeType() ?: 'image/jpeg';
+        $size = $file->getSize();
+        $storedName = ProjectUploads::store($file);
 
         return [
-            'image_name' => $file->getClientOriginalName(),
-            'image_mime_type' => $file->getClientMimeType() ?: 'image/jpeg',
-            'image_size' => $file->getSize(),
-            'image_content' => base64_encode($compressed),
+            'image_name' => $storedName,
+            'image_mime_type' => $mimeType,
+            'image_size' => $size,
+            'image_content' => null,
         ];
     }
 
-    /** @return array<string, null> */
     private function emptyImageAttributes(): array
     {
         return [
@@ -225,24 +220,20 @@ class EventController extends Controller
         ];
     }
 
-    /** @return array<string, mixed> */
     private function buildPdfAttributes(UploadedFile $file): array
     {
-        $compressed = gzencode($file->get(), 9);
-
-        if ($compressed === false) {
-            throw new RuntimeException('Unable to compress the uploaded PDF.');
-        }
+        $mimeType = $file->getClientMimeType() ?: 'application/pdf';
+        $size = $file->getSize();
+        $storedName = ProjectUploads::store($file);
 
         return [
-            'pdf_name' => $file->getClientOriginalName(),
-            'pdf_mime_type' => $file->getClientMimeType() ?: 'application/pdf',
-            'pdf_size' => $file->getSize(),
-            'pdf_content' => base64_encode($compressed),
+            'pdf_name' => $storedName,
+            'pdf_mime_type' => $mimeType,
+            'pdf_size' => $size,
+            'pdf_content' => null,
         ];
     }
 
-    /** @return array<string, null> */
     private function emptyPdfAttributes(): array
     {
         return [
@@ -255,11 +246,8 @@ class EventController extends Controller
 
     private function streamImage(Event $event, bool $isAdminPreview): Response
     {
-        $decoded = base64_decode($event->image_content, true);
-        abort_if($decoded === false, 500, 'Stored image could not be decoded.');
-
-        $content = gzdecode($decoded);
-        abort_if($content === false, 500, 'Stored image could not be decompressed.');
+        $content = $this->resolveImageContent($event);
+        abort_if($content === null, 404);
 
         $fileName = $event->image_name ?? "{$event->title}.jpg";
 
@@ -274,11 +262,8 @@ class EventController extends Controller
 
     private function streamPdf(Event $event, bool $isAdminPreview): Response
     {
-        $decoded = base64_decode($event->pdf_content, true);
-        abort_if($decoded === false, 500, 'Stored PDF could not be decoded.');
-
-        $content = gzdecode($decoded);
-        abort_if($content === false, 500, 'Stored PDF could not be decompressed.');
+        $content = $this->resolvePdfContent($event);
+        abort_if($content === null, 404);
 
         $fileName = $this->safeInlineFilename($event->pdf_name ?? "{$event->title}.pdf");
 
@@ -289,6 +274,64 @@ class EventController extends Controller
             'Cache-Control' => $isAdminPreview ? 'private, no-store' : 'public, max-age=300',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function resolveImageContent(Event $event): ?string
+    {
+        $content = ProjectUploads::read($event->image_name);
+
+        if ($content !== null) {
+            return $content;
+        }
+
+        if (! filled($event->image_content)) {
+            return null;
+        }
+
+        $decoded = base64_decode($event->image_content, true);
+        if ($decoded === false) {
+            abort(500, 'Stored image could not be decoded.');
+        }
+
+        $content = gzdecode($decoded);
+        if ($content === false) {
+            abort(500, 'Stored image could not be decompressed.');
+        }
+
+        if ($event->image_name) {
+            ProjectUploads::put($event->image_name, $content);
+        }
+
+        return $content;
+    }
+
+    private function resolvePdfContent(Event $event): ?string
+    {
+        $content = ProjectUploads::read($event->pdf_name);
+
+        if ($content !== null) {
+            return $content;
+        }
+
+        if (! filled($event->pdf_content)) {
+            return null;
+        }
+
+        $decoded = base64_decode($event->pdf_content, true);
+        if ($decoded === false) {
+            abort(500, 'Stored PDF could not be decoded.');
+        }
+
+        $content = gzdecode($decoded);
+        if ($content === false) {
+            abort(500, 'Stored PDF could not be decompressed.');
+        }
+
+        if ($event->pdf_name) {
+            ProjectUploads::put($event->pdf_name, $content);
+        }
+
+        return $content;
     }
 
     private function safeInlineFilename(string $name): string

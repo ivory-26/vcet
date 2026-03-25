@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePlacementRequest;
 use App\Http\Requests\UpdatePlacementRequest;
 use App\Models\Placement;
+use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Storage;
 
 class PlacementController extends Controller
 {
@@ -39,8 +39,7 @@ class PlacementController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store('placements', 'public');
-            $validated['logo'] = '/storage/'.$path;
+            $validated['logo'] = ProjectUploads::store($request->file('logo'));
         }
 
         $placement = Placement::create($validated);
@@ -65,11 +64,8 @@ class PlacementController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('logo')) {
-            if ($placement->logo && str_starts_with($placement->logo, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $placement->logo));
-            }
-            $path = $request->file('logo')->store('placements', 'public');
-            $validated['logo'] = '/storage/'.$path;
+            ProjectUploads::deleteAny($placement->getRawOriginal('logo'));
+            $validated['logo'] = ProjectUploads::store($request->file('logo'));
         }
 
         $placement->update($validated);
@@ -83,9 +79,7 @@ class PlacementController extends Controller
 
     public function destroy(Placement $placement): JsonResponse
     {
-        if ($placement->logo && str_starts_with($placement->logo, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $placement->logo));
-        }
+        ProjectUploads::deleteAny($placement->getRawOriginal('logo'));
         $placement->delete();
 
         return response()->json([

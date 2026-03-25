@@ -6,12 +6,21 @@ use App\Models\Notice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class NoticeTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        File::ensureDirectoryExists(public_path('images'));
+        File::cleanDirectory(public_path('images'));
+    }
 
     private function admin(): User
     {
@@ -206,13 +215,14 @@ class NoticeTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('notice.has_pdf', true)
             ->assertJsonPath('notice.pdf_name', 'notice.pdf')
-            ->assertJsonPath('notice.pdf_url', '/api/notices/1/pdf')
-            ->assertJsonPath('notice.admin_pdf_url', '/api/notices/1/pdf-preview');
+            ->assertJsonPath('notice.pdf_url', '/pdfs/notice.pdf')
+            ->assertJsonPath('notice.admin_pdf_url', '/pdfs/notice.pdf');
 
         $notice = Notice::firstOrFail();
         $this->assertSame('notice.pdf', $notice->pdf_name);
         $this->assertSame(strlen($pdfContent), $notice->pdf_size);
-        $this->assertNotNull($notice->pdf_content);
+        $this->assertNull($notice->pdf_content);
+        $this->assertFileExists(public_path('pdfs'.DIRECTORY_SEPARATOR.$notice->pdf_name));
     }
 
     #[Test]
@@ -501,3 +511,8 @@ class NoticeTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
     }
 }
+
+
+
+
+

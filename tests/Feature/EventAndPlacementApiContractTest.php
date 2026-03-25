@@ -7,13 +7,21 @@ use App\Models\Placement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class EventAndPlacementApiContractTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        File::ensureDirectoryExists(public_path('images'));
+        File::cleanDirectory(public_path('images'));
+    }
 
     private function admin(): User
     {
@@ -127,11 +135,12 @@ class EventAndPlacementApiContractTest extends TestCase
             ->assertJsonStructure(['data' => ['image_url']]);
 
         $event = Event::find($response->json('data.id'));
-        $this->assertNotNull($event->image_content);
+        $this->assertNull($event->image_content);
         $this->assertNotNull($event->image_name);
         $this->assertNotNull($event->image_mime_type);
         $this->assertNotNull($event->image_size);
-        $this->assertStringStartsWith('/api/events/', $event->image_url);
+        $this->assertSame('/images/banner.jpg', $event->image_url);
+        $this->assertFileExists(public_path('images'.DIRECTORY_SEPARATOR.$event->image_name));
     }
 
     #[Test]
@@ -149,9 +158,10 @@ class EventAndPlacementApiContractTest extends TestCase
             ->assertJsonStructure(['data' => ['pdf_url']]);
 
         $event = Event::find($response->json('data.id'));
-        $this->assertNotNull($event->pdf_content);
+        $this->assertNull($event->pdf_content);
         $this->assertSame('brochure.pdf', $event->pdf_name);
-        $this->assertStringStartsWith('/api/events/', $event->pdf_url);
+        $this->assertSame('/pdfs/brochure.pdf', $event->pdf_url);
+        $this->assertFileExists(public_path('pdfs'.DIRECTORY_SEPARATOR.$event->pdf_name));
     }
 
     #[Test]
@@ -322,3 +332,8 @@ class EventAndPlacementApiContractTest extends TestCase
         $this->assertContains($link, $externalLinks);
     }
 }
+
+
+
+
+
