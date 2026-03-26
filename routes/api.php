@@ -9,7 +9,10 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\AchievementController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\FacultyController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
     Route::get('/csrf-token', [AdminAuthenticatedSessionController::class, 'csrfToken']);
@@ -102,6 +105,18 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/achievements', [AchievementController::class, 'store']);
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
+
+    // Departments - Admin CRUD
+    Route::get('/departments/all', [DepartmentController::class, 'all']);
+    Route::post('/departments', [DepartmentController::class, 'store']);
+    Route::match(['put', 'patch'], '/departments/{department}', [DepartmentController::class, 'update']);
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy']);
+
+    // Faculty - Admin CRUD
+    Route::get('/faculty/all', [FacultyController::class, 'all']);
+    Route::post('/faculty', [FacultyController::class, 'store']);
+    Route::match(['put', 'patch'], '/faculty/{faculty}', [FacultyController::class, 'update']);
+    Route::delete('/faculty/{faculty}', [FacultyController::class, 'destroy']);
 });
 
 // Hero Slides - Public read
@@ -126,5 +141,11 @@ Route::get('/news-ticker', [NewsTickerController::class, 'index']);
 // Achievements - Public read
 Route::get('/achievements', [AchievementController::class, 'index']);
 
+// Departments - Public read (slug before {id} to avoid binding conflict)
+Route::get('/departments', [DepartmentController::class, 'index']);
+Route::get('/departments/slug/{slug}', [DepartmentController::class, 'showBySlug']);
+Route::get('/departments/{department}', [DepartmentController::class, 'show']);
 
-
+// Faculty - Public read
+Route::get('/faculty', [FacultyController::class, 'index']);
+Route::get('/faculty/{faculty}', [FacultyController::class, 'show']);
