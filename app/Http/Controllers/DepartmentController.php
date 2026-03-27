@@ -73,6 +73,10 @@ class DepartmentController extends Controller
             'content'   => ['nullable', 'array'],
         ]);
 
+        if (isset($validated['content'])) {
+            $validated['content'] = $this->processNestedFiles($validated['content']);
+        }
+
         $department = Department::create($validated);
 
         return response()->json([
@@ -98,6 +102,10 @@ class DepartmentController extends Controller
             'content'   => ['nullable', 'array'],
         ]);
 
+        if (isset($validated['content'])) {
+            $validated['content'] = $this->processNestedFiles($validated['content']);
+        }
+
         $department->update($validated);
 
         return response()->json([
@@ -105,6 +113,34 @@ class DepartmentController extends Controller
             'data'    => $department->fresh(),
             'message' => 'Department updated successfully.',
         ]);
+    }
+
+    /**
+     * Recursively find and store any UploadedFile objects inside the content array.
+     */
+    private function processNestedFiles($arrayOrFile)
+    {
+        if ($arrayOrFile instanceof \Illuminate\Http\UploadedFile) {
+            // Generates a unique name and stores in storage/app/public/departments
+            return $arrayOrFile->store('departments', 'public');
+        }
+
+        if (is_array($arrayOrFile)) {
+            foreach ($arrayOrFile as $key => $value) {
+                // Remove empty strings if they were added via JS FormData to preserve empty arrays
+                if ($value === '' && is_numeric($key)) {
+                    unset($arrayOrFile[$key]);
+                    continue;
+                }
+                $arrayOrFile[$key] = $this->processNestedFiles($value);
+            }
+            // Re-index array if we unset items
+            if (count(array_filter(array_keys($arrayOrFile), 'is_numeric')) === count($arrayOrFile)) {
+                $arrayOrFile = array_values($arrayOrFile);
+            }
+        }
+
+        return $arrayOrFile;
     }
 
     /**
