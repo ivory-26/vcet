@@ -23,5 +23,9 @@ class DatabaseSeeder extends Seeder
                 'role' => 'super',
             ],
         );
+
+        $this->call([
+            AdmissionContentSeeder::class,
+        ]);
     }
 }

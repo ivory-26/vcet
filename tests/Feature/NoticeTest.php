@@ -20,6 +20,20 @@ class NoticeTest extends TestCase
 
         File::ensureDirectoryExists(public_path('images'));
         File::cleanDirectory(public_path('images'));
+        File::ensureDirectoryExists(public_path('pdfs'));
+
+        foreach ([
+            'notice.pdf',
+            'uploaded-notice.pdf',
+            'updated.pdf',
+            'existing.pdf',
+        ] as $fileName) {
+            $path = public_path('pdfs'.DIRECTORY_SEPARATOR.$fileName);
+
+            if (File::exists($path)) {
+                File::delete($path);
+            }
+        }
     }
 
     private function admin(): User
@@ -511,8 +525,3 @@ class NoticeTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
     }
 }
-
-
-
-
-
