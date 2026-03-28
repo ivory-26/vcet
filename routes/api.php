@@ -126,6 +126,9 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
 
+    // Dynamic Pages (Exam, Admissions, Academics, etc.) - admin update
+    Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
+
     // Departments - Admin CRUD
     Route::get('/departments/all', [DepartmentController::class, 'all']);
     Route::post('/departments', [DepartmentController::class, 'store']);
