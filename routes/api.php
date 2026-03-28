@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademicController;
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AdmissionEnquiryController;
 use App\Http\Controllers\AdmissionItemController;
@@ -168,3 +169,12 @@ Route::get('/departments/{department}', [DepartmentController::class, 'show']);
 // Faculty - Public read
 Route::get('/faculty', [FacultyController::class, 'index']);
 Route::get('/faculty/{faculty}', [FacultyController::class, 'show']);
+
+// Academics - Public read
+Route::get('/pages/academics', [AcademicController::class, 'show']);
+Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
+
+// Academics - Admin management
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::post('/pages/academics', [AcademicController::class, 'update']);
+});
