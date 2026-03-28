@@ -11,8 +11,11 @@ use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\PageDataController;
 use Illuminate\Support\Facades\Route;
 
+// Dynamic Pages (Exam, Admissions, Academics, etc.) - public read
+Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
     Route::get('/csrf-token', [AdminAuthenticatedSessionController::class, 'csrfToken']);
@@ -105,6 +108,9 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/achievements', [AchievementController::class, 'store']);
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
+
+    // Dynamic Pages (Exam, Admissions, Academics, etc.) - admin update
+    Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
 
     // Departments - Admin CRUD
     Route::get('/departments/all', [DepartmentController::class, 'all']);
