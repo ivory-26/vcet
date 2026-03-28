@@ -21,6 +21,21 @@ class EventAndPlacementApiContractTest extends TestCase
 
         File::ensureDirectoryExists(public_path('images'));
         File::cleanDirectory(public_path('images'));
+        File::ensureDirectoryExists(public_path('pdfs'));
+
+        foreach ([
+            'brochure.pdf',
+            'doc.pdf',
+            'draft.pdf',
+            'secret.pdf',
+            'new.pdf',
+        ] as $fileName) {
+            $path = public_path('pdfs'.DIRECTORY_SEPARATOR.$fileName);
+
+            if (File::exists($path)) {
+                File::delete($path);
+            }
+        }
     }
 
     private function admin(): User
@@ -332,8 +347,3 @@ class EventAndPlacementApiContractTest extends TestCase
         $this->assertContains($link, $externalLinks);
     }
 }
-
-
-
-
-

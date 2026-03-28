@@ -1,21 +1,19 @@
 <?php
 
-use App\Http\Controllers\AdmissionEnquiryController;
-use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
-use App\Http\Controllers\NoticeController;
-use App\Http\Controllers\PlacementYearStatController;
-use App\Http\Controllers\HeroSlideController;
-use App\Http\Controllers\GalleryController;
-use App\Http\Controllers\TestimonialController;
-use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\AchievementController;
+use App\Http\Controllers\AdmissionEnquiryController;
+use App\Http\Controllers\AdmissionItemController;
+use App\Http\Controllers\AdmissionSectionController;
+use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
-use App\Http\Controllers\PageDataController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\HeroSlideController;
+use App\Http\Controllers\NewsTickerController;
+use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\PlacementYearStatController;
+use App\Http\Controllers\TestimonialController;
 use Illuminate\Support\Facades\Route;
-
-// Dynamic Pages (Exam, Admissions, Academics, etc.) - public read
-Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
 
 Route::middleware('web')->prefix('auth')->group(function (): void {
     Route::get('/csrf-token', [AdminAuthenticatedSessionController::class, 'csrfToken']);
@@ -30,12 +28,29 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 Route::post('/enquiries', [AdmissionEnquiryController::class, 'store']);
 Route::middleware(['web', 'auth'])->get('/enquiries', [AdmissionEnquiryController::class, 'index']);
 
+// Admissions — public read
+Route::get('/admissions', [AdmissionSectionController::class, 'index']);
+Route::get('/admission-items/{admissionItem}/pdf', [AdmissionItemController::class, 'pdf']);
+Route::get('/admission-items/{admissionItem}/image', [AdmissionItemController::class, 'image']);
+
 // Notices — public read
 Route::get('/notices', [NoticeController::class, 'index']);
 Route::get('/notices/{notice}/pdf', [NoticeController::class, 'pdf']);
 
 // Notices — admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
+    // Admissions — admin management
+    Route::get('/admissions/all', [AdmissionSectionController::class, 'all']);
+    Route::post('/admissions', [AdmissionSectionController::class, 'store']);
+    Route::patch('/admissions/{admissionSection}', [AdmissionSectionController::class, 'update']);
+    Route::delete('/admissions/{admissionSection}', [AdmissionSectionController::class, 'destroy']);
+    Route::post('/admissions/{admissionSection}/items', [AdmissionItemController::class, 'store']);
+    Route::get('/admission-items/{admissionItem}', [AdmissionItemController::class, 'show']);
+    Route::patch('/admission-items/{admissionItem}', [AdmissionItemController::class, 'update']);
+    Route::delete('/admission-items/{admissionItem}', [AdmissionItemController::class, 'destroy']);
+    Route::get('/admission-items/{admissionItem}/pdf-preview', [AdmissionItemController::class, 'previewPdf']);
+    Route::get('/admission-items/{admissionItem}/image-preview', [AdmissionItemController::class, 'previewImage']);
+
     Route::get('/notices/all', [NoticeController::class, 'all']);
     Route::get('/notices/{notice}/pdf-preview', [NoticeController::class, 'previewPdf']);
     Route::post('/notices', [NoticeController::class, 'store']);
@@ -47,6 +62,8 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/notices/{id}/restore', [NoticeController::class, 'restore']);
 
 });
+
+Route::get('/admissions/{admissionSection:slug}', [AdmissionSectionController::class, 'show']);
 
 // Events — admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
@@ -76,10 +93,10 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/placement-year-stats', [PlacementYearStatController::class, 'store']);
     Route::patch('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'update']);
     Route::delete('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'destroy']);
-    
+
     // Hero Slides - Admin CRUD
     Route::post('/hero-slides', [HeroSlideController::class, 'store']);
-    Route::match(['post', 'put', 'patch'], '/hero-slides/{heroSlide}', [HeroSlideController::class, 'update']); 
+    Route::match(['post', 'put', 'patch'], '/hero-slides/{heroSlide}', [HeroSlideController::class, 'update']);
     Route::delete('/hero-slides/{heroSlide}', [HeroSlideController::class, 'destroy']);    // Galleries - Admin CRUD
     Route::post('/galleries', [GalleryController::class, 'store']);
     Route::match(['post', 'put', 'patch'], '/galleries/{gallery}', [GalleryController::class, 'update']);
@@ -134,7 +151,6 @@ Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']
 Route::get('/galleries', [GalleryController::class, 'index']);
 Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
 Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
-
 
 // Testimonials - Public read
 Route::get('/testimonials', [TestimonialController::class, 'index']);
