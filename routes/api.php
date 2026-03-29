@@ -11,6 +11,8 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroSlideController;
 use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\PageDataController;
+use App\Http\Controllers\PlacementPartnerController;
 use App\Http\Controllers\PlacementYearStatController;
 use App\Http\Controllers\TestimonialController;
 use Illuminate\Support\Facades\Route;
@@ -129,6 +131,12 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     // Dynamic Pages (Exam, Admissions, Academics, etc.) - admin update
     Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
 
+    // Placement Partners - Admin CRUD
+    Route::post('/placement-partners', [PlacementPartnerController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'update']);
+    Route::delete('/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'destroy']);
+    Route::get('/placement-partners/all', [PlacementPartnerController::class, 'all']);
+
     // Departments - Admin CRUD
     Route::get('/departments/all', [DepartmentController::class, 'all']);
     Route::post('/departments', [DepartmentController::class, 'store']);
@@ -162,6 +170,13 @@ Route::get('/news-ticker', [NewsTickerController::class, 'index']);
 
 // Achievements - Public read
 Route::get('/achievements', [AchievementController::class, 'index']);
+
+// Dynamic Pages - Public read
+Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
+
+// Placement Partners - Public read
+Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
+Route::get('/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'show']);
 
 // Departments - Public read (slug before {id} to avoid binding conflict)
 Route::get('/departments', [DepartmentController::class, 'index']);
