@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\PageData;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -30,19 +32,30 @@ class PageDataController extends Controller
     public function updatePageData(Request $request, string $slug): JsonResponse
     {
         $payload = $request->except(['_token', '_method']);
-
-        $data = $this->processAndStoreFiles($payload, "pages/{$slug}");
+        $aboutSection = null;
+        $existingAboutData = null;
 
         if (Str::startsWith($slug, 'about/')) {
-            $section = Str::after($slug, 'about/');
-            $this->validateAboutPayload($request, $section);
-            $data = $this->normalizeAboutPayload($section, $data);
+            $aboutSection = Str::after($slug, 'about/');
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingAboutData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        }
+
+        $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
+
+        if ($aboutSection !== null) {
+            $this->validateAboutPayload($request->replace($data), $aboutSection);
+            $data = $this->normalizeAboutPayload($aboutSection, $data);
         }
 
         $pageData = PageData::updateOrCreate(
             ['slug' => $slug],
             ['data' => $data]
         );
+
+        if ($aboutSection !== null) {
+            $this->deleteObsoleteAboutFiles($existingAboutData, $data);
+        }
 
         return response()->json([
             'status' => 'success',
@@ -62,7 +75,13 @@ class PageDataController extends Controller
 
     public function destroyAboutData(string $slug): JsonResponse
     {
-        PageData::where('slug', $this->toAboutSlug($slug))->delete();
+        $fullSlug = $this->toAboutSlug($slug);
+        $existing = PageData::query()->where('slug', $fullSlug)->first();
+
+        if ($existing !== null) {
+            $this->deleteAboutFilesFromPayload($existing->data);
+            $existing->delete();
+        }
 
         return response()->json([
             'status' => 'success',
@@ -70,31 +89,153 @@ class PageDataController extends Controller
         ]);
     }
 
-    private function processAndStoreFiles(array $data, string $folderPath): array
+    private function processAndStoreFiles(array $data, string $folderPath, ?string $aboutSection = null): array
     {
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
-                $value = $this->processAndStoreFiles($value, $folderPath);
-            } elseif ($value instanceof \Illuminate\Http\UploadedFile) {
-                $fileName = Str::uuid() . '.' . $value->getClientOriginalExtension();
-                $path = $value->storeAs($folderPath, $fileName, 'public');
+                $value = $this->processAndStoreFiles($value, $folderPath, $aboutSection);
+            } elseif ($value instanceof UploadedFile) {
+                if ($aboutSection !== null) {
+                    $stored = $this->storeAboutUpload($value, $aboutSection);
+                    $value = $stored['url'];
 
-                $value = [
-                    'url' => '/storage/' . $path,
-                    'name' => $value->getClientOriginalName(),
-                ];
+                    if ($this->isPdfFile($value)) {
+                        $data['fileName'] = $stored['name'];
+                    }
+                } else {
+                    $fileName = Str::uuid() . '.' . $value->getClientOriginalExtension();
+                    $path = $value->storeAs($folderPath, $fileName, 'public');
+
+                    $value = [
+                        'url' => '/storage/' . $path,
+                        'name' => $value->getClientOriginalName(),
+                    ];
+                }
             }
         }
+        unset($value);
 
         foreach ($data as $key => &$value) {
-            if (is_array($value) && isset($value['file']) && is_array($value['file']) && isset($value['file']['url'])) {
+            if (
+                $aboutSection !== null
+                && $this->isFileUrlKey((string) $key)
+                && is_string($value)
+                && $this->isPdfFile($value)
+            ) {
+                $data['fileName'] = $data['fileName'] ?? basename($value);
+            } elseif (is_array($value) && isset($value['file']) && is_array($value['file']) && isset($value['file']['url'])) {
                 $value['fileUrl'] = $value['file']['url'];
                 $value['fileName'] = $value['file']['name'];
                 unset($value['file']);
             }
         }
+        unset($value);
 
         return $data;
+    }
+
+    private function storeAboutUpload(UploadedFile $file, string $section): array
+    {
+        $normalizedSection = trim(preg_replace('/[^a-z0-9\-\/_]+/i', '-', strtolower($section)) ?? '', '-');
+        $safeSection = $normalizedSection !== '' ? $normalizedSection : 'general';
+
+        $isPdf = $this->isPdfUpload($file);
+        $baseDirectory = $isPdf ? 'pdfs' : 'images';
+        $relativeDirectory = "{$baseDirectory}/about-us/{$safeSection}";
+        $absoluteDirectory = public_path($relativeDirectory);
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
+        $storedName = Str::uuid() . '.' . $extension;
+        $file->move($absoluteDirectory, $storedName);
+
+        $publicBase = $isPdf ? '/pdfs/about-us/' : '/images/about-us/';
+        return [
+            'url' => $publicBase . $safeSection . '/' . $storedName,
+            'name' => $file->getClientOriginalName(),
+        ];
+    }
+
+    private function isPdfUpload(UploadedFile $file): bool
+    {
+        $mime = strtolower((string) $file->getMimeType());
+        $extension = strtolower((string) $file->getClientOriginalExtension());
+
+        return $mime === 'application/pdf' || $extension === 'pdf';
+    }
+
+    private function isPdfFile(string $path): bool
+    {
+        return Str::endsWith(Str::lower($path), '.pdf');
+    }
+
+    private function isFileUrlKey(string $key): bool
+    {
+        $normalized = Str::lower($key);
+        return $normalized === 'fileurl' || $normalized === 'file_url' || $normalized === 'file';
+    }
+
+    private function deleteObsoleteAboutFiles(?array $oldData, array $newData): void
+    {
+        $oldPaths = $this->extractAboutManagedFilePaths($oldData);
+        $newPaths = $this->extractAboutManagedFilePaths($newData);
+        $obsolete = array_values(array_diff($oldPaths, $newPaths));
+
+        $this->deletePublicFiles($obsolete);
+    }
+
+    private function deleteAboutFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractAboutManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractAboutManagedFilePaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $candidate = is_string($path) && $path !== '' ? $path : $value;
+            $normalized = '/' . ltrim(str_replace('\\', '/', $candidate), '/');
+
+            if (Str::startsWith($normalized, ['/images/about-us/', '/pdfs/about-us/'])) {
+                return [$normalized];
+            }
+
+            return [];
+        }
+
+        if (is_array($value)) {
+            $collected = [];
+            foreach ($value as $entry) {
+                $collected = array_merge($collected, $this->extractAboutManagedFilePaths($entry));
+            }
+            return array_values(array_unique($collected));
+        }
+
+        return [];
+    }
+
+    /**
+     * @param array<int, string> $paths
+     */
+    private function deletePublicFiles(array $paths): void
+    {
+        foreach ($paths as $path) {
+            $fullPath = public_path(ltrim($path, '/'));
+
+            if (!File::exists($fullPath)) {
+                continue;
+            }
+
+            File::delete($fullPath);
+        }
     }
 
     private function toAboutSlug(string $slug): string
@@ -120,7 +261,7 @@ class PageDataController extends Controller
                 'intro.role' => ['required', 'string', 'max:90'],
                 'intro.highlightQuote' => ['required', 'string', 'max:220'],
                 'intro.closingQuote' => ['required', 'string', 'max:380'],
-                'intro.image' => ['nullable', 'string', 'max:220'],
+                'intro.image' => ['nullable'],
                 'messageParagraphs' => ['required', 'array', 'min:3', 'max:4'],
                 'messageParagraphs.*' => ['required', 'string', 'max:850'],
             ],
@@ -130,7 +271,7 @@ class PageDataController extends Controller
                 'intro.role' => ['required', 'string', 'max:80'],
                 'intro.highlightQuote' => ['required', 'string', 'max:260'],
                 'intro.closingQuote' => ['required', 'string', 'max:420'],
-                'intro.image' => ['nullable', 'string', 'max:220'],
+                'intro.image' => ['nullable'],
                 'messageParagraphs' => ['required', 'array', 'min:4', 'max:5'],
                 'messageParagraphs.*' => ['required', 'string', 'max:950'],
                 'profileDetails' => ['required', 'array', 'size:3'],
@@ -153,7 +294,7 @@ class PageDataController extends Controller
             ],
             'org-structure' => [
                 'orgIntro' => ['nullable', 'string', 'max:220'],
-                'orgChartImage' => ['nullable', 'string', 'max:220'],
+                'orgChartImage' => ['nullable'],
                 'orgNodes' => ['required', 'array', 'min:4', 'max:48'],
                 'orgNodes.*.name' => ['required', 'string', 'max:50'],
                 'orgNodes.*.title' => ['required', 'string', 'max:60'],
@@ -165,13 +306,13 @@ class PageDataController extends Controller
                 'adminCards.*.name' => ['required', 'string', 'max:50'],
                 'adminCards.*.role' => ['required', 'string', 'max:40'],
                 'adminCards.*.email' => ['required', 'email', 'max:80'],
-                'adminCards.*.image' => ['nullable', 'string', 'max:220'],
+                'adminCards.*.image' => ['nullable'],
             ],
             'strategic-plan' => [
                 'documents' => ['required', 'array', 'min:5', 'max:8'],
                 'documents.*.label' => ['required', 'string', 'max:60'],
                 'documents.*.year' => ['required', 'string', 'max:20'],
-                'documents.*.fileUrl' => ['nullable', 'string', 'max:220'],
+                'documents.*.fileUrl' => ['nullable'],
             ],
             'code-of-conduct' => [
                 'conductSections' => ['required', 'array', 'size:3'],
