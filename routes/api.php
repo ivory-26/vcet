@@ -12,6 +12,7 @@ use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroSlideController;
 use App\Http\Controllers\NewsTickerController;
+use App\Http\Controllers\NaacScoreUploadController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PageDataController;
 use App\Http\Controllers\PlacementPartnerController;
@@ -182,6 +183,8 @@ Route::get('/sss-report-uploads', [SssReportUploadController::class, 'index']);
 Route::get('/sss-report-uploads/{sssReportUpload}/pdf', [SssReportUploadController::class, 'pdf']);
 Route::get('/best-practice-uploads', [BestPracticeUploadController::class, 'index']);
 Route::get('/best-practice-uploads/{bestPracticeUpload}/pdf', [BestPracticeUploadController::class, 'pdf']);
+Route::get('/naac-score-uploads', [NaacScoreUploadController::class, 'index']);
+Route::get('/naac-score-uploads/{naacScoreUpload}/pdf', [NaacScoreUploadController::class, 'pdf']);
 
 // Placement Partners - Public read
 Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
@@ -211,4 +214,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/best-practice-uploads', [BestPracticeUploadController::class, 'store']);
     Route::patch('/best-practice-uploads/{bestPracticeUpload}', [BestPracticeUploadController::class, 'update']);
     Route::delete('/best-practice-uploads/{bestPracticeUpload}', [BestPracticeUploadController::class, 'destroy']);
+    Route::post('/naac-score-uploads', [NaacScoreUploadController::class, 'store']);
+    Route::patch('/naac-score-uploads/{naacScoreUpload}', [NaacScoreUploadController::class, 'update']);
+    Route::delete('/naac-score-uploads/{naacScoreUpload}', [NaacScoreUploadController::class, 'destroy']);
 });
