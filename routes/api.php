@@ -45,6 +45,9 @@ Route::get('/notices/{notice}/pdf', [NoticeController::class, 'pdf']);
 
 // Notices — admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
+    // Academics - Admin management
+    Route::post('/pages/academics', [AcademicController::class, 'update']);
+
     // Admissions — admin management
     Route::get('/admissions/all', [AdmissionSectionController::class, 'all']);
     Route::post('/admissions', [AdmissionSectionController::class, 'store']);
@@ -132,7 +135,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
 
-    // Dynamic Pages (Exam, Admissions, Academics, etc.) - admin update
+    // Dynamic Pages (Exam, Admissions, etc.) - admin update
     Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
 
     // Placement Partners - Admin CRUD
@@ -175,6 +178,10 @@ Route::get('/news-ticker', [NewsTickerController::class, 'index']);
 // Achievements - Public read
 Route::get('/achievements', [AchievementController::class, 'index']);
 
+// Academics - Public read
+Route::get('/pages/academics', [AcademicController::class, 'show']);
+Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
+
 // Dynamic Pages - Public read
 Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
 
@@ -199,14 +206,7 @@ Route::get('/departments/{department}', [DepartmentController::class, 'show']);
 Route::get('/faculty', [FacultyController::class, 'index']);
 Route::get('/faculty/{faculty}', [FacultyController::class, 'show']);
 
-// Academics - Public read
-Route::get('/pages/academics', [AcademicController::class, 'show']);
-Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
-
-// Academics - Admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
-    Route::post('/pages/academics', [AcademicController::class, 'update']);
-
     // SSS Report uploads - Admin management
     Route::post('/sss-report-uploads', [SssReportUploadController::class, 'store']);
     Route::patch('/sss-report-uploads/{sssReportUpload}', [SssReportUploadController::class, 'update']);

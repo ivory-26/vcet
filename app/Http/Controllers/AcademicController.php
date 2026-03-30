@@ -89,7 +89,7 @@ class AcademicController extends Controller
                 'title' => $item['title'] ?? '',
                 'description' => $item['description'] ?? '',
                 'year' => $item['year'] ?? null,
-                'fileUrl' => null,
+                'fileUrl' => $item['fileUrl'] ?? null,
                 'fileName' => null,
             ];
 
@@ -100,10 +100,12 @@ class AcademicController extends Controller
                 // New file uploaded - store it in public/pdfs
                 $storedName = ProjectUploads::store($uploadedFile);
                 $doc['fileName'] = $storedName;
+                $doc['fileUrl'] = null;
                 $usedFileNames[] = $storedName;
             } elseif (! empty($item['fileName'])) {
                 // Preserve existing file reference
                 $doc['fileName'] = $item['fileName'];
+                $doc['fileUrl'] = null;
                 $usedFileNames[] = $item['fileName'];
             }
 

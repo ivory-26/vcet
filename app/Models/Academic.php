@@ -7,6 +7,89 @@ use Illuminate\Database\Eloquent\Model;
 
 class Academic extends Model
 {
+    private const DEFAULT_PROGRAM_BOOKLETS = [
+        [
+            'title' => 'Booklet Part 1',
+            'description' => '',
+            'year' => '2022-23',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2022/08/Honours-Minor-Degree-Program-_Booklet_Part-1-Final.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'Booklet Part 2',
+            'description' => '',
+            'year' => '2022-23',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2022/08/Honours-Minor-Degree-Program-Booklet-_Part-2_Detailed-Syllabus-Final.pdf',
+            'fileName' => null,
+        ],
+    ];
+
+    private const DEFAULT_ACADEMIC_CALENDARS = [
+        [
+            'title' => 'EVEN SEM 2025-26 SE TE BE (Tentative)',
+            'description' => 'TENTATIVE',
+            'year' => '2025-26',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2026/01/Academic_Calendar_Even_2025-26.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'ODD SEM 2025-26 SE TE BE',
+            'description' => '',
+            'year' => '2025-26',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2025/08/acad-calen-odd-25-26.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'EVEN SEM 2024-25',
+            'description' => '',
+            'year' => '2024-25',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2024/12/Academic_Calender_2024_25_Even_2025-1.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'ODD SEM 2024-25 FE ME',
+            'description' => '',
+            'year' => '2024-25',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2024/09/Adobe-Scan-13-Sep-2024.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'ODD SEM 2024-25 SE TE BE',
+            'description' => '',
+            'year' => '2024-25',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2024/07/Adobe-Scan-05-Jul-2024-3.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'EVEN SEM 2023-24 SE TE BE',
+            'description' => '',
+            'year' => '2023-24',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2024/06/Academic-Calendar_Even-Sem_-2023-2024.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'EVEN SEM 2022-23 SE TE BE',
+            'description' => '',
+            'year' => '2022-23',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2023/01/Academic-Calendar-Even-Semester-2022-23-SE-TE-BE.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'FE & ME EVEN SEM 2022-23',
+            'description' => '',
+            'year' => '2022-23',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2023/03/FE_SemII_Academic_Calendar2022-23.pdf',
+            'fileName' => null,
+        ],
+        [
+            'title' => 'FE ODD SEM 2022-23',
+            'description' => '',
+            'year' => '2022-23',
+            'fileUrl' => 'https://vcet.edu.in/wp-content/uploads/2023/01/Academic-Calendar-Odd-Semester-2022-23-F.E.pdf',
+            'fileName' => null,
+        ],
+    ];
+
     protected $fillable = [
         'program_booklets',
         'academic_calendars',
@@ -26,8 +109,8 @@ class Academic extends Model
     public static function singleton(): self
     {
         return self::firstOrCreate([], [
-            'program_booklets' => [],
-            'academic_calendars' => [],
+            'program_booklets' => self::DEFAULT_PROGRAM_BOOKLETS,
+            'academic_calendars' => self::DEFAULT_ACADEMIC_CALENDARS,
         ]);
     }
 
@@ -70,4 +153,5 @@ class Academic extends Model
 
         return is_array($decoded) ? $decoded : [];
     }
+
 }
