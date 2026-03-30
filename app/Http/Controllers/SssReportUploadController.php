@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SssReportUpload;
+use App\Support\ProjectUploads;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+
+class SssReportUploadController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $items = SssReportUpload::query()
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'data' => $items,
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'pdf' => ['required', 'file', 'mimes:pdf', 'max:20480'],
+        ]);
+
+        /** @var UploadedFile $pdf */
+        $pdf = $validated['pdf'];
+        $mimeType = $pdf->getClientMimeType() ?: 'application/pdf';
+        $size = $pdf->getSize();
+        $storedName = ProjectUploads::store($pdf);
+
+        $item = SssReportUpload::query()->create([
+            'title' => trim($validated['title']),
+            'pdf_name' => $storedName,
+            'pdf_mime_type' => $mimeType,
+            'pdf_size' => $size,
+        ]);
+
+        return response()->json([
+            'message' => 'SSS report uploaded successfully.',
+            'data' => $item,
+        ], 201);
+    }
+
+    public function update(Request $request, SssReportUpload $sssReportUpload): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
+        ]);
+
+        $attributes = [
+            'title' => trim($validated['title']),
+        ];
+
+        if ($request->file('pdf') instanceof UploadedFile) {
+            /** @var UploadedFile $pdf */
+            $pdf = $request->file('pdf');
+            $mimeType = $pdf->getClientMimeType() ?: 'application/pdf';
+            $size = $pdf->getSize();
+            ProjectUploads::deleteAny($sssReportUpload->pdf_name);
+            $storedName = ProjectUploads::store($pdf);
+
+            $attributes['pdf_name'] = $storedName;
+            $attributes['pdf_mime_type'] = $mimeType;
+            $attributes['pdf_size'] = $size;
+        }
+
+        $sssReportUpload->update($attributes);
+
+        return response()->json([
+            'message' => 'SSS report updated successfully.',
+            'data' => $sssReportUpload->fresh(),
+        ]);
+    }
+
+    public function destroy(SssReportUpload $sssReportUpload): JsonResponse
+    {
+        ProjectUploads::deleteAny($sssReportUpload->pdf_name);
+        $sssReportUpload->delete();
+
+        return response()->json([
+            'message' => 'SSS report removed successfully.',
+        ]);
+    }
+
+    public function pdf(SssReportUpload $sssReportUpload): Response
+    {
+        $content = ProjectUploads::read($sssReportUpload->pdf_name);
+        abort_if($content === null, 404);
+
+        $fileName = $this->safeInlineFilename($sssReportUpload->pdf_name);
+
+        return response($content, 200, [
+            'Content-Type' => $sssReportUpload->pdf_mime_type ?: 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
+            'Content-Length' => (string) strlen($content),
+            'Cache-Control' => 'public, max-age=300',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function safeInlineFilename(string $name): string
+    {
+        $clean = Str::of($name)
+            ->replaceMatches('/[^A-Za-z0-9._-]+/', '_')
+            ->trim('_')
+            ->value();
+
+        return Str::endsWith(Str::lower($clean), '.pdf') ? $clean : "{$clean}.pdf";
+    }
+}
+

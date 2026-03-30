@@ -15,6 +15,7 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PageDataController;
 use App\Http\Controllers\PlacementPartnerController;
 use App\Http\Controllers\PlacementYearStatController;
+use App\Http\Controllers\SssReportUploadController;
 use App\Http\Controllers\TestimonialController;
 use Illuminate\Support\Facades\Route;
 
@@ -175,6 +176,10 @@ Route::get('/achievements', [AchievementController::class, 'index']);
 // Dynamic Pages - Public read
 Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
 
+// SSS Report uploads - Public read
+Route::get('/sss-report-uploads', [SssReportUploadController::class, 'index']);
+Route::get('/sss-report-uploads/{sssReportUpload}/pdf', [SssReportUploadController::class, 'pdf']);
+
 // Placement Partners - Public read
 Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
 Route::get('/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'show']);
@@ -195,4 +200,9 @@ Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']
 // Academics - Admin management
 Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/pages/academics', [AcademicController::class, 'update']);
+
+    // SSS Report uploads - Admin management
+    Route::post('/sss-report-uploads', [SssReportUploadController::class, 'store']);
+    Route::patch('/sss-report-uploads/{sssReportUpload}', [SssReportUploadController::class, 'update']);
+    Route::delete('/sss-report-uploads/{sssReportUpload}', [SssReportUploadController::class, 'destroy']);
 });
