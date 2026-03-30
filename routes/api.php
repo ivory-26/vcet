@@ -6,6 +6,7 @@ use App\Http\Controllers\AdmissionEnquiryController;
 use App\Http\Controllers\AdmissionItemController;
 use App\Http\Controllers\AdmissionSectionController;
 use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
+use App\Http\Controllers\BestPracticeUploadController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
@@ -179,6 +180,8 @@ Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('
 // SSS Report uploads - Public read
 Route::get('/sss-report-uploads', [SssReportUploadController::class, 'index']);
 Route::get('/sss-report-uploads/{sssReportUpload}/pdf', [SssReportUploadController::class, 'pdf']);
+Route::get('/best-practice-uploads', [BestPracticeUploadController::class, 'index']);
+Route::get('/best-practice-uploads/{bestPracticeUpload}/pdf', [BestPracticeUploadController::class, 'pdf']);
 
 // Placement Partners - Public read
 Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
@@ -205,4 +208,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/sss-report-uploads', [SssReportUploadController::class, 'store']);
     Route::patch('/sss-report-uploads/{sssReportUpload}', [SssReportUploadController::class, 'update']);
     Route::delete('/sss-report-uploads/{sssReportUpload}', [SssReportUploadController::class, 'destroy']);
+    Route::post('/best-practice-uploads', [BestPracticeUploadController::class, 'store']);
+    Route::patch('/best-practice-uploads/{bestPracticeUpload}', [BestPracticeUploadController::class, 'update']);
+    Route::delete('/best-practice-uploads/{bestPracticeUpload}', [BestPracticeUploadController::class, 'destroy']);
 });
