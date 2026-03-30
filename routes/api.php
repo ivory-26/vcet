@@ -135,6 +135,8 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
 
+    Route::post('/pages/about/{slug}', [PageDataController::class, 'updateAboutData'])->where('slug', '.*');
+    Route::delete('/pages/about/{slug}', [PageDataController::class, 'destroyAboutData'])->where('slug', '.*');
     // Dynamic Pages (Exam, Admissions, etc.) - admin update
     Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
 
@@ -182,6 +184,7 @@ Route::get('/achievements', [AchievementController::class, 'index']);
 Route::get('/pages/academics', [AcademicController::class, 'show']);
 Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
 
+Route::get('/pages/about/{slug}', [PageDataController::class, 'getAboutData'])->where('slug', '.*');
 // Dynamic Pages - Public read
 Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
 
