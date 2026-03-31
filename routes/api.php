@@ -183,6 +183,8 @@ Route::get('/achievements', [AchievementController::class, 'index']);
 // Academics - Public read
 Route::get('/pages/academics', [AcademicController::class, 'show']);
 Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
+Route::get('/pages/academics/dean/image/{fileName}', [AcademicController::class, 'deanImage']);
+Route::get('/pages/academics/obe/image/{fileName}', [AcademicController::class, 'obeImage']);
 
 Route::get('/pages/about/{slug}', [PageDataController::class, 'getAboutData'])->where('slug', '.*');
 // Dynamic Pages - Public read

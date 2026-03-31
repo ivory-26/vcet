@@ -6,6 +6,7 @@ use App\Models\Academic;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class AcademicController extends Controller
 {
@@ -20,6 +21,8 @@ class AcademicController extends Controller
             'data' => [
                 'programBooklets' => $academic->program_booklets,
                 'academicCalendars' => $academic->academic_calendars,
+                'dean' => $academic->dean,
+                'obe' => $academic->obe,
                 'updatedAt' => $academic->updated_at?->toIso8601String(),
             ],
         ]);
@@ -44,9 +47,21 @@ class AcademicController extends Controller
             $academic->getRawOriginal('academic_calendars')
         );
 
+        $dean = $this->processDeanData(
+            $request,
+            $academic->getRawOriginal('dean')
+        );
+
+        $obe = $this->processObeData(
+            $request,
+            $academic->getRawOriginal('obe')
+        );
+
         $academic->update([
             'program_booklets' => $programBooklets,
             'academic_calendars' => $academicCalendars,
+            'dean' => $dean,
+            'obe' => $obe,
         ]);
 
         $academic->refresh();
@@ -55,8 +70,197 @@ class AcademicController extends Controller
             'data' => [
                 'programBooklets' => $academic->program_booklets,
                 'academicCalendars' => $academic->academic_calendars,
+                'dean' => $academic->dean,
+                'obe' => $academic->obe,
                 'updatedAt' => $academic->updated_at?->toIso8601String(),
             ],
+        ]);
+    }
+
+    /**
+     * Process dean data from form.
+     */
+    private function processDeanData(Request $request, ?string $existingJson): ?array
+    {
+        $jsonData = $request->input('dean');
+        
+        if (! $jsonData) {
+            // If no dean data submitted, preserve existing
+            return json_decode($existingJson, true);
+        }
+
+        $data = is_string($jsonData) ? json_decode($jsonData, true) : $jsonData;
+        if (! is_array($data)) {
+            return json_decode($existingJson, true);
+        }
+
+        $existing = json_decode($existingJson, true) ?? [];
+
+        $result = [
+            'name' => $data['name'] ?? $existing['name'] ?? '',
+            'qualification' => $data['qualification'] ?? $existing['qualification'] ?? '',
+            'designation' => $data['designation'] ?? $existing['designation'] ?? '',
+            'institution' => $data['institution'] ?? $existing['institution'] ?? '',
+            'message' => $data['message'] ?? $existing['message'] ?? '',
+            'imageFileName' => $existing['imageFileName'] ?? null,
+        ];
+
+        // Handle image deletion
+        if (! empty($data['deleteImage'])) {
+            if (! empty($existing['imageFileName'])) {
+                $this->deleteImage(Academic::DEAN_IMAGE_PATH, $existing['imageFileName']);
+            }
+            $result['imageFileName'] = null;
+        }
+
+        // Handle image upload (takes priority over delete)
+        $uploadedFile = $request->file('deanImage');
+        if ($uploadedFile) {
+            // Delete old image if exists
+            if (! empty($existing['imageFileName'])) {
+                $this->deleteImage(Academic::DEAN_IMAGE_PATH, $existing['imageFileName']);
+            }
+            
+            // Store new image
+            $result['imageFileName'] = $this->storeImage(
+                $uploadedFile,
+                Academic::DEAN_IMAGE_PATH
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Process OBE data from form.
+     */
+    private function processObeData(Request $request, ?string $existingJson): ?array
+    {
+        $jsonData = $request->input('obe');
+        
+        if (! $jsonData) {
+            // If no OBE data submitted, preserve existing
+            return json_decode($existingJson, true);
+        }
+
+        $data = is_string($jsonData) ? json_decode($jsonData, true) : $jsonData;
+        if (! is_array($data)) {
+            return json_decode($existingJson, true);
+        }
+
+        $existing = json_decode($existingJson, true) ?? [];
+
+        $result = [
+            'title' => $data['title'] ?? $existing['title'] ?? '',
+            'description' => $data['description'] ?? $existing['description'] ?? '',
+            'imageFileName' => $existing['imageFileName'] ?? null,
+        ];
+
+        // Handle image deletion
+        if (! empty($data['deleteImage'])) {
+            if (! empty($existing['imageFileName'])) {
+                $this->deleteImage(Academic::OBE_IMAGE_PATH, $existing['imageFileName']);
+            }
+            $result['imageFileName'] = null;
+        }
+
+        // Handle image upload (takes priority over delete)
+        $uploadedFile = $request->file('obeImage');
+        if ($uploadedFile) {
+            // Delete old image if exists
+            if (! empty($existing['imageFileName'])) {
+                $this->deleteImage(Academic::OBE_IMAGE_PATH, $existing['imageFileName']);
+            }
+            
+            // Store new image
+            $result['imageFileName'] = $this->storeImage(
+                $uploadedFile,
+                Academic::OBE_IMAGE_PATH
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Store an image file in the specified directory.
+     */
+    private function storeImage($file, string $relativePath): string
+    {
+        $directory = public_path($relativePath);
+        
+        // Ensure directory exists
+        if (! File::isDirectory($directory)) {
+            File::makeDirectory($directory, 0755, true);
+        }
+
+        // Generate unique filename while preserving extension
+        $extension = $file->getClientOriginalExtension();
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $originalName);
+        $fileName = $safeName . '_' . uniqid() . '.' . $extension;
+
+        // Move file to public directory
+        $file->move($directory, $fileName);
+
+        return $fileName;
+    }
+
+    /**
+     * Delete an image file from the specified directory.
+     */
+    private function deleteImage(string $relativePath, string $fileName): void
+    {
+        $filePath = public_path($relativePath . '/' . $fileName);
+        
+        if (File::exists($filePath)) {
+            File::delete($filePath);
+        }
+    }
+
+    /**
+     * Serve dean image (public endpoint).
+     */
+    public function deanImage(string $fileName): \Illuminate\Http\Response
+    {
+        $filePath = public_path(Academic::DEAN_IMAGE_PATH . '/' . $fileName);
+        
+        if (! File::exists($filePath)) {
+            abort(404);
+        }
+
+        $mimeType = File::mimeType($filePath);
+        $content = File::get($filePath);
+
+        return response($content, 200, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . $this->safeFileName($fileName) . '"',
+            'Content-Length' => (string) strlen($content),
+            'Cache-Control' => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Serve OBE image (public endpoint).
+     */
+    public function obeImage(string $fileName): \Illuminate\Http\Response
+    {
+        $filePath = public_path(Academic::OBE_IMAGE_PATH . '/' . $fileName);
+        
+        if (! File::exists($filePath)) {
+            abort(404);
+        }
+
+        $mimeType = File::mimeType($filePath);
+        $content = File::get($filePath);
+
+        return response($content, 200, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . $this->safeFileName($fileName) . '"',
+            'Content-Length' => (string) strlen($content),
+            'Cache-Control' => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
