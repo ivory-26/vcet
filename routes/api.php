@@ -135,10 +135,10 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::match(['post', 'put', 'patch'], '/achievements/{achievement}', [AchievementController::class, 'update']);
     Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy']);
 
-    Route::post('/pages/about/{slug}', [PageDataController::class, 'updateAboutData'])->where('slug', '.*');
+    Route::match(['post', 'put', 'patch'], '/pages/about/{slug}', [PageDataController::class, 'updateAboutData'])->where('slug', '.*');
     Route::delete('/pages/about/{slug}', [PageDataController::class, 'destroyAboutData'])->where('slug', '.*');
     // Dynamic Pages (Exam, Admissions, etc.) - admin update
-    Route::post('/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
+    Route::middleware(['web', 'auth'])->match(['post', 'put', 'patch'], '/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
 
     // Placement Partners - Admin CRUD
     Route::post('/placement-partners', [PlacementPartnerController::class, 'store']);
