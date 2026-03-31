@@ -12,6 +12,21 @@ use Illuminate\Validation\Rule;
 
 class PageDataController extends Controller
 {
+    /**
+     * Mapping of section slugs to existing folder names in public/images/About Us/
+     * These folders already exist and should be used instead of creating new ones.
+     */
+    private const ABOUT_SECTION_FOLDERS = [
+        'overview' => 'About VCET',
+        'president-desk' => 'President_s Desk',
+        'principal-desk' => 'Principal_sDesk',
+        'governing-council' => 'governing Council',
+        'org-structure' => 'Organizational Structure',
+        'administration' => 'Adiminsitration',
+        'strategic-plan' => 'Strategic Plan',
+        'code-of-conduct' => 'Code of Conduct',
+    ];
+
     public function getPageData(string $slug): JsonResponse
     {
         $pageData = PageData::where('slug', $slug)->first();
@@ -136,12 +151,19 @@ class PageDataController extends Controller
 
     private function storeAboutUpload(UploadedFile $file, string $section): array
     {
-        $normalizedSection = trim(preg_replace('/[^a-z0-9\-\/_]+/i', '-', strtolower($section)) ?? '', '-');
-        $safeSection = $normalizedSection !== '' ? $normalizedSection : 'general';
-
         $isPdf = $this->isPdfUpload($file);
-        $baseDirectory = $isPdf ? 'pdfs' : 'images';
-        $relativeDirectory = "{$baseDirectory}/about-us/{$safeSection}";
+        
+        // Get the existing folder name from the mapping, or fallback to normalized section name
+        $folderName = self::ABOUT_SECTION_FOLDERS[$section] ?? $section;
+        
+        if ($isPdf) {
+            // PDFs go to pdfs/About Us/{folder}/
+            $relativeDirectory = "pdfs/About Us/{$folderName}";
+        } else {
+            // Images go to images/About Us/{folder}/
+            $relativeDirectory = "images/About Us/{$folderName}";
+        }
+        
         $absoluteDirectory = public_path($relativeDirectory);
         File::ensureDirectoryExists($absoluteDirectory);
 
@@ -149,9 +171,8 @@ class PageDataController extends Controller
         $storedName = Str::uuid() . '.' . $extension;
         $file->move($absoluteDirectory, $storedName);
 
-        $publicBase = $isPdf ? '/pdfs/about-us/' : '/images/about-us/';
         return [
-            'url' => $publicBase . $safeSection . '/' . $storedName,
+            'url' => '/' . $relativeDirectory . '/' . $storedName,
             'name' => $file->getClientOriginalName(),
         ];
     }
@@ -204,7 +225,9 @@ class PageDataController extends Controller
             $candidate = is_string($path) && $path !== '' ? $path : $value;
             $normalized = '/' . ltrim(str_replace('\\', '/', $candidate), '/');
 
-            if (Str::startsWith($normalized, ['/images/about-us/', '/pdfs/about-us/'])) {
+            // Match both old paths (images/about-us/, pdfs/about-us/) 
+            // and new paths (images/About Us/, pdfs/About Us/)
+            if (Str::startsWith($normalized, ['/images/about-us/', '/pdfs/about-us/', '/images/About Us/', '/pdfs/About Us/'])) {
                 return [$normalized];
             }
 
