@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class PageDataController extends Controller
 {
@@ -66,46 +67,63 @@ class PageDataController extends Controller
         $existingAboutData = null;
         $researchSection = null;
         $existingResearchData = null;
+        $existingManagedPaths = [];
+        $data = null;
 
         if (Str::startsWith($slug, 'about/')) {
             $aboutSection = Str::after($slug, 'about/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingAboutData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+            $existingManagedPaths = $this->extractAboutManagedFilePaths($existingAboutData);
         } elseif (Str::startsWith($slug, 'research/')) {
             $researchSection = Str::after($slug, 'research/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingResearchData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+            $existingManagedPaths = $this->extractResearchManagedFilePaths($existingResearchData);
         }
 
-        if ($researchSection !== null) {
-            $data = $this->processAndStoreResearchFiles($payload, $researchSection);
-        } else {
-            $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
+        try {
+            if ($researchSection !== null) {
+                $data = $this->processAndStoreResearchFiles($payload, $researchSection);
+            } else {
+                $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
+            }
+
+            if ($aboutSection !== null) {
+                $this->validateAboutPayload($request->replace($data), $aboutSection);
+                $data = $this->normalizeAboutPayload($aboutSection, $data);
+            } elseif ($researchSection !== null) {
+                $this->validateResearchPayload($request->replace($data), $researchSection);
+                $data = $this->normalizeResearchPayload($researchSection, $data);
+            }
+
+            $pageData = PageData::updateOrCreate(
+                ['slug' => $slug],
+                ['data' => $data]
+            );
+
+            if ($aboutSection !== null) {
+                $this->deleteObsoleteAboutFiles($existingAboutData, $data);
+            } elseif ($researchSection !== null) {
+                $this->deleteObsoleteResearchFiles($existingResearchData, $data);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $pageData->data,
+            ]);
+        } catch (Throwable $e) {
+            if (is_array($data)) {
+                $newManagedPaths = $aboutSection !== null
+                    ? $this->extractAboutManagedFilePaths($data)
+                    : ($researchSection !== null ? $this->extractResearchManagedFilePaths($data) : []);
+
+                $createdDuringRequest = array_values(array_diff($newManagedPaths, $existingManagedPaths));
+                $this->deletePublicFiles($createdDuringRequest);
+            }
+
+            throw $e;
         }
-
-        if ($aboutSection !== null) {
-            $this->validateAboutPayload($request->replace($data), $aboutSection);
-            $data = $this->normalizeAboutPayload($aboutSection, $data);
-        } elseif ($researchSection !== null) {
-            $this->validateResearchPayload($request->replace($data), $researchSection);
-            $data = $this->normalizeResearchPayload($researchSection, $data);
-        }
-
-        $pageData = PageData::updateOrCreate(
-            ['slug' => $slug],
-            ['data' => $data]
-        );
-
-        if ($aboutSection !== null) {
-            $this->deleteObsoleteAboutFiles($existingAboutData, $data);
-        } elseif ($researchSection !== null) {
-            $this->deleteObsoleteResearchFiles($existingResearchData, $data);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $pageData->data,
-        ]);
     }
 
     public function getAboutData(string $slug): JsonResponse
@@ -120,17 +138,33 @@ class PageDataController extends Controller
 
     public function destroyAboutData(string $slug): JsonResponse
     {
-        $fullSlug = $this->toAboutSlug($slug);
-        $existing = PageData::query()->where('slug', $fullSlug)->first();
+        return $this->destroyPageData($this->toAboutSlug($slug));
+    }
 
-        if ($existing !== null) {
-            $this->deleteAboutFilesFromPayload($existing->data);
-            $existing->delete();
+    public function destroyPageData(string $slug): JsonResponse
+    {
+        $existing = PageData::query()->where('slug', $slug)->first();
+
+        if ($existing === null) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Page section removed successfully.',
+            ]);
         }
+
+        $data = is_array($existing->data) ? $existing->data : null;
+
+        if (Str::startsWith($slug, 'about/')) {
+            $this->deleteAboutFilesFromPayload($data);
+        } elseif (Str::startsWith($slug, 'research/')) {
+            $this->deleteResearchFilesFromPayload($data);
+        }
+
+        $existing->delete();
 
         return response()->json([
             'status' => 'success',
-            'message' => 'About section deleted successfully.',
+            'message' => 'Page section removed successfully.',
         ]);
     }
 
@@ -359,6 +393,12 @@ class PageDataController extends Controller
         $this->deletePublicFiles($obsolete);
     }
 
+    private function deleteResearchFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractResearchManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
     /**
      * @return array<int, string>
      */
@@ -485,7 +525,8 @@ class PageDataController extends Controller
                 'iicCommitteeGroups.support' => ['nullable', 'array', 'max:6'],
                 'iicCommitteeGroups.student' => ['nullable', 'array', 'max:12'],
                 'iicCommitteeGroups.*.*.left' => ['required', 'string', 'max:100'],
-                'iicCommitteeGroups.*.*.right' => ['required', 'string', 'max:220'],
+                // Committee rows can include long member lists (seeded "General Members" values exceed 220 chars).
+                'iicCommitteeGroups.*.*.right' => ['required', 'string', 'max:2000'],
                 'iicReportsDetailed' => ['required', 'array', 'max:4'],
                 'iicReportsDetailed.*.label' => ['required', 'string', 'max:20'],
                 'iicReportsDetailed.*.url' => ['nullable', 'string', 'max:280'],

@@ -115,9 +115,6 @@ class GalleryController extends Controller
 
         if ($content === null && $gallery->image_content) {
             $content = $gallery->image_content;
-            if ($gallery->image_name) {
-                ProjectUploads::put($gallery->image_name, $content);
-            }
         }
 
         if ($content === null) {

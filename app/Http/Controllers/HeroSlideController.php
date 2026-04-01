@@ -127,9 +127,6 @@ class HeroSlideController extends Controller
 
         if ($content === null && $slide->image_content) {
             $content = $slide->image_content;
-            if ($slide->image_name) {
-                ProjectUploads::put($slide->image_name, $content);
-            }
         }
 
         if ($content === null) {

@@ -207,10 +207,6 @@ class NoticeController extends Controller
             abort(500, 'Stored PDF could not be decompressed.');
         }
 
-        if ($notice->pdf_name) {
-            ProjectUploads::put($notice->pdf_name, $content);
-        }
-
         return $content;
     }
 

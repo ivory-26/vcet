@@ -238,4 +238,126 @@ class AboutPageDataTest extends TestCase
 
         $this->assertFalse(File::exists(public_path(ltrim($storedPdf, '/'))));
     }
+
+    #[Test]
+    public function research_iic_accepts_long_committee_member_text_and_saves(): void
+    {
+        $admin = $this->admin();
+        $longMemberList = str_repeat('Member Name; ', 60);
+
+        $payload = [
+            'iicAchievementsDetailed' => [
+                [
+                    'title' => 'Achievement',
+                    'imageUrl' => '/images/Research/IIC/achievement.jpg',
+                ],
+            ],
+            'iicGalleryDetailed' => [
+                [
+                    'label' => 'Gallery 01',
+                    'imageUrl' => '/images/Research/IIC/gallery.jpg',
+                ],
+            ],
+            'iicCommitteeGroups' => [
+                'staff' => [
+                    ['left' => 'General Members', 'right' => $longMemberList],
+                ],
+                'expert' => [],
+                'support' => [],
+                'student' => [],
+            ],
+            'iicReportsDetailed' => [
+                [
+                    'label' => '2025-26',
+                    'url' => '',
+                    'fileUrl' => '/pdfs/Research/IIC/iic-report.pdf',
+                ],
+            ],
+        ];
+
+        $this->actingAs($admin)
+            ->post('/api/pages/research/iic', $payload)
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.slug', 'iic');
+
+        $this->assertDatabaseHas('page_data', ['slug' => 'research/iic']);
+    }
+
+    #[Test]
+    public function deleting_research_section_removes_db_record_and_managed_files(): void
+    {
+        $admin = $this->admin();
+
+        $imagePath = '/images/Research/IIC/test-delete-image.jpg';
+        $pdfPath = '/pdfs/Research/IIC/test-delete-report.pdf';
+
+        File::ensureDirectoryExists(public_path('images/Research/IIC'));
+        File::ensureDirectoryExists(public_path('pdfs/Research/IIC'));
+        File::put(public_path(ltrim($imagePath, '/')), 'image-bytes');
+        File::put(public_path(ltrim($pdfPath, '/')), 'pdf-bytes');
+
+        PageData::query()->create([
+            'slug' => 'research/iic',
+            'data' => [
+                'slug' => 'iic',
+                'iicAchievementsDetailed' => [
+                    ['title' => 'Achievement', 'imageUrl' => $imagePath],
+                ],
+                'iicGalleryDetailed' => [
+                    ['label' => 'Gallery 01', 'imageUrl' => null],
+                ],
+                'iicCommitteeGroups' => [
+                    'staff' => [['left' => 'Role', 'right' => 'Person']],
+                    'expert' => [],
+                    'support' => [],
+                    'student' => [],
+                ],
+                'iicReportsDetailed' => [
+                    ['label' => '2025-26', 'url' => '', 'fileUrl' => $pdfPath],
+                ],
+            ],
+        ]);
+
+        $this->assertTrue(File::exists(public_path(ltrim($imagePath, '/'))));
+        $this->assertTrue(File::exists(public_path(ltrim($pdfPath, '/'))));
+
+        $this->actingAs($admin)
+            ->deleteJson('/api/pages/research/iic')
+            ->assertOk()
+            ->assertJsonPath('status', 'success');
+
+        $this->assertDatabaseMissing('page_data', ['slug' => 'research/iic']);
+        $this->assertFalse(File::exists(public_path(ltrim($imagePath, '/'))));
+        $this->assertFalse(File::exists(public_path(ltrim($pdfPath, '/'))));
+    }
+
+    #[Test]
+    public function failed_about_submission_rolls_back_newly_uploaded_files(): void
+    {
+        $admin = $this->admin();
+        $directory = public_path('pdfs/About Us/Strategic Plan');
+        File::ensureDirectoryExists($directory);
+        $before = File::glob($directory.DIRECTORY_SEPARATOR.'*') ?: [];
+
+        $payload = [
+            'documents' => [
+                ['label' => 'Plan 1', 'year' => '2024-25', 'fileUrl' => UploadedFile::fake()->create('plan-1.pdf', 120, 'application/pdf')],
+                ['label' => 'Plan 2', 'year' => '2023-24', 'fileUrl' => UploadedFile::fake()->create('plan-2.pdf', 120, 'application/pdf')],
+                ['label' => 'Plan 3', 'year' => '2022-23', 'fileUrl' => UploadedFile::fake()->create('plan-3.pdf', 120, 'application/pdf')],
+                ['label' => 'Plan 4', 'year' => '2021-22', 'fileUrl' => UploadedFile::fake()->create('plan-4.pdf', 120, 'application/pdf')],
+            ],
+        ];
+
+        $response = $this->actingAs($admin)->post('/api/pages/about/strategic-plan', $payload, [
+            'Accept' => 'application/json',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseMissing('page_data', ['slug' => 'about/strategic-plan']);
+        $after = File::glob($directory.DIRECTORY_SEPARATOR.'*') ?: [];
+        sort($before);
+        sort($after);
+        $this->assertSame($before, $after);
+    }
 }

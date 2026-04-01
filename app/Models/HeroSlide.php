@@ -40,24 +40,7 @@ class HeroSlide extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensureImageFile())
+            get: fn (): ?string => ProjectUploads::url($this->image_name)
         );
-    }
-
-    private function ensureImageFile(): ?string
-    {
-        if (! filled($this->image_name)) {
-            return null;
-        }
-
-        if (ProjectUploads::exists($this->image_name)) {
-            return $this->image_name;
-        }
-
-        if (! filled($this->image_content)) {
-            return $this->image_name;
-        }
-
-        return ProjectUploads::put($this->image_name, $this->image_content);
     }
 }
