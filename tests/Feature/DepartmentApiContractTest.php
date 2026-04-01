@@ -21,24 +21,24 @@ class DepartmentApiContractTest extends TestCase
     private function departmentPayload(array $overrides = []): array
     {
         return array_merge([
-            'name'      => 'Computer Engineering',
-            'slug'      => 'computer-engineering',
+            'name' => 'Computer Engineering',
+            'slug' => 'computer-engineering',
             'is_active' => true,
-            'content'   => [
-                'about'       => 'Leading dept.',
-                'vision'      => 'Excellence in CS.',
-                'mission'     => ['Innovate', 'Educate'],
-                'dabMembers'  => [['name' => 'Dr. Kumar', 'designation' => 'Advisor', 'organization' => 'IIT']],
-                'mou'         => 'TCS, Infosys',
-                'patents'     => '3 patents filed',
-                'pos'         => 'PO1, PO2',
-                'peo'         => 'PEO1',
-                'pso'         => 'PSO1',
-                'faculty'     => [],
-                'toppers'     => [['name' => 'Alice', 'year' => '2023-24', 'cgpa' => '9.8']],
-                'syllabus'    => [['year' => 'FE', 'link' => 'https://example.com/fe.pdf']],
-                'newsletter'  => [['title' => 'Jan 2024', 'link' => 'https://example.com/jan.pdf']],
-                'timetable'   => 'https://example.com/tt.pdf',
+            'content' => [
+                'about' => 'Leading dept.',
+                'vision' => 'Excellence in CS.',
+                'mission' => ['Innovate', 'Educate'],
+                'dabMembers' => [['name' => 'Dr. Kumar', 'designation' => 'Advisor', 'organization' => 'IIT']],
+                'mou' => 'TCS, Infosys',
+                'patents' => '3 patents filed',
+                'pos' => 'PO1, PO2',
+                'peo' => 'PEO1',
+                'pso' => 'PSO1',
+                'faculty' => [],
+                'toppers' => [['name' => 'Alice', 'year' => '2023-24', 'cgpa' => '9.8']],
+                'syllabus' => [['year' => 'FE', 'link' => 'https://example.com/fe.pdf']],
+                'newsletter' => [['title' => 'Jan 2024', 'link' => 'https://example.com/jan.pdf']],
+                'timetable' => 'https://example.com/tt.pdf',
             ],
         ], $overrides);
     }
@@ -135,11 +135,11 @@ class DepartmentApiContractTest extends TestCase
     public function update_changes_department_fields(): void
     {
         $admin = $this->admin();
-        $dept  = Department::create($this->departmentPayload());
+        $dept = Department::create($this->departmentPayload());
 
         $this->actingAs($admin)
             ->patchJson("/api/departments/{$dept->id}", [
-                'name'      => 'Renamed Engineering',
+                'name' => 'Renamed Engineering',
                 'is_active' => false,
             ])
             ->assertOk()
@@ -154,7 +154,7 @@ class DepartmentApiContractTest extends TestCase
     public function update_content_json_is_persisted(): void
     {
         $admin = $this->admin();
-        $dept  = Department::create($this->departmentPayload());
+        $dept = Department::create($this->departmentPayload());
 
         $newContent = ['about' => 'Updated about text', 'vision' => 'New vision'];
 
@@ -171,7 +171,7 @@ class DepartmentApiContractTest extends TestCase
     public function destroy_deletes_the_department(): void
     {
         $admin = $this->admin();
-        $dept  = Department::create($this->departmentPayload());
+        $dept = Department::create($this->departmentPayload());
 
         $this->actingAs($admin)
             ->deleteJson("/api/departments/{$dept->id}")

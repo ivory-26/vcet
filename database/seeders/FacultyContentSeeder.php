@@ -3,10 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Faculty;
-use App\Models\FacultySection;
 use App\Models\FacultyItem;
+use App\Models\FacultySection;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class FacultyContentSeeder extends Seeder
 {
@@ -23,7 +22,7 @@ class FacultyContentSeeder extends Seeder
                 $section = FacultySection::query()->updateOrCreate(
                     [
                         'faculty_id' => $faculty->id,
-                        'slug' => $sectionData['slug']
+                        'slug' => $sectionData['slug'],
                     ],
                     $sectionData,
                 );
@@ -33,7 +32,7 @@ class FacultyContentSeeder extends Seeder
         }
     }
 
-    private function upsertItems(FacultySection $section, array $items): void 
+    private function upsertItems(FacultySection $section, array $items): void
     {
         foreach ($items as $index => $itemData) {
             $existing = FacultyItem::query()
@@ -94,8 +93,8 @@ class FacultyContentSeeder extends Seeder
                         'title' => 'Master of Engineering',
                         'subtitle' => 'Computer Engineering',
                         'description' => 'Completed Masters with distinction.',
-                    ]
-                ]
+                    ],
+                ],
             ],
             [
                 'slug' => 'experience',
@@ -108,9 +107,9 @@ class FacultyContentSeeder extends Seeder
                         'title' => 'Teaching Experience',
                         'subtitle' => '10+ Years',
                         'description' => 'Over 10 years of academic teaching experience.',
-                    ]
-                ]
-            ]
+                    ],
+                ],
+            ],
         ];
     }
 }

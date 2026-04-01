@@ -155,7 +155,7 @@ class AboutPageDataTest extends TestCase
         $imageResponse = $this->actingAs($admin)->post('/api/pages/about/president-desk', $presidentPayload);
         $imageResponse->assertOk();
         $storedImage = (string) data_get($imageResponse->json(), 'data.intro.image', '');
-        $this->assertStringStartsWith('/images/about-us/president-desk/', $storedImage);
+        $this->assertStringStartsWith('/images/About Us/President_s Desk/', $storedImage);
         $this->assertTrue(File::exists(public_path(ltrim($storedImage, '/'))));
 
         $strategicPayload = [
@@ -171,7 +171,7 @@ class AboutPageDataTest extends TestCase
         $pdfResponse = $this->actingAs($admin)->post('/api/pages/about/strategic-plan', $strategicPayload);
         $pdfResponse->assertOk();
         $storedPdf = (string) data_get($pdfResponse->json(), 'data.documents.0.fileUrl', '');
-        $this->assertStringStartsWith('/pdfs/about-us/strategic-plan/', $storedPdf);
+        $this->assertStringStartsWith('/pdfs/About Us/Strategic Plan/', $storedPdf);
         $this->assertTrue(File::exists(public_path(ltrim($storedPdf, '/'))));
     }
 

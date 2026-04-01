@@ -19,7 +19,6 @@ class NaacScoreUploadTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('pdfs'));
-        File::cleanDirectory(public_path('pdfs'));
     }
 
     private function admin(): User
@@ -79,4 +78,3 @@ class NaacScoreUploadTest extends TestCase
         $this->assertDatabaseMissing('naac_score_uploads', ['id' => $id]);
     }
 }
-

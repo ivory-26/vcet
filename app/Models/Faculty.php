@@ -15,6 +15,9 @@ class Faculty extends Model
     protected $fillable = [
         'profile_image',
         'slug',
+        'name',
+        'department',
+        'designation',
         'basicInfo',
         'qualifications',
         'experience',
@@ -27,15 +30,15 @@ class Faculty extends Model
     ];
 
     protected $casts = [
-        'basicInfo'      => 'array',
+        'basicInfo' => 'array',
         'qualifications' => 'array',
-        'experience'     => 'array',
-        'academic'       => 'array',
-        'publications'   => 'array',
+        'experience' => 'array',
+        'academic' => 'array',
+        'publications' => 'array',
         'rolesAndAwards' => 'array',
-        'onlineLinks'    => 'array',
-        'memberships'    => 'array',
-        'is_active'      => 'boolean',
+        'onlineLinks' => 'array',
+        'memberships' => 'array',
+        'is_active' => 'boolean',
     ];
 
     protected $appends = ['profileImage']; // Frontend expects profileImage: { url: string }
@@ -43,13 +46,13 @@ class Faculty extends Model
     protected static function booted()
     {
         static::saving(function ($faculty) {
-            if (!empty($faculty->basicInfo) && isset($faculty->basicInfo['fullName'])) {
+            if (! empty($faculty->basicInfo) && isset($faculty->basicInfo['fullName'])) {
                 $baseSlug = Str::slug($faculty->basicInfo['fullName']);
                 $slug = $baseSlug;
                 $count = 1;
 
                 while (static::where('slug', $slug)->where('id', '!=', $faculty->id)->exists()) {
-                    $slug = $baseSlug . '-' . $count;
+                    $slug = $baseSlug.'-'.$count;
                     $count++;
                 }
 
@@ -61,8 +64,42 @@ class Faculty extends Model
     public function getProfileImageAttribute(): ?array
     {
         $path = $this->attributes['profile_image'] ?? null;
-        return $path 
-            ? ['url' => url('storage/' . $path)]
+
+        return $path
+            ? ['url' => url('storage/'.$path)]
             : null;
+    }
+
+    public function setNameAttribute($value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $basicInfo = is_array($this->basicInfo) ? $this->basicInfo : [];
+        $basicInfo['fullName'] = (string) $value;
+        $this->attributes['basicInfo'] = json_encode($basicInfo);
+    }
+
+    public function setDepartmentAttribute($value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $basicInfo = is_array($this->basicInfo) ? $this->basicInfo : [];
+        $basicInfo['department'] = (string) $value;
+        $this->attributes['basicInfo'] = json_encode($basicInfo);
+    }
+
+    public function setDesignationAttribute($value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $basicInfo = is_array($this->basicInfo) ? $this->basicInfo : [];
+        $basicInfo['designation'] = (string) $value;
+        $this->attributes['basicInfo'] = json_encode($basicInfo);
     }
 }

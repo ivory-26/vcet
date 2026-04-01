@@ -117,4 +117,3 @@ class NaacScoreUploadController extends Controller
         return Str::endsWith(Str::lower($clean), '.pdf') ? $clean : "{$clean}.pdf";
     }
 }
-

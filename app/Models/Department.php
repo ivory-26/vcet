@@ -14,7 +14,7 @@ class Department extends Model
     ];
 
     protected $casts = [
-        'content'   => 'array',
+        'content' => 'array',
         'is_active' => 'boolean',
     ];
 }

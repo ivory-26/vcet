@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdmissionContentSeeder::class,
             AboutPageContentSeeder::class,
+            ResearchPageContentSeeder::class,
         ]);
     }
 }

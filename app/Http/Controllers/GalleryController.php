@@ -34,7 +34,7 @@ class GalleryController extends Controller
             'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        $gallery = new Gallery();
+        $gallery = new Gallery;
         $gallery->title = $validated['title'] ?? null;
         $gallery->subtitle = $validated['subtitle'] ?? null;
         $gallery->sort_order = $validated['sort_order'] ?? 0;

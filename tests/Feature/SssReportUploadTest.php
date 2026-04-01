@@ -19,7 +19,6 @@ class SssReportUploadTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('pdfs'));
-        File::cleanDirectory(public_path('pdfs'));
     }
 
     private function admin(): User
@@ -176,4 +175,3 @@ class SssReportUploadTest extends TestCase
             ->assertSee('%PDF-1.4', false);
     }
 }
-

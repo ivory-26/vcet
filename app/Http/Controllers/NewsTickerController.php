@@ -21,8 +21,8 @@ class NewsTickerController extends Controller
     {
         return response()->json([
             'data' => NewsTicker::orderBy('sort_order', 'asc')
-                                ->orderBy('created_at', 'desc')
-                                ->get()
+                ->orderBy('created_at', 'desc')
+                ->get(),
         ]);
     }
 
@@ -62,6 +62,7 @@ class NewsTickerController extends Controller
     public function destroy(NewsTicker $newsTicker)
     {
         $newsTicker->delete();
+
         return response()->json(null, 204);
     }
 }

@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Faculty;
 use App\Models\Department;
-use Illuminate\Support\Str;
+use App\Models\Faculty;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class FacultyReseeder extends Seeder
 {
@@ -15,7 +15,7 @@ class FacultyReseeder extends Seeder
      */
     public function run(): void
     {
-        $json = File::get(__DIR__ . '/extracted_faculty.json');
+        $json = File::get(__DIR__.'/extracted_faculty.json');
         $faculties = json_decode($json, true);
 
         // Map frontend dept names to backend IDs/Slugs if necessary
@@ -40,7 +40,7 @@ class FacultyReseeder extends Seeder
 
         foreach ($faculties as $fac) {
             $fullName = str_replace('\\', '', $fac['fullName']); // Fix escaping issues like D\'mello
-            
+
             $faculty = Faculty::create([
                 'profile_image' => $fac['photo'] ? str_replace('Images/', 'departments/', $fac['photo']) : null, // Store path if needed depending on storage handling
                 'basicInfo' => [
@@ -61,10 +61,10 @@ class FacultyReseeder extends Seeder
             // If departments have relation or just want json:
             $deptName = $deptMap[$fac['department']] ?? $fac['department'];
             $department = Department::where('slug', Str::slug($deptName))->first();
-            
+
             if ($department) {
                 $content = $department->content ?? [];
-                if (!isset($content['faculty_ids'])) {
+                if (! isset($content['faculty_ids'])) {
                     $content['faculty_ids'] = [];
                 }
                 $content['faculty_ids'][] = $faculty->id;
@@ -73,6 +73,6 @@ class FacultyReseeder extends Seeder
             }
         }
 
-        $this->command->info('Successfully seeded ' . count($faculties) . ' faculty members.');
+        $this->command->info('Successfully seeded '.count($faculties).' faculty members.');
     }
 }

@@ -19,7 +19,6 @@ class AcademicCrudBehaviorTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('pdfs'));
-        File::cleanDirectory(public_path('pdfs'));
     }
 
     private function admin(): User
@@ -107,5 +106,33 @@ class AcademicCrudBehaviorTest extends TestCase
         $this->assertFileDoesNotExist(public_path('pdfs'.DIRECTORY_SEPARATOR.'uploaded-booklet.pdf'));
         $this->assertFileDoesNotExist(public_path('pdfs'.DIRECTORY_SEPARATOR.'uploaded-calendar.pdf'));
     }
-}
 
+    #[Test]
+    public function omitting_document_lists_preserves_existing_items(): void
+    {
+        $admin = $this->admin();
+        $initial = $this->getJson('/api/pages/academics')->assertOk()->json('data');
+
+        $originalBooklets = $initial['programBooklets'];
+        $originalCalendars = $initial['academicCalendars'];
+
+        $this->actingAs($admin)->post('/api/pages/academics', [
+            'dean' => json_encode([
+                'name' => 'Dr. Updated Dean',
+                'qualification' => $initial['dean']['qualification'] ?? '',
+                'designation' => $initial['dean']['designation'] ?? '',
+                'institution' => $initial['dean']['institution'] ?? '',
+                'message' => $initial['dean']['message'] ?? '',
+            ]),
+            'obe' => json_encode($initial['obe']),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $updated = $this->getJson('/api/pages/academics')->assertOk()->json('data');
+
+        $this->assertCount(count($originalBooklets), $updated['programBooklets']);
+        $this->assertCount(count($originalCalendars), $updated['academicCalendars']);
+        $this->assertSame($originalBooklets, $updated['programBooklets']);
+        $this->assertSame($originalCalendars, $updated['academicCalendars']);
+        $this->assertSame('Dr. Updated Dean', $updated['dean']['name'] ?? null);
+    }
+}

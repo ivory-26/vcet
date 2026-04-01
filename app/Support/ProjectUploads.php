@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 class ProjectUploads
 {
     private const IMAGE_BASE_PATH = '/images/';
+
     private const PDF_BASE_PATH = '/pdfs/';
 
     public static function directory(?string $storedName = null): string

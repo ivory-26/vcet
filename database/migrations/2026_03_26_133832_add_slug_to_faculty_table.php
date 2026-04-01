@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 return new class extends Migration
@@ -21,11 +21,11 @@ return new class extends Migration
                 $info = json_decode($faculty->basicInfo, true);
                 if (isset($info['fullName'])) {
                     $slug = Str::slug($info['fullName']);
-                    
+
                     // Make slug unique
-                    $count = DB::table('faculty')->where('slug', 'like', $slug . '%')->count();
+                    $count = DB::table('faculty')->where('slug', 'like', $slug.'%')->count();
                     $finalSlug = $count > 0 ? "{$slug}-{$count}" : $slug;
-                    
+
                     DB::table('faculty')->where('id', $faculty->id)->update(['slug' => $finalSlug]);
                 }
             }

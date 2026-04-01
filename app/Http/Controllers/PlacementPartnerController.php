@@ -16,12 +16,14 @@ class PlacementPartnerController extends Controller
             $query->where('is_active', true);
         }
         $partners = $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+
         return response()->json(['data' => $partners]);
     }
 
     public function all()
     {
         $partners = PlacementPartner::orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+
         return response()->json(['data' => $partners]);
     }
 
@@ -35,7 +37,7 @@ class PlacementPartnerController extends Controller
             'logo' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        $partner = new PlacementPartner();
+        $partner = new PlacementPartner;
         $partner->name = $validated['name'];
         $partner->website = $validated['website'] ?? null;
         $partner->sort_order = $validated['sort_order'] ?? 0;
@@ -43,9 +45,9 @@ class PlacementPartnerController extends Controller
 
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
             $path = $file->storeAs('placement_partners', $fileName, 'public');
-            $partner->logo = '/storage/' . $path;
+            $partner->logo = '/storage/'.$path;
         } else {
             $partner->logo = '';
         }
@@ -88,9 +90,9 @@ class PlacementPartnerController extends Controller
                 Storage::disk('public')->delete(str_replace('/storage/', '', $placementPartner->logo));
             }
             $file = $request->file('logo');
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
             $path = $file->storeAs('placement_partners', $fileName, 'public');
-            $placementPartner->logo = '/storage/' . $path;
+            $placementPartner->logo = '/storage/'.$path;
         }
 
         $placementPartner->save();

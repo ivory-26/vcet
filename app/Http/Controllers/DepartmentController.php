@@ -20,7 +20,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $departments,
+            'data' => $departments,
         ]);
     }
 
@@ -33,7 +33,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $departments,
+            'data' => $departments,
         ]);
     }
 
@@ -44,7 +44,7 @@ class DepartmentController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => $department,
+            'data' => $department,
         ]);
     }
 
@@ -57,7 +57,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $department,
+            'data' => $department,
         ]);
     }
 
@@ -67,10 +67,10 @@ class DepartmentController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
-            'slug'      => ['required', 'string', 'max:255', 'unique:departments,slug', 'regex:/^[a-z0-9-]+$/'],
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:departments,slug', 'regex:/^[a-z0-9-]+$/'],
             'is_active' => ['boolean'],
-            'content'   => ['nullable', 'array'],
+            'content' => ['nullable', 'array'],
         ]);
 
         if (isset($validated['content'])) {
@@ -81,7 +81,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $department,
+            'data' => $department,
             'message' => 'Department created successfully.',
         ], 201);
     }
@@ -92,14 +92,14 @@ class DepartmentController extends Controller
     public function update(Request $request, Department $department): JsonResponse
     {
         $validated = $request->validate([
-            'name'      => ['sometimes', 'required', 'string', 'max:255'],
-            'slug'      => [
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'slug' => [
                 'sometimes', 'required', 'string', 'max:255',
                 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('departments', 'slug')->ignore($department->id),
             ],
             'is_active' => ['boolean'],
-            'content'   => ['nullable', 'array'],
+            'content' => ['nullable', 'array'],
         ]);
 
         if (isset($validated['content'])) {
@@ -110,7 +110,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $department->fresh(),
+            'data' => $department->fresh(),
             'message' => 'Department updated successfully.',
         ]);
     }
@@ -130,6 +130,7 @@ class DepartmentController extends Controller
                 // Remove empty strings if they were added via JS FormData to preserve empty arrays
                 if ($value === '' && is_numeric($key)) {
                     unset($arrayOrFile[$key]);
+
                     continue;
                 }
                 $arrayOrFile[$key] = $this->processNestedFiles($value);

@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Department;
-use App\Models\DepartmentSection;
 use App\Models\DepartmentItem;
+use App\Models\DepartmentSection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -17,7 +17,7 @@ class DepartmentContentSeeder extends Seeder
             'Computer Engineering',
             'Information Technology',
             'Artificial Intelligence & Data Science',
-            'Civil Engineering'
+            'Civil Engineering',
         ];
 
         foreach ($departments as $deptName) {
@@ -34,7 +34,7 @@ class DepartmentContentSeeder extends Seeder
                 $section = DepartmentSection::query()->updateOrCreate(
                     [
                         'department_id' => $department->id,
-                        'slug' => $sectionData['slug']
+                        'slug' => $sectionData['slug'],
                     ],
                     $sectionData,
                 );
@@ -44,7 +44,7 @@ class DepartmentContentSeeder extends Seeder
         }
     }
 
-    private function upsertItems(DepartmentSection $section, array $items): void 
+    private function upsertItems(DepartmentSection $section, array $items): void
     {
         foreach ($items as $index => $itemData) {
             $existing = DepartmentItem::query()
@@ -98,8 +98,8 @@ class DepartmentContentSeeder extends Seeder
                         'item_type' => 'text',
                         'title' => 'Introduction',
                         'description' => 'Welcome to the department. We focus on academic excellence.',
-                    ]
-                ]
+                    ],
+                ],
             ],
             [
                 'slug' => 'vision-mission',
@@ -116,9 +116,9 @@ class DepartmentContentSeeder extends Seeder
                         'item_type' => 'mission',
                         'title' => 'Our Mission',
                         'description' => 'To impart quality education.',
-                    ]
-                ]
-            ]
+                    ],
+                ],
+            ],
         ];
     }
 }

@@ -17,9 +17,11 @@ return new class extends Migration
             $table->string('logo');
             $table->string('website')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->integer('sort_order')->default(0);            $table->timestamps();
+            $table->integer('sort_order')->default(0);
+            $table->timestamps();
         });
     }
+
     /**
      * Reverse the migrations.
      */

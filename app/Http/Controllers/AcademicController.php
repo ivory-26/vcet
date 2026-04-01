@@ -83,7 +83,7 @@ class AcademicController extends Controller
     private function processDeanData(Request $request, ?string $existingJson): ?array
     {
         $jsonData = $request->input('dean');
-        
+
         if (! $jsonData) {
             // If no dean data submitted, preserve existing
             return json_decode($existingJson, true);
@@ -120,7 +120,7 @@ class AcademicController extends Controller
             if (! empty($existing['imageFileName'])) {
                 $this->deleteImage(Academic::DEAN_IMAGE_PATH, $existing['imageFileName']);
             }
-            
+
             // Store new image
             $result['imageFileName'] = $this->storeImage(
                 $uploadedFile,
@@ -137,7 +137,7 @@ class AcademicController extends Controller
     private function processObeData(Request $request, ?string $existingJson): ?array
     {
         $jsonData = $request->input('obe');
-        
+
         if (! $jsonData) {
             // If no OBE data submitted, preserve existing
             return json_decode($existingJson, true);
@@ -171,7 +171,7 @@ class AcademicController extends Controller
             if (! empty($existing['imageFileName'])) {
                 $this->deleteImage(Academic::OBE_IMAGE_PATH, $existing['imageFileName']);
             }
-            
+
             // Store new image
             $result['imageFileName'] = $this->storeImage(
                 $uploadedFile,
@@ -188,7 +188,7 @@ class AcademicController extends Controller
     private function storeImage($file, string $relativePath): string
     {
         $directory = public_path($relativePath);
-        
+
         // Ensure directory exists
         if (! File::isDirectory($directory)) {
             File::makeDirectory($directory, 0755, true);
@@ -198,7 +198,7 @@ class AcademicController extends Controller
         $extension = $file->getClientOriginalExtension();
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $safeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $originalName);
-        $fileName = $safeName . '_' . uniqid() . '.' . $extension;
+        $fileName = $safeName.'_'.uniqid().'.'.$extension;
 
         // Move file to public directory
         $file->move($directory, $fileName);
@@ -211,8 +211,8 @@ class AcademicController extends Controller
      */
     private function deleteImage(string $relativePath, string $fileName): void
     {
-        $filePath = public_path($relativePath . '/' . $fileName);
-        
+        $filePath = public_path($relativePath.'/'.$fileName);
+
         if (File::exists($filePath)) {
             File::delete($filePath);
         }
@@ -223,8 +223,8 @@ class AcademicController extends Controller
      */
     public function deanImage(string $fileName): \Illuminate\Http\Response
     {
-        $filePath = public_path(Academic::DEAN_IMAGE_PATH . '/' . $fileName);
-        
+        $filePath = public_path(Academic::DEAN_IMAGE_PATH.'/'.$fileName);
+
         if (! File::exists($filePath)) {
             abort(404);
         }
@@ -234,7 +234,7 @@ class AcademicController extends Controller
 
         return response($content, 200, [
             'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="' . $this->safeFileName($fileName) . '"',
+            'Content-Disposition' => 'inline; filename="'.$this->safeFileName($fileName).'"',
             'Content-Length' => (string) strlen($content),
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
@@ -246,8 +246,8 @@ class AcademicController extends Controller
      */
     public function obeImage(string $fileName): \Illuminate\Http\Response
     {
-        $filePath = public_path(Academic::OBE_IMAGE_PATH . '/' . $fileName);
-        
+        $filePath = public_path(Academic::OBE_IMAGE_PATH.'/'.$fileName);
+
         if (! File::exists($filePath)) {
             abort(404);
         }
@@ -257,7 +257,7 @@ class AcademicController extends Controller
 
         return response($content, 200, [
             'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="' . $this->safeFileName($fileName) . '"',
+            'Content-Disposition' => 'inline; filename="'.$this->safeFileName($fileName).'"',
             'Content-Length' => (string) strlen($content),
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
@@ -275,9 +275,9 @@ class AcademicController extends Controller
 
         // Get the JSON data from the form
         $jsonData = $request->input($fieldName);
-        
+
         if (! $jsonData) {
-            return [];
+            return $existingDocs;
         }
 
         $items = is_string($jsonData) ? json_decode($jsonData, true) : $jsonData;

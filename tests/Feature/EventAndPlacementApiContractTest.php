@@ -20,7 +20,6 @@ class EventAndPlacementApiContractTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('images'));
-        File::cleanDirectory(public_path('images'));
         File::ensureDirectoryExists(public_path('pdfs'));
 
         foreach ([
