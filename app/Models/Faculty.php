@@ -64,10 +64,16 @@ class Faculty extends Model
     public function getProfileImageAttribute(): ?array
     {
         $path = $this->attributes['profile_image'] ?? null;
+        if (! $path) {
+            return null;
+        }
 
-        return $path
-            ? ['url' => url('storage/'.$path)]
-            : null;
+        $normalized = ltrim(str_replace('\\', '/', (string) $path), '/');
+        if (str_starts_with($normalized, 'images/')) {
+            return ['url' => url($normalized)];
+        }
+
+        return ['url' => url('storage/'.$normalized)];
     }
 
     public function setNameAttribute($value): void
