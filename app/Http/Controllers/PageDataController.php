@@ -272,6 +272,972 @@ class PageDataController extends Controller
         return 'about/'.ltrim($slug, '/');
     }
 
+    private function processAndStoreResearchFiles(array $data, string $researchSection): array
+    {
+        foreach ($data as $key => &$value) {
+            if (is_array($value)) {
+                $value = $this->processAndStoreResearchFiles($value, $researchSection);
+
+                continue;
+            }
+
+            if (! $value instanceof UploadedFile) {
+                continue;
+            }
+
+            $stored = $this->storeResearchUpload($value, $researchSection);
+
+            if ($this->isPdfFile($stored['url'])) {
+                $data['fileUrl'] = $stored['url'];
+                $data['fileName'] = $stored['name'];
+            } else {
+                $data['imageUrl'] = $stored['url'];
+            }
+
+            $value = null;
+        }
+        unset($value);
+
+        if (array_key_exists('file', $data) && $data['file'] === null) {
+            unset($data['file']);
+        }
+
+        return $data;
+    }
+
+    private function storeResearchUpload(UploadedFile $file, string $section): array
+    {
+        $isPdf = $this->isPdfUpload($file);
+        $folderName = self::RESEARCH_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
+        $relativeDirectory = ($isPdf ? 'pdfs/Research/' : 'images/Research/').$folderName;
+        $absoluteDirectory = public_path($relativeDirectory);
+
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
+        $storedName = Str::uuid().'.'.$extension;
+        $file->move($absoluteDirectory, $storedName);
+
+        return [
+            'url' => '/'.$relativeDirectory.'/'.$storedName,
+            'name' => $file->getClientOriginalName(),
+        ];
+    }
+
+    private function processAndStoreFacilitiesFiles(array $data, string $facilitiesSection): array
+    {
+        foreach ($data as $key => &$value) {
+            if (is_array($value)) {
+                $value = $this->processAndStoreFacilitiesFiles($value, $facilitiesSection);
+
+                continue;
+            }
+
+            if (! $value instanceof UploadedFile) {
+                continue;
+            }
+
+            $stored = $this->storeFacilitiesUpload($value, $facilitiesSection);
+            $normalizedKey = Str::lower((string) $key);
+
+            if ($this->isPdfFile($stored['url'])) {
+                if ($this->isFileUrlKey((string) $key)) {
+                    $value = $stored['url'];
+                } else {
+                    $data['fileUrl'] = $stored['url'];
+                    $value = null;
+                }
+                $data['fileName'] = $stored['name'];
+            } else {
+                if (in_array($normalizedKey, ['image', 'imageurl'], true)) {
+                    $value = $stored['url'];
+                } else {
+                    $data['imageUrl'] = $stored['url'];
+                    $value = null;
+                }
+            }
+        }
+        unset($value);
+
+        if (array_key_exists('file', $data) && $data['file'] === null) {
+            unset($data['file']);
+        }
+
+        return $data;
+    }
+
+    private function storeFacilitiesUpload(UploadedFile $file, string $section): array
+    {
+        $isPdf = $this->isPdfUpload($file);
+        $folderName = self::FACILITIES_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
+        $relativeDirectory = ($isPdf ? 'pdfs/Facilities/' : 'images/Facilities/').$folderName;
+        $absoluteDirectory = public_path($relativeDirectory);
+
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
+        $storedName = Str::uuid().'.'.$extension;
+        $file->move($absoluteDirectory, $storedName);
+
+        return [
+            'url' => '/'.$relativeDirectory.'/'.$storedName,
+            'name' => $file->getClientOriginalName(),
+        ];
+    }
+
+    private function deleteObsoleteResearchFiles(?array $oldData, array $newData): void
+    {
+        $oldPaths = $this->extractResearchManagedFilePaths($oldData);
+        $newPaths = $this->extractResearchManagedFilePaths($newData);
+        $obsolete = array_values(array_diff($oldPaths, $newPaths));
+
+        $this->deletePublicFiles($obsolete);
+    }
+
+    private function deleteResearchFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractResearchManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
+    private function deleteObsoleteFacilitiesFiles(?array $oldData, array $newData): void
+    {
+        $oldPaths = $this->extractFacilitiesManagedFilePaths($oldData);
+        $newPaths = $this->extractFacilitiesManagedFilePaths($newData);
+        $obsolete = array_values(array_diff($oldPaths, $newPaths));
+
+        $this->deletePublicFiles($obsolete);
+    }
+
+    private function deleteFacilitiesFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractFacilitiesManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractResearchManagedFilePaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $candidate = is_string($path) && $path !== '' ? $path : $value;
+            $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
+
+            if (Str::startsWith($normalized, ['/images/Research/', '/pdfs/Research/'])) {
+                return [$normalized];
+            }
+
+            return [];
+        }
+
+        if (is_array($value)) {
+            $collected = [];
+            foreach ($value as $entry) {
+                $collected = array_merge($collected, $this->extractResearchManagedFilePaths($entry));
+            }
+
+            return array_values(array_unique($collected));
+        }
+
+        return [];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractFacilitiesManagedFilePaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $candidate = is_string($path) && $path !== '' ? $path : $value;
+            $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
+
+            if (Str::startsWith($normalized, ['/images/Facilities/', '/pdfs/Facilities/'])) {
+                return [$normalized];
+            }
+
+            return [];
+        }
+
+        if (is_array($value)) {
+            $collected = [];
+            foreach ($value as $entry) {
+                $collected = array_merge($collected, $this->extractFacilitiesManagedFilePaths($entry));
+            }
+
+            return array_values(array_unique($collected));
+        }
+
+        return [];
+    }
+
+    private function validateResearchPayload(Request $request, string $section): void
+    {
+        $request->validate(match ($section) {
+            'research-intro' => [
+                'hubCards' => ['required', 'array', 'size:4'],
+                'hubCards.*.title' => ['required', 'string', 'max:32'],
+                'hubCards.*.description' => ['required', 'string', 'max:150'],
+                'objectives' => ['required', 'array', 'max:6'],
+                'objectives.*' => ['required', 'string', 'max:150'],
+                'phdPursuing' => ['required', 'array', 'max:10'],
+                'phdPursuing.*.department' => ['required', 'string', 'max:36'],
+                'phdPursuing.*.count' => ['required', 'integer', 'min:0'],
+                'phdHolders' => ['required', 'array', 'max:10'],
+                'phdHolders.*.department' => ['required', 'string', 'max:36'],
+                'phdHolders.*.count' => ['required', 'integer', 'min:0'],
+                'dean' => ['required', 'array'],
+                'dean.name' => ['required', 'string', 'max:40'],
+                'dean.designation' => ['required', 'string', 'max:60'],
+                'dean.researchInterest' => ['required', 'string', 'max:140'],
+                'quickLinks' => ['required', 'array', 'size:6'],
+                'quickLinks.*.label' => ['required', 'string', 'max:26'],
+                'quickLinks.*.url' => ['nullable', 'string', 'max:280'],
+            ],
+            'funded-research' => [
+                'funding' => ['required', 'array', 'max:10'],
+                'funding.*.year' => ['required', 'string', 'max:9'],
+                'funding.*.amount' => ['required', 'string', 'max:6'],
+                'fundingReport' => ['required', 'array'],
+                'fundingReport.label' => ['nullable', 'string', 'max:40'],
+                'fundingReport.url' => ['nullable', 'string', 'max:280'],
+                'fundingReport.fileUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'publications' => [
+                'books' => ['required', 'array', 'max:8'],
+                'books.*.year' => ['required', 'string', 'max:9'],
+                'books.*.count' => ['required', 'string', 'max:3'],
+                'journals' => ['required', 'array', 'max:6'],
+                'journals.*.year' => ['required', 'string', 'size:4'],
+                'journals.*.journalCount' => ['required', 'string', 'max:3'],
+                'journals.*.conferenceCount' => ['required', 'string', 'max:3'],
+                'publicationPdfs' => ['required', 'array', 'size:3'],
+                'publicationPdfs.*.label' => ['required', 'string', 'max:50'],
+                'publicationPdfs.*.url' => ['nullable', 'string', 'max:280'],
+                'publicationPdfs.*.fileUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'patents' => [
+                'patents' => ['required', 'array', 'max:20'],
+                'patents.*.names' => ['required', 'string', 'max:90'],
+                'patents.*.department' => ['required', 'string', 'max:60'],
+                'patents.*.title' => ['required', 'string', 'max:120'],
+                'patents.*.office' => ['required', 'string', 'max:45'],
+                'patents.*.year' => ['required', 'string', 'size:4'],
+                'patents.*.appNo' => ['required', 'string', 'max:30'],
+                'patents.*.status' => ['required', 'string', 'max:40'],
+                'patentYears' => ['nullable', 'array', 'max:6'],
+                'patentYears.*' => ['required', 'string', 'size:4'],
+            ],
+            'consultancy' => [
+                'consultancyRevenue' => ['required', 'array', 'max:10'],
+                'consultancyRevenue.*.year' => ['required', 'string', 'max:7'],
+                'consultancyRevenue.*.value' => ['required', 'string', 'max:5'],
+                'consultancyRevenue.*.note' => ['nullable', Rule::in(['', 'Peak', 'Lowest'])],
+                'consultancyReport' => ['required', 'array'],
+                'consultancyReport.label' => ['nullable', 'string', 'max:40'],
+                'consultancyReport.url' => ['nullable', 'string', 'max:280'],
+                'consultancyReport.fileUrl' => ['nullable', 'string', 'max:280'],
+                'industryPartners' => ['required', 'array', 'max:9'],
+                'industryPartners.*.name' => ['required', 'string', 'max:42'],
+                'industryPartners.*.tagline' => ['required', 'string', 'max:70'],
+                'industryPartners.*.description' => ['required', 'string', 'max:180'],
+                'industryPartners.*.tags' => ['nullable', 'array', 'max:3'],
+                'industryPartners.*.tags.*' => ['required', 'string', 'max:20'],
+                'industryPartners.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'research-facility' => [
+                'facilities' => ['required', 'array', 'max:6'],
+                'facilities.*.title' => ['nullable', 'string', 'max:80'],
+                'facilities.*.description' => ['nullable', 'string', 'max:280'],
+                'facilities.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'iic' => [
+                'iicAchievementsDetailed' => ['required', 'array', 'max:4'],
+                'iicAchievementsDetailed.*.title' => ['required', 'string', 'max:40'],
+                'iicAchievementsDetailed.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'iicGalleryDetailed' => ['required', 'array', 'max:12'],
+                'iicGalleryDetailed.*.label' => ['required', 'string', 'max:24'],
+                'iicGalleryDetailed.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'iicCommitteeGroups' => ['required', 'array'],
+                'iicCommitteeGroups.staff' => ['nullable', 'array', 'max:12'],
+                'iicCommitteeGroups.expert' => ['nullable', 'array', 'max:8'],
+                'iicCommitteeGroups.support' => ['nullable', 'array', 'max:6'],
+                'iicCommitteeGroups.student' => ['nullable', 'array', 'max:12'],
+                'iicCommitteeGroups.*.*.left' => ['required', 'string', 'max:100'],
+                // Committee rows can include long member lists (seeded "General Members" values exceed 220 chars).
+                'iicCommitteeGroups.*.*.right' => ['required', 'string', 'max:2000'],
+                'iicReportsDetailed' => ['required', 'array', 'max:4'],
+                'iicReportsDetailed.*.label' => ['required', 'string', 'max:20'],
+                'iicReportsDetailed.*.url' => ['nullable', 'string', 'max:280'],
+                'iicReportsDetailed.*.fileUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'nirf' => [
+                'nirfCards' => ['required', 'array', 'max:6'],
+                'nirfCards.*.title' => ['required', 'string', 'max:70'],
+                'nirfCards.*.year' => ['required', 'string', 'size:4'],
+                'nirfCards.*.note' => ['required', 'string', 'max:45'],
+                'nirfCards.*.url' => ['nullable', 'string', 'max:280'],
+                'nirfCards.*.fileUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'downloads' => [
+                'topButtons' => ['required', 'array', 'max:4'],
+                'topButtons.*.label' => ['required', 'string', 'max:60'],
+                'topButtons.*.url' => ['required', 'string', 'max:280'],
+                'leftLinks' => ['required', 'array', 'max:6'],
+                'leftLinks.*.label' => ['required', 'string', 'max:70'],
+                'leftLinks.*.url' => ['required', 'string', 'max:280'],
+                'rightLinks' => ['required', 'array', 'max:6'],
+                'rightLinks.*.label' => ['required', 'string', 'max:70'],
+                'rightLinks.*.url' => ['required', 'string', 'max:280'],
+            ],
+            default => [
+                'slug' => [
+                    Rule::in(array_keys(self::RESEARCH_SECTION_FOLDERS)),
+                ],
+            ],
+        });
+    }
+
+    private function normalizeResearchPayload(string $section, array $data): array
+    {
+        $normalized = $data;
+        $normalized['slug'] = $section;
+        $normalized['updatedAt'] = now()->toIso8601String();
+
+        $normalizeLinks = static fn (array $rows, int $max): array => array_values(array_map(
+            static fn (array $row): array => [
+                'label' => (string) ($row['label'] ?? $row['title'] ?? ''),
+                'url' => (string) ($row['url'] ?? ''),
+                'fileUrl' => isset($row['fileUrl']) ? (string) $row['fileUrl'] : null,
+                'fileName' => isset($row['fileName']) ? (string) $row['fileName'] : null,
+            ],
+            array_slice($rows, 0, $max)
+        ));
+
+        if ($section === 'research-intro') {
+            $hubCards = array_slice(is_array($normalized['hubCards'] ?? null) ? $normalized['hubCards'] : [], 0, 4);
+            while (count($hubCards) < 4) {
+                $hubCards[] = ['title' => '', 'description' => ''];
+            }
+
+            $quickLinks = $normalizeLinks(is_array($normalized['quickLinks'] ?? null) ? $normalized['quickLinks'] : [], 6);
+            while (count($quickLinks) < 6) {
+                $quickLinks[] = ['label' => '', 'url' => '', 'fileUrl' => null, 'fileName' => null];
+            }
+
+            $normalized['hubCards'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                ],
+                $hubCards
+            ));
+            $normalized['objectives'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['objectives'] ?? null) ? $normalized['objectives'] : []),
+                0,
+                6
+            ));
+            $normalized['phdPursuing'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'department' => (string) ($row['department'] ?? ''),
+                    'count' => (int) ($row['count'] ?? 0),
+                ],
+                array_slice(is_array($normalized['phdPursuing'] ?? null) ? $normalized['phdPursuing'] : [], 0, 10)
+            ));
+            $normalized['phdHolders'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'department' => (string) ($row['department'] ?? ''),
+                    'count' => (int) ($row['count'] ?? 0),
+                ],
+                array_slice(is_array($normalized['phdHolders'] ?? null) ? $normalized['phdHolders'] : [], 0, 10)
+            ));
+            $normalized['dean'] = [
+                'name' => (string) ($normalized['dean']['name'] ?? ''),
+                'designation' => (string) ($normalized['dean']['designation'] ?? ''),
+                'researchInterest' => (string) ($normalized['dean']['researchInterest'] ?? ''),
+            ];
+            $normalized['quickLinks'] = $quickLinks;
+        }
+
+        if ($section === 'funded-research') {
+            $normalized['funding'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'year' => (string) ($row['year'] ?? ''),
+                    'amount' => (string) ($row['amount'] ?? ''),
+                ],
+                array_slice(is_array($normalized['funding'] ?? null) ? $normalized['funding'] : [], 0, 10)
+            ));
+            $normalized['fundingReport'] = [
+                'label' => (string) ($normalized['fundingReport']['label'] ?? $normalized['fundingReport']['title'] ?? 'Funded Research Report'),
+                'url' => (string) ($normalized['fundingReport']['url'] ?? ''),
+                'fileUrl' => isset($normalized['fundingReport']['fileUrl']) ? (string) $normalized['fundingReport']['fileUrl'] : null,
+                'fileName' => isset($normalized['fundingReport']['fileName']) ? (string) $normalized['fundingReport']['fileName'] : null,
+            ];
+        }
+
+        if ($section === 'publications') {
+            $normalized['books'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'year' => (string) ($row['year'] ?? ''),
+                    'count' => (string) ($row['count'] ?? ''),
+                ],
+                array_slice(is_array($normalized['books'] ?? null) ? $normalized['books'] : [], 0, 8)
+            ));
+            $normalized['journals'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'year' => (string) ($row['year'] ?? ''),
+                    'journalCount' => (string) ($row['journalCount'] ?? ''),
+                    'conferenceCount' => (string) ($row['conferenceCount'] ?? ''),
+                ],
+                array_slice(is_array($normalized['journals'] ?? null) ? $normalized['journals'] : [], 0, 6)
+            ));
+            $pdfs = $normalizeLinks(is_array($normalized['publicationPdfs'] ?? null) ? $normalized['publicationPdfs'] : [], 3);
+            while (count($pdfs) < 3) {
+                $pdfs[] = ['label' => '', 'url' => '', 'fileUrl' => null, 'fileName' => null];
+            }
+            $normalized['publicationPdfs'] = $pdfs;
+        }
+
+        if ($section === 'patents') {
+            $normalized['patents'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'sno' => (string) ($row['sno'] ?? ''),
+                    'department' => (string) ($row['department'] ?? ''),
+                    'names' => (string) ($row['names'] ?? ''),
+                    'title' => (string) ($row['title'] ?? ''),
+                    'office' => (string) ($row['office'] ?? ''),
+                    'year' => (string) ($row['year'] ?? ''),
+                    'appNo' => (string) ($row['appNo'] ?? ''),
+                    'status' => (string) ($row['status'] ?? ''),
+                ],
+                array_slice(is_array($normalized['patents'] ?? null) ? $normalized['patents'] : [], 0, 20)
+            ));
+            $normalized['patentYears'] = array_values(array_slice(
+                array_unique(array_map(static fn (mixed $year): string => (string) $year, is_array($normalized['patentYears'] ?? null) ? $normalized['patentYears'] : [])),
+                0,
+                6
+            ));
+        }
+
+        if ($section === 'consultancy') {
+            $normalized['consultancyRevenue'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'year' => (string) ($row['year'] ?? ''),
+                    'value' => (string) ($row['value'] ?? ''),
+                    'note' => (string) ($row['note'] ?? ''),
+                ],
+                array_slice(is_array($normalized['consultancyRevenue'] ?? null) ? $normalized['consultancyRevenue'] : [], 0, 10)
+            ));
+            $normalized['consultancyReport'] = [
+                'label' => (string) ($normalized['consultancyReport']['label'] ?? $normalized['consultancyReport']['title'] ?? 'Consultancy Report'),
+                'url' => (string) ($normalized['consultancyReport']['url'] ?? ''),
+                'fileUrl' => isset($normalized['consultancyReport']['fileUrl']) ? (string) $normalized['consultancyReport']['fileUrl'] : null,
+                'fileName' => isset($normalized['consultancyReport']['fileName']) ? (string) $normalized['consultancyReport']['fileName'] : null,
+            ];
+            $normalized['industryPartners'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'tagline' => (string) ($row['tagline'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'tags' => array_values(array_slice(array_map(static fn (mixed $tag): string => (string) $tag, is_array($row['tags'] ?? null) ? $row['tags'] : []), 0, 3)),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['industryPartners'] ?? null) ? $normalized['industryPartners'] : [], 0, 9)
+            ));
+        }
+
+        if ($section === 'research-facility') {
+            $normalized['facilities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? 'Facility'),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['facilities'] ?? null) ? $normalized['facilities'] : [], 0, 6)
+            ));
+        }
+
+        if ($section === 'iic') {
+            $normalized['iicAchievementsDetailed'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['iicAchievementsDetailed'] ?? null) ? $normalized['iicAchievementsDetailed'] : [], 0, 4)
+            ));
+            $normalized['iicGalleryDetailed'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['iicGalleryDetailed'] ?? null) ? $normalized['iicGalleryDetailed'] : [], 0, 12)
+            ));
+            $groups = is_array($normalized['iicCommitteeGroups'] ?? null) ? $normalized['iicCommitteeGroups'] : [];
+            $normalizeCommitteeRows = static fn (mixed $rows, int $max): array => array_values(array_map(
+                static fn (array $row): array => [
+                    'left' => (string) ($row['left'] ?? ''),
+                    'right' => (string) ($row['right'] ?? ''),
+                ],
+                array_slice(is_array($rows) ? $rows : [], 0, $max)
+            ));
+            $normalized['iicCommitteeGroups'] = [
+                'staff' => $normalizeCommitteeRows($groups['staff'] ?? [], 12),
+                'expert' => $normalizeCommitteeRows($groups['expert'] ?? [], 8),
+                'support' => $normalizeCommitteeRows($groups['support'] ?? [], 6),
+                'student' => $normalizeCommitteeRows($groups['student'] ?? [], 12),
+            ];
+            $normalized['iicReportsDetailed'] = $normalizeLinks(is_array($normalized['iicReportsDetailed'] ?? null) ? $normalized['iicReportsDetailed'] : [], 4);
+        }
+
+        if ($section === 'nirf') {
+            $normalized['nirfCards'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'year' => (string) ($row['year'] ?? ''),
+                    'note' => (string) ($row['note'] ?? ''),
+                    'url' => (string) ($row['url'] ?? ''),
+                    'fileUrl' => isset($row['fileUrl']) ? (string) $row['fileUrl'] : null,
+                    'fileName' => isset($row['fileName']) ? (string) $row['fileName'] : null,
+                ],
+                array_slice(is_array($normalized['nirfCards'] ?? null) ? $normalized['nirfCards'] : [], 0, 6)
+            ));
+        }
+
+        if ($section === 'downloads') {
+            $normalized['topButtons'] = $normalizeLinks(is_array($normalized['topButtons'] ?? null) ? $normalized['topButtons'] : [], 4);
+            $normalized['leftLinks'] = $normalizeLinks(is_array($normalized['leftLinks'] ?? null) ? $normalized['leftLinks'] : [], 6);
+            $normalized['rightLinks'] = $normalizeLinks(is_array($normalized['rightLinks'] ?? null) ? $normalized['rightLinks'] : [], 6);
+        }
+
+        return $normalized;
+    }
+
+    private function validateFacilitiesPayload(Request $request, string $section): void
+    {
+        $rules = match ($section) {
+            'central-computing' => [
+                'stats' => ['required', 'array', 'max:5'],
+                'stats.*.label' => ['required', 'string', 'max:15'],
+                'stats.*.value' => ['required', 'string', 'max:6'],
+                'staff' => ['required', 'array', 'max:8'],
+                'staff.*.name' => ['required', 'string', 'max:30'],
+                'staff.*.role' => ['required', 'string', 'max:40'],
+                'staff.*.desc' => ['nullable', 'string', 'max:180'],
+                'labs' => ['required', 'array', 'max:6'],
+                'labs.*.name' => ['required', 'string', 'max:30'],
+                'labs.*.pcCount' => ['required', 'string', 'max:5'],
+                'labs.*.specs' => ['required', 'string', 'max:120'],
+                'labs.*.specLine' => ['nullable', 'string', 'max:120'],
+                'labs.*.image' => ['nullable'],
+                'labs.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'counselling-cell' => [
+                'general' => ['required', 'array'],
+                'general.title' => ['required', 'string', 'max:50'],
+                'general.description' => ['required', 'string', 'max:400'],
+                'staff' => ['required', 'array', 'max:6'],
+                'staff.*.name' => ['required', 'string', 'max:30'],
+                'staff.*.role' => ['required', 'string', 'max:40'],
+                'staff.*.desc' => ['nullable', 'string', 'max:150'],
+                'staff.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'mentors' => ['required', 'array', 'max:8'],
+                'mentors.*.title' => ['required', 'string', 'max:40'],
+                'mentors.*.description' => ['required', 'string', 'max:150'],
+            ],
+            'differently-abled', 'health-facilities' => [
+                'items' => ['required', 'array', 'max:18'],
+                'items.*.name' => ['required', 'string', 'max:40'],
+                'items.*.description' => ['required', 'string', 'max:150'],
+                'items.*.icon' => ['nullable', 'string', 'max:24'],
+                'items.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'ladies-common-room' => [
+                'general' => ['required', 'array'],
+                'general.title' => ['required', 'string', 'max:30'],
+                'general.description' => ['required', 'string', 'max:280'],
+                'general.imageUrl' => ['nullable', 'string', 'max:280'],
+                'activities' => ['required', 'array', 'max:6'],
+                'activities.*.name' => ['required', 'string', 'max:30'],
+                'activities.*.description' => ['required', 'string', 'max:120'],
+                'activities.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            'library' => [
+                'librarySections' => ['required', 'array', 'max:5'],
+                'librarySections.*.heading' => ['required', 'string', 'max:80'],
+                'librarySections.*.paragraph' => ['required', 'string', 'max:1000'],
+                'stats' => ['required', 'array', 'max:8'],
+                'stats.*.label' => ['required', 'string', 'max:30'],
+                'stats.*.value' => ['required', 'string', 'max:10'],
+                'stats.*.vendor' => ['nullable', 'string', 'max:40'],
+                'eResources' => ['nullable', 'array', 'max:10'],
+                'eResources.*.title' => ['required', 'string', 'max:60'],
+                'eResources.*.desc' => ['nullable', 'string', 'max:200'],
+                'eResources.*.value' => ['nullable', 'string', 'max:30'],
+                'delnetFacilities' => ['nullable', 'array', 'max:15'],
+                'delnetFacilities.*.label' => ['required', 'string', 'max:120'],
+                'delnetFacilities.*.value' => ['nullable', 'string', 'max:20'],
+                'facilitiesList' => ['nullable', 'array', 'max:15'],
+                'facilitiesList.*' => ['required', 'string', 'max:120'],
+                'memberships' => ['nullable', 'array', 'max:10'],
+                'memberships.*.title' => ['nullable', 'string', 'max:120'],
+                'memberships.*.desc' => ['nullable', 'string', 'max:200'],
+                'memberships.*.loc' => ['nullable', 'string', 'max:80'],
+                'staffRules' => ['nullable', 'array', 'max:20'],
+                'staffRules.*' => ['required', 'string', 'max:180'],
+                'studentRules' => ['nullable', 'array', 'max:20'],
+                'studentRules.*' => ['required', 'string', 'max:180'],
+                'fines' => ['nullable', 'array', 'max:10'],
+                'fines.*.period' => ['required', 'string', 'max:40'],
+                'fines.*.amount' => ['required', 'string', 'max:80'],
+                'rules' => ['nullable', 'array', 'max:25'],
+                'rules.*' => ['required', 'string', 'max:120'],
+                'tabs' => ['nullable', 'array', 'max:10'],
+                'tabs.*.label' => ['required', 'string', 'max:25'],
+                'tabs.*.content' => ['nullable', 'string', 'max:300'],
+                'convenor' => ['nullable', 'array'],
+                'convenor.name' => ['required_with:convenor', 'string', 'max:50'],
+                'convenor.role' => ['nullable', 'string', 'max:60'],
+                'convenor.sub' => ['nullable', 'string', 'max:80'],
+                'convener' => ['nullable', 'array'],
+                'convener.name' => ['required_with:convener', 'string', 'max:50'],
+                'convener.role' => ['nullable', 'string', 'max:60'],
+                'convener.sub' => ['nullable', 'string', 'max:80'],
+                'committee' => ['nullable', 'array', 'max:15'],
+                'committee.*.name' => ['required', 'string', 'max:50'],
+                'committee.*.role' => ['required', 'string', 'max:60'],
+                'committee.*.sub' => ['nullable', 'string', 'max:80'],
+                'gallery' => ['nullable', 'array', 'max:20'],
+                'gallery.*.label' => ['nullable', 'string', 'max:120'],
+                'gallery.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'contact' => ['required', 'array'],
+                'contact.phone' => ['nullable', 'string', 'max:20'],
+                'contact.email' => ['nullable', 'string', 'max:60'],
+                'contact.address' => ['nullable', 'string', 'max:250'],
+            ],
+            'sports-gymkhana' => [
+                'sports' => ['required', 'array', 'max:15'],
+                'sports.*.name' => ['required', 'string', 'max:25'],
+                'sports.*.icon' => ['nullable', 'string', 'max:6'],
+                'achievements' => ['required', 'array', 'max:10'],
+                'achievements.*' => ['required', 'string', 'max:120'],
+                'results' => ['required', 'array', 'max:5'],
+                'results.*.year' => ['required', 'string', 'max:10'],
+                'results.*.entry' => ['nullable', 'string', 'max:80'],
+                'results.*.cricket' => ['nullable', 'string', 'max:40'],
+                'results.*.football' => ['nullable', 'string', 'max:40'],
+                'results.*.kabaddi' => ['nullable', 'string', 'max:40'],
+                'rules' => ['required', 'array', 'max:10'],
+                'rules.*' => ['required', 'string', 'max:200'],
+                'gallery' => ['nullable', 'array', 'max:8'],
+                'gallery.*.label' => ['nullable', 'string', 'max:120'],
+                'gallery.*.imageUrl' => ['nullable', 'string', 'max:280'],
+            ],
+            default => [
+                'slug' => [
+                    Rule::in(array_keys(self::FACILITIES_SECTION_FOLDERS)),
+                ],
+            ],
+        };
+
+        $input = $request->all();
+        $normalizeUploadedFiles = static function (mixed $value) use (&$normalizeUploadedFiles): mixed {
+            if ($value instanceof UploadedFile) {
+                return '__uploaded_file__';
+            }
+            if (is_array($value)) {
+                $normalized = [];
+                foreach ($value as $key => $item) {
+                    $normalized[$key] = $normalizeUploadedFiles($item);
+                }
+                return $normalized;
+            }
+            return $value;
+        };
+
+        Validator::make($normalizeUploadedFiles($input), $rules)->validate();
+    }
+
+    private function normalizeFacilitiesPayload(string $section, array $data): array
+    {
+        $normalized = $data;
+        $normalized['slug'] = $section;
+        $normalized['updatedAt'] = now()->toIso8601String();
+
+        if ($section === 'central-computing') {
+            $normalized['stats'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'value' => (string) ($row['value'] ?? ''),
+                ],
+                array_slice(is_array($normalized['stats'] ?? null) ? $normalized['stats'] : [], 0, 5)
+            ));
+            $normalized['staff'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'role' => (string) ($row['role'] ?? ''),
+                    'desc' => isset($row['desc']) ? (string) $row['desc'] : '',
+                ],
+                array_slice(is_array($normalized['staff'] ?? null) ? $normalized['staff'] : [], 0, 8)
+            ));
+            $normalized['labs'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'pcCount' => (string) ($row['pcCount'] ?? ''),
+                    'specs' => (string) ($row['specs'] ?? ''),
+                    'specLine' => (string) ($row['specLine'] ?? ''),
+                    'image' => isset($row['image']) ? (string) $row['image'] : (isset($row['imageUrl']) ? (string) $row['imageUrl'] : null),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : (isset($row['image']) ? (string) $row['image'] : null),
+                ],
+                array_slice(is_array($normalized['labs'] ?? null) ? $normalized['labs'] : [], 0, 6)
+            ));
+        }
+
+        if ($section === 'counselling-cell') {
+            $general = is_array($normalized['general'] ?? null) ? $normalized['general'] : [];
+            $normalized['general'] = [
+                'title' => (string) ($general['title'] ?? ''),
+                'description' => (string) ($general['description'] ?? ''),
+            ];
+            $normalized['staff'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'role' => (string) ($row['role'] ?? ''),
+                    'desc' => (string) ($row['desc'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['staff'] ?? null) ? $normalized['staff'] : [], 0, 6)
+            ));
+            $normalized['mentors'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                ],
+                array_slice(is_array($normalized['mentors'] ?? null) ? $normalized['mentors'] : [], 0, 8)
+            ));
+        }
+
+        if (in_array($section, ['differently-abled', 'health-facilities'], true)) {
+            $normalized['items'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'icon' => isset($row['icon']) ? (string) $row['icon'] : null,
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['items'] ?? null) ? $normalized['items'] : [], 0, 18)
+            ));
+        }
+
+        if ($section === 'ladies-common-room') {
+            $general = is_array($normalized['general'] ?? null) ? $normalized['general'] : [];
+            $normalized['general'] = [
+                'title' => (string) ($general['title'] ?? ''),
+                'description' => (string) ($general['description'] ?? ''),
+                'imageUrl' => isset($general['imageUrl']) ? (string) $general['imageUrl'] : null,
+            ];
+            $normalized['activities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['activities'] ?? null) ? $normalized['activities'] : [], 0, 6)
+            ));
+        }
+
+        if ($section === 'library') {
+            $normalized['librarySections'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'heading' => (string) ($row['heading'] ?? ''),
+                    'paragraph' => (string) ($row['paragraph'] ?? ''),
+                ],
+                array_slice(is_array($normalized['librarySections'] ?? null) ? $normalized['librarySections'] : [], 0, 5)
+            ));
+            $normalized['stats'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'value' => (string) ($row['value'] ?? ''),
+                    'vendor' => isset($row['vendor']) ? (string) $row['vendor'] : '',
+                ],
+                array_slice(is_array($normalized['stats'] ?? null) ? $normalized['stats'] : [], 0, 8)
+            ));
+            $normalized['eResources'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'desc' => isset($row['desc']) ? (string) $row['desc'] : '',
+                    'value' => isset($row['value']) ? (string) $row['value'] : '',
+                ],
+                array_slice(is_array($normalized['eResources'] ?? null) ? $normalized['eResources'] : [], 0, 10)
+            ));
+            $normalized['delnetFacilities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'value' => isset($row['value']) ? (string) $row['value'] : '',
+                ],
+                array_slice(is_array($normalized['delnetFacilities'] ?? null) ? $normalized['delnetFacilities'] : [], 0, 15)
+            ));
+            $normalized['facilitiesList'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['facilitiesList'] ?? null) ? $normalized['facilitiesList'] : []),
+                0,
+                15
+            ));
+            $normalized['memberships'] = array_values(array_map(
+                static fn (mixed $item): array => [
+                    'title' => is_array($item) ? (string) ($item['title'] ?? '') : trim((string) $item),
+                    'desc' => is_array($item) ? (string) ($item['desc'] ?? '') : '',
+                    'loc' => is_array($item) ? (string) ($item['loc'] ?? '') : '',
+                ],
+                array_slice(is_array($normalized['memberships'] ?? null) ? $normalized['memberships'] : [], 0, 10)
+            ));
+            $normalized['staffRules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['staffRules'] ?? null) ? $normalized['staffRules'] : []),
+                0,
+                20
+            ));
+            $normalized['studentRules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['studentRules'] ?? null) ? $normalized['studentRules'] : []),
+                0,
+                20
+            ));
+            $normalized['fines'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'period' => (string) ($row['period'] ?? ''),
+                    'amount' => (string) ($row['amount'] ?? ''),
+                ],
+                array_slice(is_array($normalized['fines'] ?? null) ? $normalized['fines'] : [], 0, 10)
+            ));
+            $normalized['rules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['rules'] ?? null) ? $normalized['rules'] : []),
+                0,
+                25
+            ));
+            $normalized['tabs'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'content' => isset($row['content']) ? (string) $row['content'] : null,
+                ],
+                array_slice(is_array($normalized['tabs'] ?? null) ? $normalized['tabs'] : [], 0, 10)
+            ));
+            $normalized['committee'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'role' => (string) ($row['role'] ?? ''),
+                    'sub' => isset($row['sub']) ? (string) $row['sub'] : null,
+                ],
+                array_slice(is_array($normalized['committee'] ?? null) ? $normalized['committee'] : [], 0, 15)
+            ));
+            $convenor = is_array($normalized['convenor'] ?? null)
+                ? $normalized['convenor']
+                : (is_array($normalized['convener'] ?? null) ? $normalized['convener'] : null);
+            if (! is_array($convenor)) {
+                $convenorFromCommittee = collect($normalized['committee'])
+                    ->first(static fn (array $row): bool => in_array(strtolower((string) ($row['role'] ?? '')), ['convener', 'convenor'], true));
+                $convenor = is_array($convenorFromCommittee) ? $convenorFromCommittee : [];
+            }
+            $normalized['convenor'] = [
+                'name' => (string) ($convenor['name'] ?? ''),
+                'role' => (string) ($convenor['role'] ?? 'Convenor'),
+                'sub' => isset($convenor['sub']) ? (string) $convenor['sub'] : '',
+            ];
+            $normalized['convener'] = $normalized['convenor'];
+            $normalized['gallery'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => isset($row['label']) ? (string) $row['label'] : null,
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['gallery'] ?? null) ? $normalized['gallery'] : [], 0, 20)
+            ));
+            if ($normalized['facilitiesList'] === [] && $normalized['delnetFacilities'] !== []) {
+                $normalized['facilitiesList'] = array_values(array_slice(
+                    array_map(static fn (array $row): string => trim((string) ($row['label'] ?? '')), $normalized['delnetFacilities']),
+                    0,
+                    15
+                ));
+            }
+            $contact = is_array($normalized['contact'] ?? null) ? $normalized['contact'] : [];
+            $normalized['contact'] = [
+                'phone' => (string) ($contact['phone'] ?? ''),
+                'email' => (string) ($contact['email'] ?? ''),
+                'address' => (string) ($contact['address'] ?? ''),
+            ];
+        }
+
+        if ($section === 'sports-gymkhana') {
+            $normalized['sports'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'icon' => (string) ($row['icon'] ?? ''),
+                ],
+                array_slice(is_array($normalized['sports'] ?? null) ? $normalized['sports'] : [], 0, 15)
+            ));
+            $normalized['achievements'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['achievements'] ?? null) ? $normalized['achievements'] : []),
+                0,
+                10
+            ));
+            $normalized['results'] = array_values(array_map(
+                static function (array $row): array {
+                    $year = (string) ($row['year'] ?? '');
+                    $entry = trim((string) ($row['entry'] ?? ''));
+                    $cricket = trim((string) ($row['cricket'] ?? ''));
+                    $football = trim((string) ($row['football'] ?? ''));
+                    $kabaddi = trim((string) ($row['kabaddi'] ?? ''));
+
+                    if ($entry !== '' && ($cricket === '' && $football === '' && $kabaddi === '')) {
+                        foreach (explode('|', $entry) as $chunk) {
+                            [$lhs, $rhs] = array_pad(explode(':', $chunk, 2), 2, '');
+                            $label = strtolower(trim($lhs));
+                            $value = trim($rhs);
+                            if ($value === '') {
+                                continue;
+                            }
+                            if (str_contains($label, 'cricket')) {
+                                $cricket = $value;
+                            } elseif (str_contains($label, 'football')) {
+                                $football = $value;
+                            } elseif (str_contains($label, 'kabaddi')) {
+                                $kabaddi = $value;
+                            }
+                        }
+                    }
+
+                    return [
+                        'year' => $year,
+                        'cricket' => $cricket,
+                        'football' => $football,
+                        'kabaddi' => $kabaddi,
+                        'entry' => $entry,
+                    ];
+                },
+                array_slice(is_array($normalized['results'] ?? null) ? $normalized['results'] : [], 0, 5)
+            ));
+            $normalized['rules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['rules'] ?? null) ? $normalized['rules'] : []),
+                0,
+                10
+            ));
+            $normalized['gallery'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => isset($row['label']) ? (string) $row['label'] : null,
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['gallery'] ?? null) ? $normalized['gallery'] : [], 0, 8)
+            ));
+        }
+
+        return $normalized;
+    }
+
     private function validateAboutPayload(Request $request, string $section): void
     {
         $request->validate(match ($section) {
