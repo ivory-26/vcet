@@ -125,5 +125,4 @@ class AdmissionItem extends Model
             get: fn (): ?string => $this->pdf_url ?? $this->external_url,
         );
     }
-
 }

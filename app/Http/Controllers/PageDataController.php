@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Throwable;
 
 class PageDataController extends Controller
 {
@@ -27,34 +25,6 @@ class PageDataController extends Controller
         'administration' => 'Adiminsitration',
         'strategic-plan' => 'Strategic Plan',
         'code-of-conduct' => 'Code of Conduct',
-    ];
-
-    /**
-     * Mapping of research section slugs to existing folder names in public/images/Research and public/pdfs/Research.
-     */
-    private const RESEARCH_SECTION_FOLDERS = [
-        'research-intro' => 'Introduction',
-        'funded-research' => 'Funded_Research',
-        'publications' => 'Publications(Journals-Conf.-Book)',
-        'patents' => 'Patents',
-        'consultancy' => 'Consultancy Projects',
-        'research-facility' => 'Research Faculity',
-        'iic' => 'IIC',
-        'nirf' => 'NIRF',
-        'downloads' => 'Downloads',
-    ];
-
-    /**
-     * Mapping of facilities section slugs to folder names in public/images/Facilities and public/pdfs/Facilities.
-     */
-    private const FACILITIES_SECTION_FOLDERS = [
-        'central-computing' => 'Central Computing Facilities',
-        'counselling-cell' => 'Counseling Cell',
-        'differently-abled' => 'Differently Abled Facilities',
-        'health-facilities' => 'Health Facilities',
-        'ladies-common-room' => 'Ladies Common Room',
-        'library' => 'Library',
-        'sports-gymkhana' => 'Sports & Gymkhana',
     ];
 
     public function getPageData(string $slug): JsonResponse
@@ -79,81 +49,33 @@ class PageDataController extends Controller
         $payload = $request->except(['_token', '_method']);
         $aboutSection = null;
         $existingAboutData = null;
-        $researchSection = null;
-        $existingResearchData = null;
-        $facilitiesSection = null;
-        $existingFacilitiesData = null;
-        $existingManagedPaths = [];
-        $data = null;
 
         if (Str::startsWith($slug, 'about/')) {
             $aboutSection = Str::after($slug, 'about/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingAboutData = is_array($existingRecord?->data) ? $existingRecord->data : null;
-            $existingManagedPaths = $this->extractAboutManagedFilePaths($existingAboutData);
-        } elseif (Str::startsWith($slug, 'research/')) {
-            $researchSection = Str::after($slug, 'research/');
-            $existingRecord = PageData::query()->where('slug', $slug)->first();
-            $existingResearchData = is_array($existingRecord?->data) ? $existingRecord->data : null;
-            $existingManagedPaths = $this->extractResearchManagedFilePaths($existingResearchData);
-        } elseif (Str::startsWith($slug, 'facilities/')) {
-            $facilitiesSection = Str::after($slug, 'facilities/');
-            $existingRecord = PageData::query()->where('slug', $slug)->first();
-            $existingFacilitiesData = is_array($existingRecord?->data) ? $existingRecord->data : null;
-            $existingManagedPaths = $this->extractFacilitiesManagedFilePaths($existingFacilitiesData);
         }
 
-        try {
-            if ($researchSection !== null) {
-                $data = $this->processAndStoreResearchFiles($payload, $researchSection);
-            } elseif ($facilitiesSection !== null) {
-                $data = $this->processAndStoreFacilitiesFiles($payload, $facilitiesSection);
-            } else {
-                $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
-            }
+        $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
 
-            if ($aboutSection !== null) {
-                $this->validateAboutPayload($request->replace($data), $aboutSection);
-                $data = $this->normalizeAboutPayload($aboutSection, $data);
-            } elseif ($researchSection !== null) {
-                $this->validateResearchPayload($request->replace($data), $researchSection);
-                $data = $this->normalizeResearchPayload($researchSection, $data);
-            } elseif ($facilitiesSection !== null) {
-                $this->validateFacilitiesPayload($request->replace($data), $facilitiesSection);
-                $data = $this->normalizeFacilitiesPayload($facilitiesSection, $data);
-            }
-
-            $pageData = PageData::updateOrCreate(
-                ['slug' => $slug],
-                ['data' => $data]
-            );
-
-            if ($aboutSection !== null) {
-                $this->deleteObsoleteAboutFiles($existingAboutData, $data);
-            } elseif ($researchSection !== null) {
-                $this->deleteObsoleteResearchFiles($existingResearchData, $data);
-            } elseif ($facilitiesSection !== null) {
-                $this->deleteObsoleteFacilitiesFiles($existingFacilitiesData, $data);
-            }
-
-            return response()->json([
-                'status' => 'success',
-                'data' => $pageData->data,
-            ]);
-        } catch (Throwable $e) {
-            if (is_array($data)) {
-                $newManagedPaths = $aboutSection !== null
-                    ? $this->extractAboutManagedFilePaths($data)
-                    : ($researchSection !== null
-                        ? $this->extractResearchManagedFilePaths($data)
-                        : ($facilitiesSection !== null ? $this->extractFacilitiesManagedFilePaths($data) : []));
-
-                $createdDuringRequest = array_values(array_diff($newManagedPaths, $existingManagedPaths));
-                $this->deletePublicFiles($createdDuringRequest);
-            }
-
-            throw $e;
+        if ($aboutSection !== null) {
+            $this->validateAboutPayload($request->replace($data), $aboutSection);
+            $data = $this->normalizeAboutPayload($aboutSection, $data);
         }
+
+        $pageData = PageData::updateOrCreate(
+            ['slug' => $slug],
+            ['data' => $data]
+        );
+
+        if ($aboutSection !== null) {
+            $this->deleteObsoleteAboutFiles($existingAboutData, $data);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $pageData->data,
+        ]);
     }
 
     public function getAboutData(string $slug): JsonResponse
@@ -168,35 +90,17 @@ class PageDataController extends Controller
 
     public function destroyAboutData(string $slug): JsonResponse
     {
-        return $this->destroyPageData($this->toAboutSlug($slug));
-    }
+        $fullSlug = $this->toAboutSlug($slug);
+        $existing = PageData::query()->where('slug', $fullSlug)->first();
 
-    public function destroyPageData(string $slug): JsonResponse
-    {
-        $existing = PageData::query()->where('slug', $slug)->first();
-
-        if ($existing === null) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Page section removed successfully.',
-            ]);
+        if ($existing !== null) {
+            $this->deleteAboutFilesFromPayload($existing->data);
+            $existing->delete();
         }
-
-        $data = is_array($existing->data) ? $existing->data : null;
-
-        if (Str::startsWith($slug, 'about/')) {
-            $this->deleteAboutFilesFromPayload($data);
-        } elseif (Str::startsWith($slug, 'research/')) {
-            $this->deleteResearchFilesFromPayload($data);
-        } elseif (Str::startsWith($slug, 'facilities/')) {
-            $this->deleteFacilitiesFilesFromPayload($data);
-        }
-
-        $existing->delete();
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Page section removed successfully.',
+            'message' => 'About section deleted successfully.',
         ]);
     }
 
@@ -214,7 +118,9 @@ class PageDataController extends Controller
                         $data['fileName'] = $stored['name'];
                     }
                 } else {
-                    $fileName = Str::uuid().'.'.$value->getClientOriginalExtension();
+                    $originalName = pathinfo($value->getClientOriginalName(), PATHINFO_FILENAME);
+                    $safeName = Str::slug($originalName) ?: 'file';
+                    $fileName = $safeName.'-'.substr(Str::uuid(), 0, 8).'.'.$value->getClientOriginalExtension();
                     $path = $value->storeAs($folderPath, $fileName, 'public');
 
                     $value = [
@@ -264,7 +170,9 @@ class PageDataController extends Controller
         File::ensureDirectoryExists($absoluteDirectory);
 
         $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
-        $storedName = Str::uuid().'.'.$extension;
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeName = Str::slug($originalName) ?: 'file';
+        $storedName = $safeName.'-'.substr(Str::uuid(), 0, 8).'.'.$extension;
         $file->move($absoluteDirectory, $storedName);
 
         return [

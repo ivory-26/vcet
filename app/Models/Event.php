@@ -113,5 +113,4 @@ class Event extends Model
             get: fn (): ?string => $this->pdf_url,
         );
     }
-
 }

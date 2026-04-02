@@ -71,5 +71,4 @@ class Notice extends Model
             get: fn (): ?string => ProjectUploads::url($this->pdf_name),
         );
     }
-
 }
