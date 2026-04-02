@@ -970,15 +970,40 @@ class PageDataController extends Controller
                 'stats' => ['required', 'array', 'max:8'],
                 'stats.*.label' => ['required', 'string', 'max:30'],
                 'stats.*.value' => ['required', 'string', 'max:10'],
-                'facilitiesList' => ['required', 'array', 'max:15'],
+                'stats.*.vendor' => ['nullable', 'string', 'max:40'],
+                'eResources' => ['nullable', 'array', 'max:10'],
+                'eResources.*.title' => ['required', 'string', 'max:60'],
+                'eResources.*.desc' => ['nullable', 'string', 'max:200'],
+                'eResources.*.value' => ['nullable', 'string', 'max:30'],
+                'delnetFacilities' => ['nullable', 'array', 'max:15'],
+                'delnetFacilities.*.label' => ['required', 'string', 'max:120'],
+                'delnetFacilities.*.value' => ['nullable', 'string', 'max:20'],
+                'facilitiesList' => ['nullable', 'array', 'max:15'],
                 'facilitiesList.*' => ['required', 'string', 'max:120'],
-                'memberships' => ['required', 'array', 'max:10'],
-                'memberships.*' => ['required', 'string', 'max:120'],
-                'rules' => ['required', 'array', 'max:25'],
+                'memberships' => ['nullable', 'array', 'max:10'],
+                'memberships.*.title' => ['nullable', 'string', 'max:120'],
+                'memberships.*.desc' => ['nullable', 'string', 'max:200'],
+                'memberships.*.loc' => ['nullable', 'string', 'max:80'],
+                'staffRules' => ['nullable', 'array', 'max:20'],
+                'staffRules.*' => ['required', 'string', 'max:180'],
+                'studentRules' => ['nullable', 'array', 'max:20'],
+                'studentRules.*' => ['required', 'string', 'max:180'],
+                'fines' => ['nullable', 'array', 'max:10'],
+                'fines.*.period' => ['required', 'string', 'max:40'],
+                'fines.*.amount' => ['required', 'string', 'max:80'],
+                'rules' => ['nullable', 'array', 'max:25'],
                 'rules.*' => ['required', 'string', 'max:120'],
                 'tabs' => ['nullable', 'array', 'max:10'],
                 'tabs.*.label' => ['required', 'string', 'max:25'],
                 'tabs.*.content' => ['nullable', 'string', 'max:300'],
+                'convenor' => ['nullable', 'array'],
+                'convenor.name' => ['required_with:convenor', 'string', 'max:50'],
+                'convenor.role' => ['nullable', 'string', 'max:60'],
+                'convenor.sub' => ['nullable', 'string', 'max:80'],
+                'convener' => ['nullable', 'array'],
+                'convener.name' => ['required_with:convener', 'string', 'max:50'],
+                'convener.role' => ['nullable', 'string', 'max:60'],
+                'convener.sub' => ['nullable', 'string', 'max:80'],
                 'committee' => ['nullable', 'array', 'max:15'],
                 'committee.*.name' => ['required', 'string', 'max:50'],
                 'committee.*.role' => ['required', 'string', 'max:60'],
@@ -1134,18 +1159,54 @@ class PageDataController extends Controller
                 static fn (array $row): array => [
                     'label' => (string) ($row['label'] ?? ''),
                     'value' => (string) ($row['value'] ?? ''),
+                    'vendor' => isset($row['vendor']) ? (string) $row['vendor'] : '',
                 ],
                 array_slice(is_array($normalized['stats'] ?? null) ? $normalized['stats'] : [], 0, 8)
+            ));
+            $normalized['eResources'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? ''),
+                    'desc' => isset($row['desc']) ? (string) $row['desc'] : '',
+                    'value' => isset($row['value']) ? (string) $row['value'] : '',
+                ],
+                array_slice(is_array($normalized['eResources'] ?? null) ? $normalized['eResources'] : [], 0, 10)
+            ));
+            $normalized['delnetFacilities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'label' => (string) ($row['label'] ?? ''),
+                    'value' => isset($row['value']) ? (string) $row['value'] : '',
+                ],
+                array_slice(is_array($normalized['delnetFacilities'] ?? null) ? $normalized['delnetFacilities'] : [], 0, 15)
             ));
             $normalized['facilitiesList'] = array_values(array_slice(
                 array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['facilitiesList'] ?? null) ? $normalized['facilitiesList'] : []),
                 0,
                 15
             ));
-            $normalized['memberships'] = array_values(array_slice(
-                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['memberships'] ?? null) ? $normalized['memberships'] : []),
+            $normalized['memberships'] = array_values(array_map(
+                static fn (mixed $item): array => [
+                    'title' => is_array($item) ? (string) ($item['title'] ?? '') : trim((string) $item),
+                    'desc' => is_array($item) ? (string) ($item['desc'] ?? '') : '',
+                    'loc' => is_array($item) ? (string) ($item['loc'] ?? '') : '',
+                ],
+                array_slice(is_array($normalized['memberships'] ?? null) ? $normalized['memberships'] : [], 0, 10)
+            ));
+            $normalized['staffRules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['staffRules'] ?? null) ? $normalized['staffRules'] : []),
                 0,
-                10
+                20
+            ));
+            $normalized['studentRules'] = array_values(array_slice(
+                array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['studentRules'] ?? null) ? $normalized['studentRules'] : []),
+                0,
+                20
+            ));
+            $normalized['fines'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'period' => (string) ($row['period'] ?? ''),
+                    'amount' => (string) ($row['amount'] ?? ''),
+                ],
+                array_slice(is_array($normalized['fines'] ?? null) ? $normalized['fines'] : [], 0, 10)
             ));
             $normalized['rules'] = array_values(array_slice(
                 array_map(static fn (mixed $item): string => trim((string) $item), is_array($normalized['rules'] ?? null) ? $normalized['rules'] : []),
@@ -1167,6 +1228,20 @@ class PageDataController extends Controller
                 ],
                 array_slice(is_array($normalized['committee'] ?? null) ? $normalized['committee'] : [], 0, 15)
             ));
+            $convenor = is_array($normalized['convenor'] ?? null)
+                ? $normalized['convenor']
+                : (is_array($normalized['convener'] ?? null) ? $normalized['convener'] : null);
+            if (! is_array($convenor)) {
+                $convenorFromCommittee = collect($normalized['committee'])
+                    ->first(static fn (array $row): bool => in_array(strtolower((string) ($row['role'] ?? '')), ['convener', 'convenor'], true));
+                $convenor = is_array($convenorFromCommittee) ? $convenorFromCommittee : [];
+            }
+            $normalized['convenor'] = [
+                'name' => (string) ($convenor['name'] ?? ''),
+                'role' => (string) ($convenor['role'] ?? 'Convenor'),
+                'sub' => isset($convenor['sub']) ? (string) $convenor['sub'] : '',
+            ];
+            $normalized['convener'] = $normalized['convenor'];
             $normalized['gallery'] = array_values(array_map(
                 static fn (array $row): array => [
                     'label' => isset($row['label']) ? (string) $row['label'] : null,
@@ -1174,6 +1249,13 @@ class PageDataController extends Controller
                 ],
                 array_slice(is_array($normalized['gallery'] ?? null) ? $normalized['gallery'] : [], 0, 20)
             ));
+            if ($normalized['facilitiesList'] === [] && $normalized['delnetFacilities'] !== []) {
+                $normalized['facilitiesList'] = array_values(array_slice(
+                    array_map(static fn (array $row): string => trim((string) ($row['label'] ?? '')), $normalized['delnetFacilities']),
+                    0,
+                    15
+                ));
+            }
             $contact = is_array($normalized['contact'] ?? null) ? $normalized['contact'] : [];
             $normalized['contact'] = [
                 'phone' => (string) ($contact['phone'] ?? ''),
