@@ -118,7 +118,9 @@ class PageDataController extends Controller
                         $data['fileName'] = $stored['name'];
                     }
                 } else {
-                    $fileName = Str::uuid() . '.' . $value->getClientOriginalExtension();
+                      $originalName = pathinfo($value->getClientOriginalName(), PATHINFO_FILENAME);
+                      $safeName = Str::slug($originalName) ?: 'file';
+                      $fileName = $safeName . '-' . substr(Str::uuid(), 0, 8) . '.' . $value->getClientOriginalExtension();
                     $path = $value->storeAs($folderPath, $fileName, 'public');
 
                     $value = [
@@ -168,7 +170,9 @@ class PageDataController extends Controller
         File::ensureDirectoryExists($absoluteDirectory);
 
         $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
-        $storedName = Str::uuid() . '.' . $extension;
+          $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+          $safeName = Str::slug($originalName) ?: 'file';
+          $storedName = $safeName . '-' . substr(Str::uuid(), 0, 8) . '.' . $extension;
         $file->move($absoluteDirectory, $storedName);
 
         return [
