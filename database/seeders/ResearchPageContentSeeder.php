@@ -226,6 +226,38 @@ class ResearchPageContentSeeder extends Seeder
                 'updatedAt' => $now,
             ],
 
+            'research-conventions' => [
+                'slug' => 'research-conventions',
+                'name' => 'Research Conventions',
+                'description' => 'Convention PDFs and related resources.',
+                'documents' => [
+                    [
+                        'title' => 'Research Convention',
+                        'label' => 'Research Convention',
+                        'url' => 'https://vcet.edu.in/wp-content/uploads/2024/06/RESEARCH-CONVENTION.pdf',
+                        'fileUrl' => null,
+                        'fileName' => null,
+                    ],
+                ],
+                'updatedAt' => $now,
+            ],
+
+            'research-policy' => [
+                'slug' => 'research-policy',
+                'name' => 'Research Policy',
+                'description' => 'Institutional policy documents.',
+                'documents' => [
+                    [
+                        'title' => 'Institute Research Policy',
+                        'label' => 'Institute Research Policy',
+                        'url' => 'https://drive.google.com/file/d/160Om5AFj-iAl3W6KObFGCwWHgs7nAWzh/view',
+                        'fileUrl' => null,
+                        'fileName' => null,
+                    ],
+                ],
+                'updatedAt' => $now,
+            ],
+
             'iic' => [
                 'slug' => 'iic',
                 'name' => 'IIC',

@@ -12,6 +12,30 @@ use Illuminate\Validation\Rule;
 
 class PageDataController extends Controller
 {
+    private const RESEARCH_SECTION_FOLDERS = [
+        'research-intro' => 'Introduction',
+        'funded-research' => 'Funded Research',
+        'publications' => 'Publications',
+        'patents' => 'Patents',
+        'consultancy' => 'Consultancy Projects',
+        'research-facility' => 'Research Facility',
+        'research-conventions' => 'Research Conventions',
+        'research-policy' => 'Research Policy',
+        'iic' => 'IIC',
+        'nirf' => 'NIRF',
+        'downloads' => 'Downloads',
+    ];
+
+    private const FACILITIES_SECTION_FOLDERS = [
+        'central-computing' => 'Central Computing',
+        'counselling-cell' => 'Counselling Cell',
+        'differently-abled' => 'Differently Abled Facilities',
+        'health-facilities' => 'Health Facilities',
+        'ladies-common-room' => 'Ladies Common Room',
+        'library' => 'Library',
+        'sports-gymkhana' => 'Sports & Gymkhana',
+    ];
+
     /**
      * Mapping of section slugs to existing folder names in public/images/About Us/
      * These folders already exist and should be used instead of creating new ones.
@@ -47,20 +71,47 @@ class PageDataController extends Controller
     public function updatePageData(Request $request, string $slug): JsonResponse
     {
         $payload = $request->except(['_token', '_method']);
+        $uploadedManagedPaths = [];
         $aboutSection = null;
+        $researchSection = null;
+        $facilitiesSection = null;
         $existingAboutData = null;
+        $existingResearchData = null;
+        $existingFacilitiesData = null;
 
         if (Str::startsWith($slug, 'about/')) {
             $aboutSection = Str::after($slug, 'about/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingAboutData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        } elseif (Str::startsWith($slug, 'research/')) {
+            $researchSection = Str::after($slug, 'research/');
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingResearchData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        } elseif (Str::startsWith($slug, 'facilities/')) {
+            $facilitiesSection = Str::after($slug, 'facilities/');
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingFacilitiesData = is_array($existingRecord?->data) ? $existingRecord->data : null;
         }
 
-        $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection);
-
-        if ($aboutSection !== null) {
-            $this->validateAboutPayload($request->replace($data), $aboutSection);
-            $data = $this->normalizeAboutPayload($aboutSection, $data);
+        try {
+            if ($aboutSection !== null) {
+                $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection, $uploadedManagedPaths);
+                $this->validateAboutPayload($request->replace($data), $aboutSection);
+                $data = $this->normalizeAboutPayload($aboutSection, $data);
+            } elseif ($researchSection !== null) {
+                $data = $this->processAndStoreResearchFiles($payload, $researchSection, $uploadedManagedPaths);
+                $this->validateResearchPayload($request->replace($data), $researchSection);
+                $data = $this->normalizeResearchPayload($researchSection, $data);
+            } elseif ($facilitiesSection !== null) {
+                $data = $this->processAndStoreFacilitiesFiles($payload, $facilitiesSection, $uploadedManagedPaths);
+                $this->validateFacilitiesPayload($request->replace($data), $facilitiesSection);
+                $data = $this->normalizeFacilitiesPayload($facilitiesSection, $data);
+            } else {
+                $data = $this->processAndStoreFiles($payload, "pages/{$slug}", null, $uploadedManagedPaths);
+            }
+        } catch (\Throwable $exception) {
+            $this->deletePublicFiles($uploadedManagedPaths);
+            throw $exception;
         }
 
         $pageData = PageData::updateOrCreate(
@@ -70,11 +121,37 @@ class PageDataController extends Controller
 
         if ($aboutSection !== null) {
             $this->deleteObsoleteAboutFiles($existingAboutData, $data);
+        } elseif ($researchSection !== null) {
+            $this->deleteObsoleteResearchFiles($existingResearchData, $data);
+        } elseif ($facilitiesSection !== null) {
+            $this->deleteObsoleteFacilitiesFiles($existingFacilitiesData, $data);
         }
 
         return response()->json([
             'status' => 'success',
             'data' => $pageData->data,
+        ]);
+    }
+
+    public function destroyPageData(string $slug): JsonResponse
+    {
+        $existing = PageData::query()->where('slug', $slug)->first();
+
+        if ($existing !== null) {
+            if (Str::startsWith($slug, 'about/')) {
+                $this->deleteAboutFilesFromPayload($existing->data);
+            } elseif (Str::startsWith($slug, 'research/')) {
+                $this->deleteResearchFilesFromPayload($existing->data);
+            } elseif (Str::startsWith($slug, 'facilities/')) {
+                $this->deleteFacilitiesFilesFromPayload($existing->data);
+            }
+
+            $existing->delete();
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Page section deleted successfully.',
         ]);
     }
 
@@ -104,14 +181,14 @@ class PageDataController extends Controller
         ]);
     }
 
-    private function processAndStoreFiles(array $data, string $folderPath, ?string $aboutSection = null): array
+    private function processAndStoreFiles(array $data, string $folderPath, ?string $aboutSection = null, array &$uploadedManagedPaths = []): array
     {
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
-                $value = $this->processAndStoreFiles($value, $folderPath, $aboutSection);
+                $value = $this->processAndStoreFiles($value, $folderPath, $aboutSection, $uploadedManagedPaths);
             } elseif ($value instanceof UploadedFile) {
                 if ($aboutSection !== null) {
-                    $stored = $this->storeAboutUpload($value, $aboutSection);
+                    $stored = $this->storeAboutUpload($value, $aboutSection, $uploadedManagedPaths);
                     $value = $stored['url'];
 
                     if ($this->isPdfFile($value)) {
@@ -151,7 +228,7 @@ class PageDataController extends Controller
         return $data;
     }
 
-    private function storeAboutUpload(UploadedFile $file, string $section): array
+    private function storeAboutUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
     {
         $isPdf = $this->isPdfUpload($file);
 
@@ -175,8 +252,11 @@ class PageDataController extends Controller
         $storedName = $safeName.'-'.substr(Str::uuid(), 0, 8).'.'.$extension;
         $file->move($absoluteDirectory, $storedName);
 
+        $url = '/'.$relativeDirectory.'/'.$storedName;
+        $uploadedManagedPaths[] = $url;
+
         return [
-            'url' => '/'.$relativeDirectory.'/'.$storedName,
+            'url' => $url,
             'name' => $file->getClientOriginalName(),
         ];
     }
@@ -272,11 +352,11 @@ class PageDataController extends Controller
         return 'about/'.ltrim($slug, '/');
     }
 
-    private function processAndStoreResearchFiles(array $data, string $researchSection): array
+    private function processAndStoreResearchFiles(array $data, string $researchSection, array &$uploadedManagedPaths = []): array
     {
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
-                $value = $this->processAndStoreResearchFiles($value, $researchSection);
+                $value = $this->processAndStoreResearchFiles($value, $researchSection, $uploadedManagedPaths);
 
                 continue;
             }
@@ -285,7 +365,7 @@ class PageDataController extends Controller
                 continue;
             }
 
-            $stored = $this->storeResearchUpload($value, $researchSection);
+            $stored = $this->storeResearchUpload($value, $researchSection, $uploadedManagedPaths);
 
             if ($this->isPdfFile($stored['url'])) {
                 $data['fileUrl'] = $stored['url'];
@@ -305,7 +385,7 @@ class PageDataController extends Controller
         return $data;
     }
 
-    private function storeResearchUpload(UploadedFile $file, string $section): array
+    private function storeResearchUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
     {
         $isPdf = $this->isPdfUpload($file);
         $folderName = self::RESEARCH_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
@@ -318,17 +398,20 @@ class PageDataController extends Controller
         $storedName = Str::uuid().'.'.$extension;
         $file->move($absoluteDirectory, $storedName);
 
+        $url = '/'.$relativeDirectory.'/'.$storedName;
+        $uploadedManagedPaths[] = $url;
+
         return [
-            'url' => '/'.$relativeDirectory.'/'.$storedName,
+            'url' => $url,
             'name' => $file->getClientOriginalName(),
         ];
     }
 
-    private function processAndStoreFacilitiesFiles(array $data, string $facilitiesSection): array
+    private function processAndStoreFacilitiesFiles(array $data, string $facilitiesSection, array &$uploadedManagedPaths = []): array
     {
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
-                $value = $this->processAndStoreFacilitiesFiles($value, $facilitiesSection);
+                $value = $this->processAndStoreFacilitiesFiles($value, $facilitiesSection, $uploadedManagedPaths);
 
                 continue;
             }
@@ -337,7 +420,7 @@ class PageDataController extends Controller
                 continue;
             }
 
-            $stored = $this->storeFacilitiesUpload($value, $facilitiesSection);
+            $stored = $this->storeFacilitiesUpload($value, $facilitiesSection, $uploadedManagedPaths);
             $normalizedKey = Str::lower((string) $key);
 
             if ($this->isPdfFile($stored['url'])) {
@@ -366,7 +449,7 @@ class PageDataController extends Controller
         return $data;
     }
 
-    private function storeFacilitiesUpload(UploadedFile $file, string $section): array
+    private function storeFacilitiesUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
     {
         $isPdf = $this->isPdfUpload($file);
         $folderName = self::FACILITIES_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
@@ -379,8 +462,11 @@ class PageDataController extends Controller
         $storedName = Str::uuid().'.'.$extension;
         $file->move($absoluteDirectory, $storedName);
 
+        $url = '/'.$relativeDirectory.'/'.$storedName;
+        $uploadedManagedPaths[] = $url;
+
         return [
-            'url' => '/'.$relativeDirectory.'/'.$storedName,
+            'url' => $url,
             'name' => $file->getClientOriginalName(),
         ];
     }
@@ -600,6 +686,12 @@ class PageDataController extends Controller
                 'rightLinks.*.label' => ['required', 'string', 'max:70'],
                 'rightLinks.*.url' => ['required', 'string', 'max:280'],
             ],
+            'research-conventions', 'research-policy' => [
+                'documents' => ['required', 'array', 'max:12'],
+                'documents.*.title' => ['required', 'string', 'max:90'],
+                'documents.*.fileUrl' => ['nullable', 'string', 'max:280'],
+                'documents.*.url' => ['nullable', 'string', 'max:280'],
+            ],
             default => [
                 'slug' => [
                     Rule::in(array_keys(self::RESEARCH_SECTION_FOLDERS)),
@@ -817,6 +909,19 @@ class PageDataController extends Controller
             $normalized['topButtons'] = $normalizeLinks(is_array($normalized['topButtons'] ?? null) ? $normalized['topButtons'] : [], 4);
             $normalized['leftLinks'] = $normalizeLinks(is_array($normalized['leftLinks'] ?? null) ? $normalized['leftLinks'] : [], 6);
             $normalized['rightLinks'] = $normalizeLinks(is_array($normalized['rightLinks'] ?? null) ? $normalized['rightLinks'] : [], 6);
+        }
+
+        if (in_array($section, ['research-conventions', 'research-policy'], true)) {
+            $normalized['documents'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'title' => (string) ($row['title'] ?? $row['label'] ?? ''),
+                    'label' => (string) ($row['label'] ?? $row['title'] ?? ''),
+                    'url' => (string) ($row['url'] ?? ''),
+                    'fileUrl' => isset($row['fileUrl']) ? (string) $row['fileUrl'] : null,
+                    'fileName' => isset($row['fileName']) ? (string) $row['fileName'] : null,
+                ],
+                array_slice(is_array($normalized['documents'] ?? null) ? $normalized['documents'] : [], 0, 12)
+            ));
         }
 
         return $normalized;
