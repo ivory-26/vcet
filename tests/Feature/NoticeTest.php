@@ -19,7 +19,6 @@ class NoticeTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('images'));
-        File::cleanDirectory(public_path('images'));
         File::ensureDirectoryExists(public_path('pdfs'));
 
         foreach ([
@@ -492,6 +491,8 @@ class NoticeTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'inline; filename="exam-timetable.pdf"')
             ->assertSee('%PDF-1.4', false);
+
+        $this->assertFileDoesNotExist(public_path('pdfs'.DIRECTORY_SEPARATOR.'exam-timetable.pdf'));
     }
 
     #[Test]

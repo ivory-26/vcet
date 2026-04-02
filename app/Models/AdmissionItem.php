@@ -80,14 +80,14 @@ class AdmissionItem extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensureImageFile()),
+            get: fn (): ?string => ProjectUploads::url($this->image_name),
         );
     }
 
     protected function adminImageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensureImageFile()),
+            get: fn (): ?string => ProjectUploads::url($this->image_name),
         );
     }
 
@@ -101,14 +101,14 @@ class AdmissionItem extends Model
     protected function pdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensurePdfFile()),
+            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
         );
     }
 
     protected function adminPdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensurePdfFile()),
+            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
         );
     }
 
@@ -126,75 +126,4 @@ class AdmissionItem extends Model
         );
     }
 
-    private function ensureImageFile(): ?string
-    {
-        if (! filled($this->image_name)) {
-            return null;
-        }
-
-        if (ProjectUploads::exists($this->image_name)) {
-            return $this->image_name;
-        }
-
-        $content = $this->decodeLegacyImage();
-
-        if ($content === null) {
-            return $this->image_name;
-        }
-
-        return ProjectUploads::put($this->image_name, $content);
-    }
-
-    private function ensurePdfFile(): ?string
-    {
-        if (! filled($this->pdf_name)) {
-            return null;
-        }
-
-        if (ProjectUploads::exists($this->pdf_name)) {
-            return $this->pdf_name;
-        }
-
-        $content = $this->decodeLegacyPdf();
-
-        if ($content === null) {
-            return $this->pdf_name;
-        }
-
-        return ProjectUploads::put($this->pdf_name, $content);
-    }
-
-    private function decodeLegacyImage(): ?string
-    {
-        if (! filled($this->image_content)) {
-            return null;
-        }
-
-        $decoded = base64_decode($this->image_content, true);
-
-        if ($decoded === false) {
-            return null;
-        }
-
-        $content = gzdecode($decoded);
-
-        return $content === false ? null : $content;
-    }
-
-    private function decodeLegacyPdf(): ?string
-    {
-        if (! filled($this->pdf_content)) {
-            return null;
-        }
-
-        $decoded = base64_decode($this->pdf_content, true);
-
-        if ($decoded === false) {
-            return null;
-        }
-
-        $content = gzdecode($decoded);
-
-        return $content === false ? null : $content;
-    }
 }

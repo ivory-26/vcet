@@ -118,9 +118,6 @@ class TestimonialController extends Controller
 
         if ($content === null && $testimonial->photo_content) {
             $content = $testimonial->photo_content;
-            if ($testimonial->photo_name) {
-                ProjectUploads::put($testimonial->photo_name, $content);
-            }
         }
 
         if ($content === null) {

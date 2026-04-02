@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Model;
 
 class Academic extends Model
@@ -12,6 +11,7 @@ class Academic extends Model
      * Using existing folder structure.
      */
     public const DEAN_IMAGE_PATH = 'images/Academics/Dean_academics_desk';
+
     public const OBE_IMAGE_PATH = 'images/Academics/obe';
 
     private const DEFAULT_PROGRAM_BOOKLETS = [
@@ -164,14 +164,14 @@ class Academic extends Model
     public function getDeanAttribute(mixed $value): ?array
     {
         $data = $this->normalizeJson($value);
-        
+
         if (empty($data)) {
             return null;
         }
 
         // Resolve image URL
         if (! empty($data['imageFileName'])) {
-            $data['imageUrl'] = '/api/pages/academics/dean/image/' . rawurlencode($data['imageFileName']);
+            $data['imageUrl'] = '/api/pages/academics/dean/image/'.rawurlencode($data['imageFileName']);
         } else {
             $data['imageUrl'] = null;
         }
@@ -185,14 +185,14 @@ class Academic extends Model
     public function getObeAttribute(mixed $value): ?array
     {
         $data = $this->normalizeJson($value);
-        
+
         if (empty($data)) {
             return null;
         }
 
         // Resolve image URL
         if (! empty($data['imageFileName'])) {
-            $data['imageUrl'] = '/api/pages/academics/obe/image/' . rawurlencode($data['imageFileName']);
+            $data['imageUrl'] = '/api/pages/academics/obe/image/'.rawurlencode($data['imageFileName']);
         } else {
             $data['imageUrl'] = null;
         }
@@ -208,7 +208,7 @@ class Academic extends Model
         return array_map(function ($doc) {
             if (isset($doc['fileName']) && $doc['fileName']) {
                 // Use the API route for serving PDFs
-                $doc['fileUrl'] = '/api/pages/academics/pdf/' . rawurlencode($doc['fileName']);
+                $doc['fileUrl'] = '/api/pages/academics/pdf/'.rawurlencode($doc['fileName']);
             }
 
             return $doc;
@@ -247,5 +247,4 @@ class Academic extends Model
 
         return is_array($decoded) ? $decoded : [];
     }
-
 }

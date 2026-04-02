@@ -11,8 +11,8 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroSlideController;
-use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\NaacScoreUploadController;
+use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PageDataController;
 use App\Http\Controllers\PlacementPartnerController;
@@ -139,6 +139,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::delete('/pages/about/{slug}', [PageDataController::class, 'destroyAboutData'])->where('slug', '.*');
     // Dynamic Pages (Exam, Admissions, etc.) - admin update
     Route::middleware(['web', 'auth'])->match(['post', 'put', 'patch'], '/pages/{slug}', [PageDataController::class, 'updatePageData'])->where('slug', '.*');
+    Route::delete('/pages/{slug}', [PageDataController::class, 'destroyPageData'])->where('slug', '.*');
 
     // Placement Partners - Admin CRUD
     Route::post('/placement-partners', [PlacementPartnerController::class, 'store']);

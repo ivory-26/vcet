@@ -298,10 +298,6 @@ class EventController extends Controller
             abort(500, 'Stored image could not be decompressed.');
         }
 
-        if ($event->image_name) {
-            ProjectUploads::put($event->image_name, $content);
-        }
-
         return $content;
     }
 
@@ -325,10 +321,6 @@ class EventController extends Controller
         $content = gzdecode($decoded);
         if ($content === false) {
             abort(500, 'Stored PDF could not be decompressed.');
-        }
-
-        if ($event->pdf_name) {
-            ProjectUploads::put($event->pdf_name, $content);
         }
 
         return $content;

@@ -38,23 +38,6 @@ class Testimonial extends Model
 
     public function getPhotoAttribute(): ?string
     {
-        return ProjectUploads::url($this->ensurePhotoFile());
-    }
-
-    private function ensurePhotoFile(): ?string
-    {
-        if (! filled($this->photo_name)) {
-            return null;
-        }
-
-        if (ProjectUploads::exists($this->photo_name)) {
-            return $this->photo_name;
-        }
-
-        if (! filled($this->photo_content)) {
-            return $this->photo_name;
-        }
-
-        return ProjectUploads::put($this->photo_name, $this->photo_content);
+        return ProjectUploads::url($this->photo_name);
     }
 }

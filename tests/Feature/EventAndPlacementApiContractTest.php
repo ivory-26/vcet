@@ -20,7 +20,6 @@ class EventAndPlacementApiContractTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('images'));
-        File::cleanDirectory(public_path('images'));
         File::ensureDirectoryExists(public_path('pdfs'));
 
         foreach ([
@@ -29,11 +28,18 @@ class EventAndPlacementApiContractTest extends TestCase
             'draft.pdf',
             'secret.pdf',
             'new.pdf',
+            'banner.png',
+            'legacy-banner-no-write.png',
         ] as $fileName) {
-            $path = public_path('pdfs'.DIRECTORY_SEPARATOR.$fileName);
+            $pdfPath = public_path('pdfs'.DIRECTORY_SEPARATOR.$fileName);
+            $imagePath = public_path('images'.DIRECTORY_SEPARATOR.$fileName);
 
-            if (File::exists($path)) {
-                File::delete($path);
+            if (File::exists($pdfPath)) {
+                File::delete($pdfPath);
+            }
+
+            if (File::exists($imagePath)) {
+                File::delete($imagePath);
             }
         }
     }
@@ -154,7 +160,7 @@ class EventAndPlacementApiContractTest extends TestCase
         $this->assertNotNull($event->image_name);
         $this->assertNotNull($event->image_mime_type);
         $this->assertNotNull($event->image_size);
-        $this->assertSame('/images/banner.jpg', $event->image_url);
+        $this->assertSame('/images/'.rawurlencode($event->image_name), $event->image_url);
         $this->assertFileExists(public_path('images'.DIRECTORY_SEPARATOR.$event->image_name));
     }
 
@@ -200,8 +206,14 @@ class EventAndPlacementApiContractTest extends TestCase
         $file = UploadedFile::fake()->create('banner.png', 50, 'image/png');
         $compressed = gzencode($file->get(), 6);
 
+        $legacyImageName = 'legacy-banner-no-write.png';
+        $legacyImagePath = public_path('images'.DIRECTORY_SEPARATOR.$legacyImageName);
+        if (File::exists($legacyImagePath)) {
+            File::delete($legacyImagePath);
+        }
+
         $event = Event::query()->create(array_merge($this->eventPayload(), [
-            'image_name' => 'banner.png',
+            'image_name' => $legacyImageName,
             'image_mime_type' => 'image/png',
             'image_size' => $file->getSize(),
             'image_content' => base64_encode($compressed),
@@ -210,6 +222,8 @@ class EventAndPlacementApiContractTest extends TestCase
         $this->getJson("/api/events/{$event->id}/image")
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png');
+
+        $this->assertFileDoesNotExist($legacyImagePath);
     }
 
     #[Test]
@@ -245,6 +259,8 @@ class EventAndPlacementApiContractTest extends TestCase
         $this->get("/api/events/{$event->id}/attachment")
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->assertFileDoesNotExist(public_path('pdfs'.DIRECTORY_SEPARATOR.'doc.pdf'));
     }
 
     #[Test]

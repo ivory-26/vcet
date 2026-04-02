@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Support\ProjectUploads;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Notice extends Model
 {
@@ -61,50 +61,15 @@ class Notice extends Model
     protected function pdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensurePdfFile()),
+            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
         );
     }
 
     protected function adminPdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->ensurePdfFile()),
+            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
         );
     }
 
-    private function ensurePdfFile(): ?string
-    {
-        if (! filled($this->pdf_name)) {
-            return null;
-        }
-
-        if (ProjectUploads::exists($this->pdf_name)) {
-            return $this->pdf_name;
-        }
-
-        $content = $this->decodeLegacyPdf();
-
-        if ($content === null) {
-            return $this->pdf_name;
-        }
-
-        return ProjectUploads::put($this->pdf_name, $content);
-    }
-
-    private function decodeLegacyPdf(): ?string
-    {
-        if (! filled($this->pdf_content)) {
-            return null;
-        }
-
-        $decoded = base64_decode($this->pdf_content, true);
-
-        if ($decoded === false) {
-            return null;
-        }
-
-        $content = gzdecode($decoded);
-
-        return $content === false ? null : $content;
-    }
 }

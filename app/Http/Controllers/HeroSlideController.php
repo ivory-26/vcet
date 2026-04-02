@@ -36,7 +36,7 @@ class HeroSlideController extends Controller
             'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        $slide = new HeroSlide();
+        $slide = new HeroSlide;
         $slide->title = $validated['title'] ?? null;
         $slide->subtitle = $validated['subtitle'] ?? null;
         $slide->button_text = $validated['button_text'] ?? null;
@@ -127,9 +127,6 @@ class HeroSlideController extends Controller
 
         if ($content === null && $slide->image_content) {
             $content = $slide->image_content;
-            if ($slide->image_name) {
-                ProjectUploads::put($slide->image_name, $content);
-            }
         }
 
         if ($content === null) {

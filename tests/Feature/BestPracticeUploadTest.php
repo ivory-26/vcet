@@ -19,7 +19,6 @@ class BestPracticeUploadTest extends TestCase
         parent::setUp();
 
         File::ensureDirectoryExists(public_path('pdfs'));
-        File::cleanDirectory(public_path('pdfs'));
     }
 
     private function admin(): User
@@ -126,4 +125,3 @@ class BestPracticeUploadTest extends TestCase
             ->assertJsonMissing(['id' => $item->id]);
     }
 }
-

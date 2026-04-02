@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 class ProjectUploads
 {
     private const IMAGE_BASE_PATH = '/images/';
+
     private const PDF_BASE_PATH = '/pdfs/';
 
     public static function directory(?string $storedName = null): string
@@ -63,8 +64,6 @@ class ProjectUploads
             return null;
         }
 
-        self::ensureCanonicalLocation($normalized);
-
         $path = self::path($storedName);
 
         if (! $path || ! File::exists($path)) {
@@ -93,8 +92,6 @@ class ProjectUploads
         if (! $normalized) {
             return null;
         }
-
-        self::ensureCanonicalLocation($normalized);
 
         return self::basePath($normalized).rawurlencode($normalized);
     }
@@ -142,28 +139,6 @@ class ProjectUploads
         if (! $normalized) {
             return null;
         }
-
-        self::ensureCanonicalLocation($normalized);
-
-        if (self::exists($normalized)) {
-            return $normalized;
-        }
-
-        $source = self::legacySourcePath($legacyPath);
-
-        if (! $source || ! File::exists($source)) {
-            return $normalized;
-        }
-
-        self::ensureDirectoryExists($normalized);
-
-        $destination = self::path($normalized);
-
-        if (! $destination) {
-            return $normalized;
-        }
-
-        File::copy($source, $destination);
 
         return $normalized;
     }
@@ -254,22 +229,6 @@ class ProjectUploads
         $legacyDirectory = self::isPdfFileName($normalized) ? 'images' : 'pdfs';
 
         return public_path($legacyDirectory.DIRECTORY_SEPARATOR.$normalized);
-    }
-
-    private static function ensureCanonicalLocation(string $storedName): void
-    {
-        $target = self::path($storedName);
-        if (! $target || File::exists($target)) {
-            return;
-        }
-
-        $legacy = self::legacyPath($storedName);
-        if (! $legacy || ! File::exists($legacy)) {
-            return;
-        }
-
-        self::ensureDirectoryExists($storedName);
-        File::copy($legacy, $target);
     }
 
     private static function normalizeFileName(?string $value): ?string

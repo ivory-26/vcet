@@ -1,174 +1,243 @@
-# VCET Web Platform
+# VCET Backend Platform
 
-Welcome to the VCET (Vidyavardhini's College of Engineering and Technology) web application repository. This project is a modern, high-performance web platform built with **Laravel 12**, **Inertia.js v2**, **React 19**, and **Tailwind CSS v4**.
+This repository contains the Laravel backend for the Vidyavardhini's College of Engineering and Technology web platform.
 
-It prioritizes a premium user experience with rich UI components using **Shadcn UI**, **Radix UI**, **Motion** (Motion for React), and **GSAP**.
+The app focuses on API endpoints, admin/content management, file serving, authentication, and database-driven website content. There is no implemented React frontend in this repository; the existing Blade and frontend scaffolding is only a lightweight backend integration surface.
 
-## Technologies
+## What this backend currently handles
 
-### Backend
-- **PHP 8.4**
-- **Laravel 12**
-- **Laravel Fortify** (Authentication)
-- **Laravel Wayfinder** (Type-safe routing actions)
-- **SQLite** / **MySQL** (Database)
+- Authentication and two-factor auth via Laravel Fortify
+- Profile, password, and account settings routes
+- Admission enquiries and admission content
+- Notices with PDF serving, preview, activation, deactivation, restore, and scheduling
+- Events with image and attachment serving
+- Placements and placement year statistics
+- Hero slides, galleries, testimonials, news ticker, and achievements
+- Academic page content and file serving
+- Dynamic page content management
+- Placement partners
+- Departments and faculty
+- SSS report uploads, NAAC score uploads, and best-practice uploads
 
-### Frontend
-- **React 19**
-- **Inertia.js v2** (Server-driven SPA routing)
-- **Tailwind CSS v4**
-- **Shadcn UI** & **Radix UI** (Accessible components)
-- **Motion / GSAP** (Animations)
-- **Vite** (Bundler)
+## Tech stack
+
+- PHP 8.4
+- Laravel 12
+- Laravel Fortify
+- Laravel Wayfinder
+- MySQL or TiDB
 
 ## Prerequisites
 
-Before you begin, ensure you have the following installed:
-- [PHP](https://www.php.net/) >= 8.2 (8.4 recommended)
-- [Composer](https://getcomposer.org/)
-- [Node.js](https://nodejs.org/) >= 20.x
-- [NPM](https://www.npmjs.com/) or [Yarn](https://yarnpkg.com/)
+- PHP 8.2 or newer
+- Composer
 - Git
+- MySQL or TiDB
 
-## Getting Started (How to Use)
+## Easiest local setup
 
-Follow these steps to set up the project locally.
+The simplest local setup is MySQL.
 
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd vcet
-   ```
+1. Install dependencies:
 
-2. **Install PHP dependencies:**
-   ```bash
-   composer install
-   ```
-
-3. **Install Node dependencies:**
-   ```bash
-   npm install
-   ```
-
-4. **Environment Setup:**
-   Duplicate the `.env.example` file and rename it to `.env`.
-   ```bash
-   cp .env.example .env
-   ```
-   Generate the application key:
-   ```bash
-   php artisan key:generate
-   ```
-
-### 5. Database Setup
-
-The project supports both **SQLite** (default for local dev) and **MySQL/TiDB** (used in production).
-
-#### Local MySQL Setup
-1. Create a database named `vcet` on your local MySQL server.
-2. Update your `.env` file with your local credentials:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=vcet
-   DB_USERNAME=root
-   DB_PASSWORD=your_password
-   ```
-3. Run migrations and seeders:
-   ```bash
-   php artisan migrate --seed
-   ```
-
-#### Remote (TiDB Cloud) Setup
-For production on **Render**, we use **TiDB Cloud Serverless**.
-1. Create a `vcet` database on TiDB Cloud.
-2. Set the following Environment Variables in your Render Dashboard:
-   - `DB_CONNECTION=mysql`
-   - `DB_HOST=gateway01.ap-southeast-1.prod.aws.tidbcloud.com` (or your TiDB host)
-   - `DB_PORT=4000` (TiDB uses port 4000)
-   - `DB_DATABASE=vcet`
-   - `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` (Required for SSL)
-   - `RUN_MIGRATIONS=true` (Triggers auto-migration via entrypoint)
-
-#### Migrations & Seeding
-To reset your database and seed the default admin account:
 ```bash
-php artisan migrate:fresh --seed
+composer install
 ```
 
-6. **Run the Development Server:**
-   You can easily run everything concurrently (PHP server, frontend Vite, queue workers) using Composer:
-   ```bash
-   composer run dev
-   ```
-   *Alternatively, run these in separate terminal tabs:*
-   ```bash
-   php artisan serve
-   npm run dev
-   ```
+2. Copy the environment file:
 
-   The application will be accessible at `http://localhost:8000`.
+```bash
+cp .env.example .env
+```
 
-## How to Contribute
+3. Set the database driver to SQLite in `.env`:
 
-We welcome contributions! To ensure high code quality and consistency across the codebase, please follow these guidelines carefully.
+```env
+DB_CONNECTION=sqlite
+```
 
-Before contributing, please review our **[Repository Engineering & Collaboration Rules](ENGINEERING_RULES.md)** to understand our strict branching, API stability, security, and code quality requirements.
+4. Make sure the SQLite file exists:
 
-### Development Workflow
+```bash
+type nul > database\database.sqlite
+```
 
-1. **Create a branch:**
-   Create a new branch for your feature or bugfix from `main` or `develop`.
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+5. Generate the app key and run migrations with seed data:
 
-2. **Backend Development:**
-   - Adhere to **Laravel 12** conventions. Note that middleware is registered declaratively in `bootstrap/app.php`, not in `app/Http/Kernel.php`.
-   - Use Eloquent models and relationships (`Model::query()`) instead of raw DB queries.
-   - Write clear PHPDoc blocks and always use explicit return type declarations for methods.
-   - Format your code! Run **Laravel Pint** before committing to fix formatting issues automatically:
-     ```bash
-     vendor/bin/pint
-     ```
+```bash
+php artisan key:generate
+php artisan migrate --seed
+```
 
-3. **Frontend Development:**
-   - Add new page components in `resources/js/pages/`.
-   - Prefer reusing components found in `resources/js/components/` over creating new ones.
-   - For backend routes, remember that **Wayfinder** generates TypeScript functions for Laravel routes. Import from `@/actions/` or `@/routes/` to keep your frontend forms and API requests strictly typed!
-   - Ensure the UI matches our premium aesthetic, incorporating dynamic animations where appropriate.
-   - Format and lint your code:
-     ```bash
-     npm run lint
-     npm run format
-     ```
+6. Start the backend:
 
-4. **Writing Tests:**
-   - Every change must be programmatically tested.
-   - We use **PHPUnit** for backend testing. (If you write new tests, use PHPUnit, not Pest).
-   - Create new tests using Artisan:
-     ```bash
-     php artisan make:test Feature/YourFeatureTest --phpunit
-     ```
-   - Run tests to ensure everything functions properly before committing:
-     ```bash
-     php artisan test --compact
-     ```
+```bash
+php artisan serve
+```
 
-5. **Submitting Changes:**
-   Commit your changes with clear, descriptive messages, push to your branch, and create a Pull Request outlining your changes.
+If you prefer, you can also use the repo's Composer helper:
 
-## Application Architecture Overview
+```bash
+composer run setup
+```
 
-- **`bootstrap/`**: The `app.php` file configures middleware, exception handling, and routing. `providers.php` registers custom service providers.
-- **`app/`**: Contains core Laravel backend logic—Controllers, Models, Policies.
-- **`resources/js/`**: The React/Inertia Frontend application.
-  - **`pages/`**: View components natively loaded by Inertia server-side routing (e.g., via `Inertia::render()`).
-  - **`components/`**: Reusable parts of the UI (buttons, forms, layout elements).
-  - **`layouts/`**: Page layout wrappers.
-- **`routes/web.php`**: Primary entrypoint for registering Laravel routing.
+That script installs PHP and Node dependencies, copies `.env` if needed, generates the app key, runs migrations, and builds assets.
+
+## Manual setup guide
+
+Use this if you want to install and start each part yourself.
+
+1. Clone the repository and enter the project directory.
+
+```bash
+git clone <repository-url>
+cd vcet
+```
+
+2. Install PHP dependencies.
+
+```bash
+composer install
+```
+
+3. Create your local environment file.
+
+```bash
+cp .env.example .env
+```
+
+4. Pick your database.
+
+For the easiest local setup, use MySQL:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=vcet
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+Make sure you create the `vcet` database in MySQL before running migrations.
+
+5. Generate the app key.
+
+```bash
+php artisan key:generate
+```
+
+6. Run migrations and seed the starter data.
+
+```bash
+php artisan migrate --seed
+```
+
+7. Start the backend server.
+
+```bash
+php artisan serve
+```
+
+8. Open the app in your browser.
+
+```text
+http://127.0.0.1:8000
+```
+
+## MySQL / TiDB setup
+
+If you want to use TiDB instead of local MySQL, update your `.env` before running migrations:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=vcet
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+For TiDB Cloud, keep `DB_CONNECTION=mysql`, use your TiDB host and port, and set `MYSQL_ATTR_SSL_CA` if your environment requires SSL verification.
+
+## Seeded admin account
+
+The default seeder creates a local admin user:
+
+- Email: `admin@vcet.edu.in`
+- Password: `password`
+
+It also seeds admission content, about page content, and research page content.
+
+## Useful routes
+
+### Auth and settings
+
+- `GET /auth/csrf-token`
+- `POST /auth/login`
+- `GET /auth/me`
+- `POST /auth/logout`
+- `GET /settings/profile`
+- `PATCH /settings/profile`
+- `DELETE /settings/profile`
+- `GET /settings/password`
+- `PUT /settings/password`
+- `GET /settings/two-factor`
+
+### Public content
+
+- `GET /notices`
+- `GET /events`
+- `GET /placements`
+- `GET /placement-year-stats`
+- `GET /hero-slides`
+- `GET /galleries`
+- `GET /testimonials`
+- `GET /news-ticker`
+- `GET /achievements`
+- `GET /pages/academics`
+- `GET /pages/{slug}`
+- `GET /departments`
+- `GET /faculty`
+- `GET /placement-partners`
+- `GET /sss-report-uploads`
+- `GET /naac-score-uploads`
+- `GET /best-practice-uploads`
+
+### Admin content management
+
+- Admissions and admission items
+- Notices, events, placements, and placement year stats
+- Hero slides, galleries, testimonials, news ticker, and achievements
+- Academic content and dynamic pages
+- Placement partners, departments, and faculty
+- SSS, NAAC, and best-practice uploads
+
+## Project structure
+
+- `app/` - controllers, models, actions, requests, and providers
+- `bootstrap/` - application bootstrap and middleware configuration
+- `config/` - Laravel configuration
+- `database/` - migrations, factories, and seeders
+- `public/` - Laravel public entrypoint
+- `routes/` - web, API, console, and settings routes
+- `storage/` - logs and uploaded files
+
+## Verifying the backend
+
+Run the available checks before committing changes:
+
+```bash
+vendor/bin/pint
+php artisan test --compact
+```
+
+## Notes
+
+- The root route returns a JSON backend status response.
+- `resources/views/app.blade.php` is currently a minimal integration placeholder.
+- `routes/api.php` is the main content API surface for the application.
 
 ## License
 
-This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the MIT license.

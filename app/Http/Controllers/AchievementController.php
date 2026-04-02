@@ -20,7 +20,7 @@ class AchievementController extends Controller
     public function all()
     {
         return response()->json([
-            'data' => Achievement::orderBy('created_at', 'desc')->get()
+            'data' => Achievement::orderBy('created_at', 'desc')->get(),
         ]);
     }
 
@@ -43,6 +43,7 @@ class AchievementController extends Controller
         ]);
 
         $achievement = Achievement::create($validated);
+
         return response()->json(['data' => $achievement], 201);
     }
 
@@ -70,12 +71,14 @@ class AchievementController extends Controller
         ]);
 
         $achievement->update($validated);
+
         return response()->json(['data' => $achievement]);
     }
 
     public function destroy(Achievement $achievement)
     {
         $achievement->delete();
+
         return response()->json(null, 204);
     }
 }

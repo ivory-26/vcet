@@ -140,6 +140,7 @@ return new class extends Migration
 
             if ($existingIndex === false) {
                 $merged[] = $default;
+
                 continue;
             }
 
@@ -150,4 +151,3 @@ return new class extends Migration
         return array_merge($merged, array_values($remaining));
     }
 };
-

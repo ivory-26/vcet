@@ -21,38 +21,38 @@ class FacultyApiContractTest extends TestCase
     private function facultyPayload(array $overrides = []): array
     {
         return array_merge([
-            'name'                => 'Dr. Alan Turing',
-            'department'          => 'Computer Engineering',
-            'page'                => 'Departments',
-            'teachingExperience'  => 10,
-            'industryExperience'  => 5,
-            'papers'              => 20,
-            'books'               => 2,
-            'patents'             => 1,
-            'dob'                 => '1912-06-23',
-            'joinDate'            => '2020-01-01',
-            'email'               => 'alan@vcet.edu.in',
-            'qualification'       => 'Ph.D. Computer Science',
-            'specialization'      => 'Artificial Intelligence',
-            'pgProjects'          => '15 projects guided',
-            'researchDomain'      => 'Machine Learning',
+            'name' => 'Dr. Alan Turing',
+            'department' => 'Computer Engineering',
+            'page' => 'Departments',
+            'teachingExperience' => 10,
+            'industryExperience' => 5,
+            'papers' => 20,
+            'books' => 2,
+            'patents' => 1,
+            'dob' => '1912-06-23',
+            'joinDate' => '2020-01-01',
+            'email' => 'alan@vcet.edu.in',
+            'qualification' => 'Ph.D. Computer Science',
+            'specialization' => 'Artificial Intelligence',
+            'pgProjects' => '15 projects guided',
+            'researchDomain' => 'Machine Learning',
             'consultancyProjects' => 'Govt Data Analytics',
-            'publications'        => [
-                'books'   => 'Computing Machinery and Intelligence',
-                'isbn'    => '978-0-123456-47-2',
+            'publications' => [
+                'books' => 'Computing Machinery and Intelligence',
+                'isbn' => '978-0-123456-47-2',
                 'patents' => 'Enigma Decoder',
-                'papers'  => 'On Computable Numbers',
+                'papers' => 'On Computable Numbers',
             ],
-            'roles'               => 'HOD',
-            'awards'              => 'Turing Award',
-            'onlinePresence'      => [
-                'website'   => 'https://turing.org',
-                'youtube'   => 'https://youtube.com/@turing',
+            'roles' => 'HOD',
+            'awards' => 'Turing Award',
+            'onlinePresence' => [
+                'website' => 'https://turing.org',
+                'youtube' => 'https://youtube.com/@turing',
                 'resources' => 'https://github.com/turing',
             ],
-            'memberships'         => 'IEEE Fellow',
-            'designation'         => 'Professor',
-            'is_active'           => true,
+            'memberships' => 'IEEE Fellow',
+            'designation' => 'Professor',
+            'is_active' => true,
         ], $overrides);
     }
 
@@ -111,7 +111,9 @@ class FacultyApiContractTest extends TestCase
             ->assertJsonPath('data.name', 'Dr. Alan Turing')
             ->assertJsonPath('data.publications.books', 'Computing Machinery and Intelligence');
 
-        $this->assertDatabaseHas('faculty', ['name' => 'Dr. Alan Turing']);
+        $stored = Faculty::query()->latest('id')->first();
+        $this->assertNotNull($stored);
+        $this->assertSame('Dr. Alan Turing', data_get($stored->basicInfo, 'fullName'));
     }
 
     #[Test]
@@ -122,7 +124,7 @@ class FacultyApiContractTest extends TestCase
 
         $this->actingAs($admin)
             ->patchJson("/api/faculty/{$faculty->id}", [
-                'name'      => 'Renamed Prof',
+                'name' => 'Renamed Prof',
                 'is_active' => false,
             ])
             ->assertOk()
@@ -130,7 +132,10 @@ class FacultyApiContractTest extends TestCase
             ->assertJsonPath('data.name', 'Renamed Prof')
             ->assertJsonPath('data.is_active', false);
 
-        $this->assertDatabaseHas('faculty', ['id' => $faculty->id, 'name' => 'Renamed Prof', 'is_active' => false]);
+        $stored = Faculty::query()->find($faculty->id);
+        $this->assertNotNull($stored);
+        $this->assertSame('Renamed Prof', data_get($stored->basicInfo, 'fullName'));
+        $this->assertFalse((bool) data_get($stored->basicInfo, 'isActive', true));
     }
 
     #[Test]

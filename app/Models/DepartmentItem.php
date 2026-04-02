@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DepartmentItem extends Model
 {
     protected $guarded = [];
+
     protected $casts = [
         'metadata' => 'array',
         'is_active' => 'boolean',

@@ -236,10 +236,6 @@ class AdmissionItemController extends Controller
             abort(500, 'Stored image could not be decompressed.');
         }
 
-        if ($admissionItem->image_name) {
-            ProjectUploads::put($admissionItem->image_name, $content);
-        }
-
         return $content;
     }
 
@@ -265,10 +261,6 @@ class AdmissionItemController extends Controller
 
         if ($content === false) {
             abort(500, 'Stored PDF could not be decompressed.');
-        }
-
-        if ($admissionItem->pdf_name) {
-            ProjectUploads::put($admissionItem->pdf_name, $content);
         }
 
         return $content;
