@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\PageData;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -31,16 +31,16 @@ class PageDataController extends Controller
     {
         $pageData = PageData::where('slug', $slug)->first();
 
-        if (!$pageData) {
+        if (! $pageData) {
             return response()->json([
                 'status' => 'success',
-                'data' => []
+                'data' => [],
             ]);
         }
 
         return response()->json([
             'status' => 'success',
-            'data' => $pageData->data
+            'data' => $pageData->data,
         ]);
     }
 
@@ -74,7 +74,7 @@ class PageDataController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data' => $pageData->data
+            'data' => $pageData->data,
         ]);
     }
 
@@ -118,13 +118,13 @@ class PageDataController extends Controller
                         $data['fileName'] = $stored['name'];
                     }
                 } else {
-                      $originalName = pathinfo($value->getClientOriginalName(), PATHINFO_FILENAME);
-                      $safeName = Str::slug($originalName) ?: 'file';
-                      $fileName = $safeName . '-' . substr(Str::uuid(), 0, 8) . '.' . $value->getClientOriginalExtension();
+                    $originalName = pathinfo($value->getClientOriginalName(), PATHINFO_FILENAME);
+                    $safeName = Str::slug($originalName) ?: 'file';
+                    $fileName = $safeName.'-'.substr(Str::uuid(), 0, 8).'.'.$value->getClientOriginalExtension();
                     $path = $value->storeAs($folderPath, $fileName, 'public');
 
                     $value = [
-                        'url' => '/storage/' . $path,
+                        'url' => '/storage/'.$path,
                         'name' => $value->getClientOriginalName(),
                     ];
                 }
@@ -154,10 +154,10 @@ class PageDataController extends Controller
     private function storeAboutUpload(UploadedFile $file, string $section): array
     {
         $isPdf = $this->isPdfUpload($file);
-        
+
         // Get the existing folder name from the mapping, or fallback to normalized section name
         $folderName = self::ABOUT_SECTION_FOLDERS[$section] ?? $section;
-        
+
         if ($isPdf) {
             // PDFs go to pdfs/About Us/{folder}/
             $relativeDirectory = "pdfs/About Us/{$folderName}";
@@ -165,18 +165,18 @@ class PageDataController extends Controller
             // Images go to images/About Us/{folder}/
             $relativeDirectory = "images/About Us/{$folderName}";
         }
-        
+
         $absoluteDirectory = public_path($relativeDirectory);
         File::ensureDirectoryExists($absoluteDirectory);
 
         $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
-          $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-          $safeName = Str::slug($originalName) ?: 'file';
-          $storedName = $safeName . '-' . substr(Str::uuid(), 0, 8) . '.' . $extension;
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeName = Str::slug($originalName) ?: 'file';
+        $storedName = $safeName.'-'.substr(Str::uuid(), 0, 8).'.'.$extension;
         $file->move($absoluteDirectory, $storedName);
 
         return [
-            'url' => '/' . $relativeDirectory . '/' . $storedName,
+            'url' => '/'.$relativeDirectory.'/'.$storedName,
             'name' => $file->getClientOriginalName(),
         ];
     }
@@ -197,6 +197,7 @@ class PageDataController extends Controller
     private function isFileUrlKey(string $key): bool
     {
         $normalized = Str::lower($key);
+
         return $normalized === 'fileurl' || $normalized === 'file_url' || $normalized === 'file';
     }
 
@@ -227,9 +228,9 @@ class PageDataController extends Controller
         if (is_string($value)) {
             $path = parse_url($value, PHP_URL_PATH);
             $candidate = is_string($path) && $path !== '' ? $path : $value;
-            $normalized = '/' . ltrim(str_replace('\\', '/', $candidate), '/');
+            $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
 
-            // Match both old paths (images/about-us/, pdfs/about-us/) 
+            // Match both old paths (images/about-us/, pdfs/about-us/)
             // and new paths (images/About Us/, pdfs/About Us/)
             if (Str::startsWith($normalized, ['/images/about-us/', '/pdfs/about-us/', '/images/About Us/', '/pdfs/About Us/'])) {
                 return [$normalized];
@@ -243,6 +244,7 @@ class PageDataController extends Controller
             foreach ($value as $entry) {
                 $collected = array_merge($collected, $this->extractAboutManagedFilePaths($entry));
             }
+
             return array_values(array_unique($collected));
         }
 
@@ -250,14 +252,14 @@ class PageDataController extends Controller
     }
 
     /**
-     * @param array<int, string> $paths
+     * @param  array<int, string>  $paths
      */
     private function deletePublicFiles(array $paths): void
     {
         foreach ($paths as $path) {
             $fullPath = public_path(ltrim($path, '/'));
 
-            if (!File::exists($fullPath)) {
+            if (! File::exists($fullPath)) {
                 continue;
             }
 
@@ -267,7 +269,7 @@ class PageDataController extends Controller
 
     private function toAboutSlug(string $slug): string
     {
-        return 'about/' . ltrim($slug, '/');
+        return 'about/'.ltrim($slug, '/');
     }
 
     private function validateAboutPayload(Request $request, string $section): void
