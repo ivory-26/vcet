@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             AboutPageContentSeeder::class,
             ResearchPageContentSeeder::class,
             FacilitiesPageContentSeeder::class,
+            StudentCareerPageContentSeeder::class,
+            CommitteePageContentSeeder::class,
             DepartmentContentSeeder::class,
             FacultyContentSeeder::class,
         ]);
