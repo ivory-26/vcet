@@ -163,6 +163,25 @@ class CommitteePageContentSeeder extends Seeder
             'committees/equal-opportunity' => [
                 'slug' => 'equal-opportunity',
                 'name' => 'Equal Opportunity Cell',
+                'objectives' => [
+                    'Ensuring campus accessibility and barrier-free environment for differently-abled students.',
+                    'Creating an inclusive environment that respects diversity and promotes equal participation.',
+                    'Providing additional academic support through assistive technology, scribes, and extra time.',
+                    'Assisting eligible students in availing government scholarships and financial aid.',
+                    'Special career counseling and placement support for disadvantaged students.',
+                    'Conducting skill enhancement workshops and training programs for holistic development.',
+                ],
+                'activities' => [
+                    'Orientation programs for newly admitted students from disadvantaged backgrounds',
+                    'Providing assistive devices and technology for differently-abled students',
+                    'Organizing sensitization workshops for faculty and staff',
+                    'Facilitating wheelchair accessibility and ramp facilities across campus',
+                    'Arranging sign language interpreters and special educators as needed',
+                    'Coordinating with government agencies for welfare schemes and benefits',
+                    'Conducting mentoring sessions for academic and personal development',
+                    'Organizing awareness drives on disability rights and inclusion',
+                    'Facilitating internship and placement opportunities through corporate partnerships',
+                ],
                 'documents' => [
                     ['title' => 'Equal Opportunity Cell Policy', 'fileName' => null, 'fileUrl' => null, 'pdfUrl' => ''],
                 ],
@@ -170,6 +189,26 @@ class CommitteePageContentSeeder extends Seeder
             'committees/sedg' => [
                 'slug' => 'sedg',
                 'name' => 'SEDG Cell',
+                'aboutPoints' => [
+                    'Providing comprehensive support to students from socio-economically disadvantaged groups for their holistic development.',
+                    'Offering remedial coaching, mentoring, and academic assistance to help students excel in their studies.',
+                    'Facilitating access to scholarships, fee waivers, free ships, and other financial aid from government and private sources.',
+                    'Providing career counseling, placement assistance, and skill development opportunities.',
+                    'Conducting workshops, seminars, and awareness programs for personal and professional growth.',
+                    'Working towards reducing the disparity between socio-economically advantaged and disadvantaged students.',
+                ],
+                'initiatives' => [
+                    'Identifying and enrolling students from SEDG backgrounds during admissions',
+                    'Providing free study materials, textbooks, and access to digital learning resources',
+                    'Organizing bridge courses and remedial classes in core subjects',
+                    'Facilitating government scholarship applications and documentation support',
+                    'Conducting personality development and soft skills training workshops',
+                    'Arranging counseling sessions for emotional and psychological well-being',
+                    'Coordinating with NGOs and social organizations for additional support',
+                    'Mentoring sessions by alumni from similar backgrounds',
+                    'Organizing awareness programs on rights, entitlements, and government schemes',
+                    'Facilitating participation in co-curricular and extra-curricular activities',
+                ],
                 'documents' => [
                     ['title' => 'SEDG Cell Policy', 'fileName' => null, 'fileUrl' => null, 'pdfUrl' => ''],
                 ],

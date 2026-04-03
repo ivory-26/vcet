@@ -1513,12 +1513,20 @@ class PageDataController extends Controller
                 'members.*.contact' => ['nullable', 'string', 'max:40'],
             ],
             'equal-opportunity' => [
+                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives.*' => ['string', 'min:50', 'max:150'],
+                'activities' => ['nullable', 'array', 'max:10'],
+                'activities.*' => ['string', 'min:30', 'max:200'],
                 'documents' => ['nullable', 'array', 'max:3'],
                 'documents.*.title' => ['nullable', 'string', 'max:120'],
                 'documents.*.fileUrl' => ['nullable', 'string', 'max:300'],
                 'documents.*.pdfUrl' => ['nullable', 'string', 'max:300'],
             ],
             'sedg' => [
+                'aboutPoints' => ['nullable', 'array', 'max:6'],
+                'aboutPoints.*' => ['string', 'min:50', 'max:150'],
+                'initiatives' => ['nullable', 'array', 'max:10'],
+                'initiatives.*' => ['string', 'min:30', 'max:200'],
                 'documents' => ['nullable', 'array', 'max:3'],
                 'documents.*.title' => ['nullable', 'string', 'max:120'],
                 'documents.*.fileUrl' => ['nullable', 'string', 'max:300'],
@@ -1544,12 +1552,38 @@ class PageDataController extends Controller
         }
 
         if (isset($normalized['objectives']) && is_array($normalized['objectives'])) {
-            $maxLength = $section === 'sc-st' ? 100 : 120;
+            $maxLength = match ($section) {
+                'sc-st' => 100,
+                'equal-opportunity' => 150,
+                default => 120,
+            };
             $normalized['objectives'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), $maxLength, ''), $normalized['objectives']),
                 static fn (string $item): bool => $item !== ''
             ), 0, 6));
         }
+
+        if (isset($normalized['activities']) && is_array($normalized['activities'])) {
+            $normalized['activities'] = array_values(array_slice(array_filter(
+                array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 200, ''), $normalized['activities']),
+                static fn (string $item): bool => $item !== ''
+            ), 0, 10));
+        }
+
+        if (isset($normalized['aboutPoints']) && is_array($normalized['aboutPoints'])) {
+            $normalized['aboutPoints'] = array_values(array_slice(array_filter(
+                array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 150, ''), $normalized['aboutPoints']),
+                static fn (string $item): bool => $item !== ''
+            ), 0, 6));
+        }
+
+        if (isset($normalized['initiatives']) && is_array($normalized['initiatives'])) {
+            $normalized['initiatives'] = array_values(array_slice(array_filter(
+                array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 200, ''), $normalized['initiatives']),
+                static fn (string $item): bool => $item !== ''
+            ), 0, 10));
+        }
+
 
         if (isset($normalized['guidelines']) && is_array($normalized['guidelines'])) {
             $normalized['guidelines'] = array_values(array_slice(array_filter(
