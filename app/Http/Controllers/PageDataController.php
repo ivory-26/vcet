@@ -1141,8 +1141,10 @@ class PageDataController extends Controller
                 foreach ($value as $key => $item) {
                     $normalized[$key] = $normalizeUploadedFiles($item);
                 }
+
                 return $normalized;
             }
+
             return $value;
         };
 
@@ -1425,6 +1427,7 @@ class PageDataController extends Controller
         $allowed = array_keys(self::STUDENT_CAREER_SECTION_FOLDERS);
         if (! in_array($section, $allowed, true)) {
             Validator::make(['slug' => $section], ['slug' => [Rule::in($allowed)]])->validate();
+
             return;
         }
 
@@ -1448,89 +1451,92 @@ class PageDataController extends Controller
         $allowed = array_keys(self::COMMITTEES_SECTION_FOLDERS);
         if (! in_array($section, $allowed, true)) {
             Validator::make(['slug' => $section], ['slug' => [Rule::in($allowed)]])->validate();
+
             return;
         }
 
         $request->validate(match ($section) {
             'cdc' => [
-                'responsibilities' => ['nullable', 'array', 'max:6'],
+                'responsibilities' => ['nullable', 'array', 'max:10'],
                 'responsibilities.*' => ['required', 'string', 'min:80', 'max:120'],
-                'members' => ['nullable', 'array', 'max:10'],
+                'members' => ['nullable', 'array', 'max:20'],
                 'members.*.post' => ['required', 'string', 'max:60'],
                 'members.*.name' => ['required', 'string', 'max:80'],
             ],
             'iqac' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['required', 'string', 'min:80', 'max:120'],
-                'members' => ['nullable', 'array', 'max:10'],
+                'members' => ['nullable', 'array', 'max:20'],
                 'members.*.name' => ['required', 'string', 'max:80'],
                 'members.*.designation' => ['required', 'string', 'max:80'],
-                'reports' => ['nullable', 'array', 'max:5'],
                 'reports.*.year' => ['required', 'string', 'max:20'],
                 'reports.*.fileUrl' => ['nullable', 'string', 'max:300'],
                 'reports.*.fileName' => ['nullable', 'string', 'max:150'],
-                'momReports' => ['nullable', 'array', 'max:6'],
+                'reports' => ['nullable', 'array', 'max:12'],
+                'momReports' => ['nullable', 'array', 'max:12'],
                 'momReports.*.year' => ['required', 'string', 'max:20'],
                 'momReports.*.fileUrl' => ['nullable', 'string', 'max:300'],
                 'momReports.*.fileName' => ['nullable', 'string', 'max:150'],
             ],
             'anti-ragging' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['required', 'string', 'min:80', 'max:120'],
-                'members' => ['nullable', 'array', 'max:8'],
+                'members' => ['nullable', 'array', 'max:15'],
                 'members.*.name' => ['required', 'string', 'max:80'],
                 'members.*.designation' => ['required', 'string', 'max:80'],
                 'members.*.contact' => ['nullable', 'string', 'max:40'],
             ],
             'grievance' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['required', 'string', 'min:80', 'max:120'],
-                'members' => ['nullable', 'array', 'max:8'],
+                'members' => ['nullable', 'array', 'max:15'],
                 'members.*.post' => ['required', 'string', 'max:80'],
                 'members.*.name' => ['required', 'string', 'max:80'],
                 'members.*.email' => ['nullable', 'string', 'max:40'],
             ],
             'sgrc' => [
-                'guidelines' => ['nullable', 'array', 'max:6'],
+                'guidelines' => ['nullable', 'array', 'max:12'],
                 'guidelines.*' => ['required', 'string', 'max:220'],
-                'members' => ['nullable', 'array', 'max:8'],
+                'members' => ['nullable', 'array', 'max:15'],
                 'members.*.post' => ['required', 'string', 'max:80'],
                 'members.*.name' => ['required', 'string', 'max:80'],
             ],
             'sc-st' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['required', 'string', 'min:80', 'max:100'],
-                'members' => ['nullable', 'array', 'max:8'],
+                'members' => ['nullable', 'array', 'max:15'],
                 'members.*.name' => ['required', 'string', 'max:80'],
                 'members.*.designation' => ['required', 'string', 'max:80'],
             ],
             'icc' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['required', 'string', 'min:80', 'max:120'],
-                'members' => ['nullable', 'array', 'max:8'],
+                'members' => ['nullable', 'array', 'max:15'],
                 'members.*.post' => ['required', 'string', 'max:80'],
                 'members.*.name' => ['required', 'string', 'max:80'],
                 'members.*.contact' => ['nullable', 'string', 'max:40'],
             ],
             'equal-opportunity' => [
-                'objectives' => ['nullable', 'array', 'max:6'],
+                'objectives' => ['nullable', 'array', 'max:10'],
                 'objectives.*' => ['string', 'min:50', 'max:150'],
-                'activities' => ['nullable', 'array', 'max:10'],
+                'activities' => ['nullable', 'array', 'max:15'],
                 'activities.*' => ['string', 'min:30', 'max:200'],
-                'documents' => ['nullable', 'array', 'max:3'],
+                'documents' => ['nullable', 'array', 'max:10'],
                 'documents.*.title' => ['nullable', 'string', 'max:120'],
                 'documents.*.fileUrl' => ['nullable', 'string', 'max:300'],
                 'documents.*.pdfUrl' => ['nullable', 'string', 'max:300'],
+                'documents.*.imageUrl' => ['nullable', 'string', 'max:300'],
             ],
             'sedg' => [
-                'aboutPoints' => ['nullable', 'array', 'max:6'],
+                'aboutPoints' => ['nullable', 'array', 'max:10'],
                 'aboutPoints.*' => ['string', 'min:50', 'max:150'],
-                'initiatives' => ['nullable', 'array', 'max:10'],
+                'initiatives' => ['nullable', 'array', 'max:15'],
                 'initiatives.*' => ['string', 'min:30', 'max:200'],
-                'documents' => ['nullable', 'array', 'max:3'],
+                'documents' => ['nullable', 'array', 'max:10'],
                 'documents.*.title' => ['nullable', 'string', 'max:120'],
                 'documents.*.fileUrl' => ['nullable', 'string', 'max:300'],
                 'documents.*.pdfUrl' => ['nullable', 'string', 'max:300'],
+                'documents.*.imageUrl' => ['nullable', 'string', 'max:300'],
             ],
             default => [
                 'slug' => [Rule::in($allowed)],
@@ -1548,7 +1554,7 @@ class PageDataController extends Controller
             $normalized['responsibilities'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => trim((string) $item), $normalized['responsibilities']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 6));
+            ), 0, 10));
         }
 
         if (isset($normalized['objectives']) && is_array($normalized['objectives'])) {
@@ -1560,40 +1566,39 @@ class PageDataController extends Controller
             $normalized['objectives'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), $maxLength, ''), $normalized['objectives']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 6));
+            ), 0, 10));
         }
 
         if (isset($normalized['activities']) && is_array($normalized['activities'])) {
             $normalized['activities'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 200, ''), $normalized['activities']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 10));
+            ), 0, 15));
         }
 
         if (isset($normalized['aboutPoints']) && is_array($normalized['aboutPoints'])) {
             $normalized['aboutPoints'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 150, ''), $normalized['aboutPoints']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 6));
+            ), 0, 10));
         }
 
         if (isset($normalized['initiatives']) && is_array($normalized['initiatives'])) {
             $normalized['initiatives'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 200, ''), $normalized['initiatives']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 10));
+            ), 0, 15));
         }
-
 
         if (isset($normalized['guidelines']) && is_array($normalized['guidelines'])) {
             $normalized['guidelines'] = array_values(array_slice(array_filter(
                 array_map(static fn (mixed $item): string => Str::limit(trim((string) $item), 220, ''), $normalized['guidelines']),
                 static fn (string $item): bool => $item !== ''
-            ), 0, 6));
+            ), 0, 12));
         }
 
         if (isset($normalized['members']) && is_array($normalized['members'])) {
-            $maxMembers = $section === 'cdc' ? 10 : 8;
+            $maxMembers = $section === 'cdc' ? 20 : 15;
             $normalized['members'] = array_values(array_slice(array_map(
                 static function (array $row): array {
                     return [
@@ -1616,7 +1621,7 @@ class PageDataController extends Controller
                     'fileUrl' => isset($row['fileUrl']) ? trim((string) $row['fileUrl']) : null,
                 ],
                 $normalized['reports']
-            ), 0, 5));
+            ), 0, 12));
         }
 
         if (isset($normalized['momReports']) && is_array($normalized['momReports'])) {
@@ -1627,7 +1632,7 @@ class PageDataController extends Controller
                     'fileUrl' => isset($row['fileUrl']) ? trim((string) $row['fileUrl']) : null,
                 ],
                 $normalized['momReports']
-            ), 0, 6));
+            ), 0, 12));
         }
 
         if (isset($normalized['documents']) && is_array($normalized['documents'])) {
@@ -1637,9 +1642,10 @@ class PageDataController extends Controller
                     'fileName' => isset($row['fileName']) ? trim((string) $row['fileName']) : null,
                     'fileUrl' => isset($row['fileUrl']) ? trim((string) $row['fileUrl']) : null,
                     'pdfUrl' => isset($row['pdfUrl']) ? trim((string) $row['pdfUrl']) : null,
+                    'imageUrl' => isset($row['imageUrl']) ? trim((string) $row['imageUrl']) : null,
                 ],
                 $normalized['documents']
-            ), 0, 3));
+            ), 0, 10));
         }
 
         return $normalized;
@@ -1650,6 +1656,7 @@ class PageDataController extends Controller
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
                 $value = $this->processAndStoreStudentCareerFiles($value, $section, $uploadedManagedPaths);
+
                 continue;
             }
 
@@ -1672,7 +1679,7 @@ class PageDataController extends Controller
                 }
                 $data['fileName'] = $stored['name'];
             } else {
-                if (in_array($normalizedKey, ['image', 'imageurl', 'img', 'himg', 'cimg'], true)) {
+                if (in_array($normalizedKey, ['image', 'imageurl', 'img', 'himg', 'cimg', 'fimg'], true)) {
                     $value = $stored['url'];
                 } else {
                     $data['imageUrl'] = $stored['url'];
@@ -1693,7 +1700,7 @@ class PageDataController extends Controller
     {
         $isPdf = $this->isPdfUpload($file);
         $folderName = self::STUDENT_CAREER_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
-        $relativeDirectory = ($isPdf ? 'pdfs/Student Career/' : 'images/Student Career/').$folderName;
+        $relativeDirectory = ($isPdf ? 'pdfs/StudentLife/' : 'images/StudentLife/').$folderName;
         $absoluteDirectory = public_path($relativeDirectory);
 
         File::ensureDirectoryExists($absoluteDirectory);
@@ -1716,6 +1723,7 @@ class PageDataController extends Controller
         foreach ($data as $key => &$value) {
             if (is_array($value)) {
                 $value = $this->processAndStoreCommitteesFiles($value, $section, $uploadedManagedPaths);
+
                 continue;
             }
 
@@ -1738,8 +1746,11 @@ class PageDataController extends Controller
                 }
                 $data['fileName'] = $stored['name'];
             } else {
-                if (in_array($normalizedKey, ['image', 'imageurl', 'img'], true)) {
+                if ($normalizedKey === 'imageurl') {
                     $value = $stored['url'];
+                } elseif (in_array($normalizedKey, ['image', 'img'], true)) {
+                    $data['imageUrl'] = $stored['url'];
+                    $value = null;
                 } else {
                     $data['imageUrl'] = $stored['url'];
                     $value = null;
@@ -1758,7 +1769,7 @@ class PageDataController extends Controller
     private function storeCommitteesUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
     {
         $isPdf = $this->isPdfUpload($file);
-        $folderName = self::COMMITTEES_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
+        $folderName = $this->resolveCommitteesFolderName($section);
         $relativeDirectory = ($isPdf ? 'pdfs/Committees/' : 'images/Committees/').$folderName;
         $absoluteDirectory = public_path($relativeDirectory);
 
@@ -1775,6 +1786,46 @@ class PageDataController extends Controller
             'url' => $url,
             'name' => $file->getClientOriginalName(),
         ];
+    }
+
+    private function resolveCommitteesFolderName(string $section): string
+    {
+        $preferredFolder = self::COMMITTEES_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
+        $existingFolder = $this->findExistingCommitteesFolder($section, $preferredFolder);
+
+        return $existingFolder ?? $preferredFolder;
+    }
+
+    private function findExistingCommitteesFolder(string $section, string $preferredFolder): ?string
+    {
+        $existingFolders = [];
+        foreach ([public_path('images/Committees'), public_path('pdfs/Committees')] as $baseDirectory) {
+            if (! File::isDirectory($baseDirectory)) {
+                continue;
+            }
+
+            foreach (File::directories($baseDirectory) as $directory) {
+                $existingFolders[] = basename($directory);
+            }
+        }
+
+        $existingFolders = array_values(array_unique(array_filter($existingFolders)));
+        if ($existingFolders === []) {
+            return null;
+        }
+
+        $targetSlugs = array_values(array_unique(array_filter([
+            Str::slug($section),
+            Str::slug($preferredFolder),
+        ])));
+
+        foreach ($existingFolders as $folderName) {
+            if (in_array(Str::slug($folderName), $targetSlugs, true)) {
+                return $folderName;
+            }
+        }
+
+        return null;
     }
 
     private function deleteObsoleteStudentCareerFiles(?array $oldData, array $newData): void
@@ -1821,7 +1872,7 @@ class PageDataController extends Controller
             $candidate = is_string($path) && $path !== '' ? $path : $value;
             $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
 
-            if (Str::startsWith($normalized, ['/images/Student Career/', '/pdfs/Student Career/'])) {
+            if (Str::startsWith($normalized, ['/images/StudentLife/', '/pdfs/StudentLife/'])) {
                 return [$normalized];
             }
 

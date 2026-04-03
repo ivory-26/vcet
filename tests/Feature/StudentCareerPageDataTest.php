@@ -43,8 +43,8 @@ class StudentCareerPageDataTest extends TestCase
         $pdfPath = (string) data_get($public->json('data'), 'hPdf');
         $imgPath = (string) data_get($public->json('data'), 'gallery.0.img');
 
-        $this->assertStringStartsWith('/pdfs/Student Career/Sports Committee/', $pdfPath);
-        $this->assertStringStartsWith('/images/Student Career/Sports Committee/', $imgPath);
+        $this->assertStringStartsWith('/pdfs/StudentLife/Sports Committee/', $pdfPath);
+        $this->assertStringStartsWith('/images/StudentLife/Sports Committee/', $imgPath);
         $this->assertFileExists(public_path(ltrim($pdfPath, '/')));
         $this->assertFileExists(public_path(ltrim($imgPath, '/')));
 
@@ -68,5 +68,25 @@ class StudentCareerPageDataTest extends TestCase
             ->assertJsonPath('data.slug', 'career-at-vcet');
 
         $this->assertDatabaseHas('page_data', ['slug' => 'student-career/career-at-vcet']);
+    }
+
+    public function test_student_career_faculty_image_upload_is_persisted_on_fimg_key(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/api/pages/student-career/airnova', [
+            'fName' => 'Prof. Sample',
+            'fMail' => 'sample@vcet.edu.in',
+            'fPhone' => '9999999999',
+            'fImg' => UploadedFile::fake()->create('advisor.jpg', 64, 'image/jpeg'),
+        ])->assertOk()->assertJsonPath('status', 'success');
+
+        $public = $this->getJson('/api/pages/student-career/airnova')
+            ->assertOk()
+            ->assertJsonPath('status', 'success');
+
+        $fImgPath = (string) data_get($public->json('data'), 'fImg');
+        $this->assertStringStartsWith('/images/StudentLife/Airnova/', $fImgPath);
+        $this->assertFileExists(public_path(ltrim($fImgPath, '/')));
     }
 }
