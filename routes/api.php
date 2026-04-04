@@ -223,4 +223,10 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::post('/naac-score-uploads', [NaacScoreUploadController::class, 'store']);
     Route::patch('/naac-score-uploads/{naacScoreUpload}', [NaacScoreUploadController::class, 'update']);
     Route::delete('/naac-score-uploads/{naacScoreUpload}', [NaacScoreUploadController::class, 'destroy']);
+
+    // Explore Us Admin update
+    Route::put('/explore-us/{id}', [\App\Http\Controllers\ExploreUsItemController::class, 'update']);
 });
+
+// Explore Us Public list
+Route::get('/explore-us', [\App\Http\Controllers\ExploreUsItemController::class, 'index']);
