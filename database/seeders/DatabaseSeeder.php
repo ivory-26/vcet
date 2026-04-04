@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             CommitteePageContentSeeder::class,
             DepartmentContentSeeder::class,
             FacultyContentSeeder::class,
+            PlacementSeeder::class,
         ]);
     }
 }
