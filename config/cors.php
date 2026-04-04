@@ -16,17 +16,7 @@ return [
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => [
-        'Content-Type',
-        'Accept',
-        'Authorization',
-        'X-Requested-With',
-        'X-CSRF-TOKEN',
-        'X-XSRF-TOKEN',
-        'Cache-Control',
-        'Pragma',
-        'Expires',
-    ],
+    'allowed_headers' => ['*'],
 
     'exposed_headers' => [],
 
