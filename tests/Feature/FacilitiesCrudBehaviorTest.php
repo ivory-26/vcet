@@ -142,12 +142,12 @@ class FacilitiesCrudBehaviorTest extends TestCase
                     'description' => 'Dedicated safe and comfortable shared space.',
                     'imageUrl' => null,
                 ],
-                'activities' => [
+                'additionalAmenities' => [
                     [
-                        'name' => 'Reading',
-                        'description' => 'Quiet reading and refreshment area.',
+                        'name' => 'Mirror',
+                        'description' => 'Useful amenity for students.',
                         'imageUrl' => $withUpload
-                            ? UploadedFile::fake()->create('activity.jpg', 64, 'image/jpeg')
+                            ? UploadedFile::fake()->create('amenity.jpg', 64, 'image/jpeg')
                             : null,
                     ],
                 ],
@@ -214,7 +214,7 @@ class FacilitiesCrudBehaviorTest extends TestCase
             'central-computing' => data_get($data, 'labs.0.imageUrl'),
             'counselling-cell' => data_get($data, 'staff.0.imageUrl'),
             'differently-abled', 'health-facilities' => data_get($data, 'items.0.imageUrl'),
-            'ladies-common-room' => data_get($data, 'activities.0.imageUrl'),
+            'ladies-common-room' => data_get($data, 'additionalAmenities.0.imageUrl'),
             'library', 'sports-gymkhana' => data_get($data, 'gallery.0.imageUrl'),
             default => null,
         };

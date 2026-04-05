@@ -1052,10 +1052,14 @@ class PageDataController extends Controller
                 'general.title' => ['required', 'string', 'max:30'],
                 'general.description' => ['required', 'string', 'max:280'],
                 'general.imageUrl' => ['nullable', 'string', 'max:280'],
-                'activities' => ['required', 'array', 'max:6'],
-                'activities.*.name' => ['required', 'string', 'max:30'],
-                'activities.*.description' => ['required', 'string', 'max:120'],
+                'activities' => ['nullable', 'array', 'max:6'],
+                'activities.*.name' => ['nullable', 'string', 'max:30'],
+                'activities.*.description' => ['nullable', 'string', 'max:120'],
                 'activities.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'additionalAmenities' => ['nullable', 'array', 'max:6'],
+                'additionalAmenities.*.name' => ['required', 'string', 'max:40'],
+                'additionalAmenities.*.description' => ['required', 'string', 'max:150'],
+                'additionalAmenities.*.imageUrl' => ['nullable', 'string', 'max:280'],
             ],
             'library' => [
                 'librarySections' => ['required', 'array', 'max:5'],
@@ -1233,13 +1237,29 @@ class PageDataController extends Controller
                 'description' => (string) ($general['description'] ?? ''),
                 'imageUrl' => isset($general['imageUrl']) ? (string) $general['imageUrl'] : null,
             ];
-            $normalized['activities'] = array_values(array_map(
+            $existingActivities = [];
+            $existingRecord = PageData::query()->where('slug', "facilities/{$section}")->first();
+            if (is_array($existingRecord?->data)) {
+                $existingActivities = is_array($existingRecord->data['activities'] ?? null)
+                    ? $existingRecord->data['activities']
+                    : [];
+            }
+            $incomingActivities = array_values(array_map(
                 static fn (array $row): array => [
                     'name' => (string) ($row['name'] ?? ''),
                     'description' => (string) ($row['description'] ?? ''),
                     'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
                 ],
                 array_slice(is_array($normalized['activities'] ?? null) ? $normalized['activities'] : [], 0, 6)
+            ));
+            $normalized['activities'] = count($existingActivities) > 0 ? $existingActivities : $incomingActivities;
+            $normalized['additionalAmenities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['additionalAmenities'] ?? null) ? $normalized['additionalAmenities'] : [], 0, 6)
             ));
         }
 
