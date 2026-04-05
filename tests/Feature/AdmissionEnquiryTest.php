@@ -126,6 +126,27 @@ class AdmissionEnquiryTest extends TestCase
     }
 
     #[Test]
+    public function it_accepts_frontend_department_alias_values(): void
+    {
+        $legacyFrontendDepartments = [
+            'Computer Science & Engineering (Data Science)',
+            'Artificial Intelligence & Data Science',
+            'Electronics & Telecommunication Engineering',
+            'Master of Management Studies (MBA)',
+        ];
+
+        foreach ($legacyFrontendDepartments as $department) {
+            $payload = array_merge($this->validPayload(), [
+                'department' => $department,
+                'email' => strtolower(str_replace([' ', '&', '(', ')'], ['', '', '', ''], $department)).'@example.com',
+            ]);
+
+            $this->postJson('/api/enquiries', $payload)->assertStatus(201);
+            $this->assertDatabaseHas('admission_enquiries', ['department' => $department]);
+        }
+    }
+
+    #[Test]
     public function it_rejects_an_invalid_course(): void
     {
         $payload = array_merge($this->validPayload(), ['course' => 'Ph.D.']);
