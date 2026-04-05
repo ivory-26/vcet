@@ -87,6 +87,63 @@ class CommitteePageDataTest extends TestCase
                 ->assertJsonPath('status', 'success')
                 ->assertJsonPath('data.slug', $slug);
         }
+
+        $this->getJson('/api/pages/committees/icc')
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.members.0.email', 'archana.dongre@vcet.edu.in')
+            ->assertJsonPath('data.members.0.address', 'K.T.Marg,Vasai Road (W)');
+    }
+
+    public function test_icc_crud_persists_email_and_address_fields(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/api/pages/committees/icc', [
+            'objectives' => [
+                'Create awareness among all employees regarding workplace safety and dignity under applicable law.',
+            ],
+            'members' => [
+                [
+                    'post' => 'Presiding Officer',
+                    'name' => 'Dr. Archana Dongre',
+                    'email' => 'archana.dongre@vcet.edu.in',
+                    'contact' => '91-9291500000',
+                    'address' => 'K.T.Marg,Vasai Road (W)',
+                ],
+            ],
+        ])->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.members.0.email', 'archana.dongre@vcet.edu.in')
+            ->assertJsonPath('data.members.0.address', 'K.T.Marg,Vasai Road (W)');
+
+        $this->actingAs($admin)->post('/api/pages/committees/icc', [
+            'objectives' => [
+                'Create awareness among all employees regarding workplace safety and dignity under applicable law.',
+            ],
+            'members' => [
+                [
+                    'post' => 'Presiding Officer',
+                    'name' => 'Dr. Archana Dongre',
+                    'email' => 'archana.dongre@vcet.edu.in',
+                    'contact' => '91-9291500000',
+                    'address' => 'Updated Committee Office, VCET Campus',
+                ],
+            ],
+        ])->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.members.0.address', 'Updated Committee Office, VCET Campus');
+
+        $this->getJson('/api/pages/committees/icc')
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.members.0.email', 'archana.dongre@vcet.edu.in')
+            ->assertJsonPath('data.members.0.address', 'Updated Committee Office, VCET Campus');
+
+        $this->actingAs($admin)
+            ->deleteJson('/api/pages/committees/icc')
+            ->assertOk()
+            ->assertJsonPath('status', 'success');
     }
 
     public function test_committees_document_pdf_and_image_upload_update_and_delete_cleanup_work(): void

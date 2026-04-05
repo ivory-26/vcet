@@ -1518,7 +1518,9 @@ class PageDataController extends Controller
                 'members' => ['nullable', 'array', 'max:15'],
                 'members.*.post' => ['required', 'string', 'max:80'],
                 'members.*.name' => ['required', 'string', 'max:80'],
+                'members.*.email' => ['nullable', 'string', 'max:40'],
                 'members.*.contact' => ['nullable', 'string', 'max:40'],
+                'members.*.address' => ['nullable', 'string', 'max:180'],
             ],
             'equal-opportunity' => [
                 'objectives' => ['nullable', 'array', 'max:10'],
@@ -1611,6 +1613,7 @@ class PageDataController extends Controller
                         'designation' => trim((string) ($row['designation'] ?? '')),
                         'contact' => trim((string) ($row['contact'] ?? '')),
                         'email' => trim((string) ($row['email'] ?? '')),
+                        'address' => trim((string) ($row['address'] ?? '')),
                     ];
                 },
                 $normalized['members']
