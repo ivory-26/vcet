@@ -1005,7 +1005,7 @@ class PageDataController extends Controller
             ));
         }
 
-        return $normalized;
+        return $this->normalizeNestedDisplayOrder($normalized);
     }
 
     private function validateFacilitiesPayload(Request $request, string $section): void
@@ -1423,7 +1423,7 @@ class PageDataController extends Controller
             ));
         }
 
-        return $normalized;
+        return $this->normalizeNestedDisplayOrder($normalized);
     }
 
     private function validateStudentCareerPayload(Request $request, string $section): void
@@ -1447,7 +1447,7 @@ class PageDataController extends Controller
         $normalized['slug'] = $section;
         $normalized['updatedAt'] = now()->toIso8601String();
 
-        return $normalized;
+        return $this->normalizeNestedDisplayOrder($normalized);
     }
 
     private function validateCommitteesPayload(Request $request, string $section): void
@@ -1655,7 +1655,38 @@ class PageDataController extends Controller
             ), 0, 10));
         }
 
-        return $normalized;
+        return $this->normalizeNestedDisplayOrder($normalized);
+    }
+
+    private function normalizeNestedDisplayOrder(array $payload): array
+    {
+        foreach ($payload as $key => $value) {
+            if (! is_array($value)) {
+                continue;
+            }
+
+            if (array_is_list($value)) {
+                $payload[$key] = array_values(array_map(
+                    function (mixed $item, int $index): mixed {
+                        if (! is_array($item)) {
+                            return $item;
+                        }
+
+                        $item['displayOrder'] = $index + 1;
+
+                        return $this->normalizeNestedDisplayOrder($item);
+                    },
+                    $value,
+                    array_keys($value)
+                ));
+
+                continue;
+            }
+
+            $payload[$key] = $this->normalizeNestedDisplayOrder($value);
+        }
+
+        return $payload;
     }
 
     private function processAndStoreStudentCareerFiles(array $data, string $section, array &$uploadedManagedPaths = []): array
