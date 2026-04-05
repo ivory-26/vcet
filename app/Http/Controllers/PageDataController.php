@@ -56,6 +56,10 @@ class PageDataController extends Controller
         'emechto' => 'Emechto',
         'external-projects' => 'External Projects',
         'career-at-vcet' => 'Career At VCET',
+        'training' => 'Training',
+        'placement' => 'Placement',
+        'e-cell' => 'E Cell',
+        'iiic' => 'IIIC',
     ];
 
     private const COMMITTEES_SECTION_FOLDERS = [
@@ -1699,8 +1703,8 @@ class PageDataController extends Controller
     private function storeStudentCareerUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
     {
         $isPdf = $this->isPdfUpload($file);
-        $folderName = self::STUDENT_CAREER_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
-        $relativeDirectory = ($isPdf ? 'pdfs/StudentLife/' : 'images/StudentLife/').$folderName;
+        $folderName = $this->resolveStudentCareerFolderName($section);
+        $relativeDirectory = ($isPdf ? 'pdfs/' : 'images/').$folderName;
         $absoluteDirectory = public_path($relativeDirectory);
 
         File::ensureDirectoryExists($absoluteDirectory);
@@ -1716,6 +1720,62 @@ class PageDataController extends Controller
             'url' => $url,
             'name' => $file->getClientOriginalName(),
         ];
+    }
+
+    private function resolveStudentCareerFolderName(string $section): string
+    {
+        if ($section === 'training') {
+            return 'Trainging & Placement/Training';
+        }
+
+        if ($section === 'placement') {
+            return 'Trainging & Placement/Placement';
+        }
+
+        if ($section === 'e-cell') {
+            return 'Trainging & Placement/e-cell';
+        }
+
+        if ($section === 'iiic') {
+            return 'Trainging & Placement/iiic';
+        }
+
+        $preferredFolder = 'StudentLife/'.(self::STUDENT_CAREER_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section)));
+        $existingFolder = $this->findExistingStudentCareerFolder($section, $preferredFolder);
+
+        return $existingFolder ?? $preferredFolder;
+    }
+
+    private function findExistingStudentCareerFolder(string $section, string $preferredFolder): ?string
+    {
+        $existingFolders = [];
+        foreach ([public_path('images/StudentLife'), public_path('pdfs/StudentLife')] as $baseDirectory) {
+            if (! File::isDirectory($baseDirectory)) {
+                continue;
+            }
+
+            foreach (File::directories($baseDirectory) as $directory) {
+                $existingFolders[] = 'StudentLife/'.basename($directory);
+            }
+        }
+
+        $existingFolders = array_values(array_unique(array_filter($existingFolders)));
+        if ($existingFolders === []) {
+            return null;
+        }
+
+        $targetSlugs = array_values(array_unique(array_filter([
+            Str::slug($section),
+            Str::slug($preferredFolder),
+        ])));
+
+        foreach ($existingFolders as $folderName) {
+            if (in_array(Str::slug($folderName), $targetSlugs, true)) {
+                return $folderName;
+            }
+        }
+
+        return null;
     }
 
     private function processAndStoreCommitteesFiles(array $data, string $section, array &$uploadedManagedPaths = []): array
@@ -1872,7 +1932,12 @@ class PageDataController extends Controller
             $candidate = is_string($path) && $path !== '' ? $path : $value;
             $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
 
-            if (Str::startsWith($normalized, ['/images/StudentLife/', '/pdfs/StudentLife/'])) {
+            if (Str::startsWith($normalized, [
+                '/images/StudentLife/',
+                '/pdfs/StudentLife/',
+                '/images/Trainging & Placement/',
+                '/pdfs/Trainging & Placement/',
+            ])) {
                 return [$normalized];
             }
 
