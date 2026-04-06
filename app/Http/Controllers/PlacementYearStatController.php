@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Traits\HasPagination;
 use App\Models\PlacementYearStat;
 use Illuminate\Http\JsonResponse;
@@ -9,29 +10,32 @@ use Illuminate\Http\Request;
 
 class PlacementYearStatController extends Controller
 {
+    use InteractsWithPublicApiCache;
     use HasPagination;
 
     /**
      * Public endpoint — returns all stats ordered for the homepage bar chart.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $query = PlacementYearStat::orderBy('sort_order')->orderBy('id');
-        $result = $this->paginateQuery($query);
+        return $this->publicCachedJson('placement-year-stats.index', function () use ($request): array {
+            $query = PlacementYearStat::orderBy('sort_order')->orderBy('id');
+            $result = $this->paginateQuery($query, $request);
 
-        if (is_array($result)) {
-            return response()->json($result);
-        }
+            if (is_array($result)) {
+                return $result;
+            }
 
-        return response()->json([
-            'data' => $result->items(),
-            'meta' => [
-                'current_page' => $result->currentPage(),
-                'last_page' => $result->lastPage(),
-                'per_page' => $result->perPage(),
-                'total' => $result->total(),
-            ],
-        ]);
+            return [
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     /**
@@ -54,6 +58,7 @@ class PlacementYearStatController extends Controller
             'is_ongoing' => (bool) ($validated['is_ongoing'] ?? false),
             'sort_order' => $validated['sort_order'] ?? (PlacementYearStat::max('sort_order') ?? 0) + 1,
         ]);
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Stat created.', 'stat' => $stat], 201);
     }
@@ -72,6 +77,7 @@ class PlacementYearStatController extends Controller
         ]);
 
         $placementYearStat->update($validated);
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Stat updated.', 'stat' => $placementYearStat->fresh()]);
     }
@@ -82,6 +88,7 @@ class PlacementYearStatController extends Controller
     public function destroy(PlacementYearStat $placementYearStat): JsonResponse
     {
         $placementYearStat->delete();
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Stat deleted.']);
     }

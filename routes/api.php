@@ -11,6 +11,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroSlideController;
+use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\NaacScoreUploadController;
 use App\Http\Controllers\NewsTickerController;
 use App\Http\Controllers\NoticeController;
@@ -44,6 +45,8 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 | to prevent API flooding.
 */
 Route::middleware('throttle:api-public')->group(function (): void {
+    Route::get('/homepage', [HomepageController::class, 'index']);
+
     // Admissions — public read
     Route::get('/admissions', [AdmissionSectionController::class, 'index']);
     Route::get('/admissions/{admissionSection:slug}', [AdmissionSectionController::class, 'show']);
@@ -263,4 +266,3 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     // Explore Us Admin update
     Route::put('/explore-us/{id}', [\App\Http\Controllers\ExploreUsItemController::class, 'update']);
 });
-

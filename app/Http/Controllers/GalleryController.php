@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Traits\HasPagination;
 use App\Models\Gallery;
 use App\Support\ProjectUploads;
@@ -9,36 +10,39 @@ use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
+    use InteractsWithPublicApiCache;
     use HasPagination;
 
     public function index(Request $request)
     {
-        $query = Gallery::query();
+        return $this->publicCachedJson('galleries.index', function () use ($request): array {
+            $query = Gallery::query();
 
-        if ($request->has('active') && $request->boolean('active')) {
-            $query->where('is_active', true);
-        }
+            if ($request->has('active') && $request->boolean('active')) {
+                $query->where('is_active', true);
+            }
 
-        $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
-        $result = $this->paginateQuery($query, $request);
+            $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
+            $result = $this->paginateQuery($query, $request);
 
-        if (is_array($result)) {
-            return response()->json([
+            if (is_array($result)) {
+                return [
+                    'success' => true,
+                    'data' => $result,
+                ];
+            }
+
+            return [
                 'success' => true,
-                'data' => $result,
-            ]);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $result->items(),
-            'meta' => [
-                'current_page' => $result->currentPage(),
-                'last_page' => $result->lastPage(),
-                'per_page' => $result->perPage(),
-                'total' => $result->total(),
-            ],
-        ]);
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function store(Request $request)
@@ -68,6 +72,7 @@ class GalleryController extends Controller
         }
 
         $gallery->save();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $gallery], 201);
     }
@@ -112,6 +117,7 @@ class GalleryController extends Controller
         }
 
         $gallery->save();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $gallery]);
     }
@@ -120,6 +126,7 @@ class GalleryController extends Controller
     {
         ProjectUploads::deleteAny($gallery->image_name);
         $gallery->delete();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'message' => 'Gallery deleted.']);
     }

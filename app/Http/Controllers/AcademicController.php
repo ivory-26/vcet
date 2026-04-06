@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\Academic;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -10,22 +11,26 @@ use Illuminate\Support\Facades\File;
 
 class AcademicController extends Controller
 {
+    use InteractsWithPublicApiCache;
+
     /**
      * Get academics data (public endpoint).
      */
-    public function show(): JsonResponse
+    public function show(Request $request): JsonResponse
     {
-        $academic = Academic::singleton();
+        return $this->publicCachedJson('academics.show', function (): array {
+            $academic = Academic::singleton();
 
-        return response()->json([
-            'data' => [
-                'programBooklets' => $academic->program_booklets,
-                'academicCalendars' => $academic->academic_calendars,
-                'dean' => $academic->dean,
-                'obe' => $academic->obe,
-                'updatedAt' => $academic->updated_at?->toIso8601String(),
-            ],
-        ]);
+            return [
+                'data' => [
+                    'programBooklets' => $academic->program_booklets,
+                    'academicCalendars' => $academic->academic_calendars,
+                    'dean' => $academic->dean,
+                    'obe' => $academic->obe,
+                    'updatedAt' => $academic->updated_at?->toIso8601String(),
+                ],
+            ];
+        }, $request);
     }
 
     /**
@@ -63,6 +68,7 @@ class AcademicController extends Controller
             'dean' => $dean,
             'obe' => $obe,
         ]);
+        $this->bustPublicApiCache();
 
         $academic->refresh();
 

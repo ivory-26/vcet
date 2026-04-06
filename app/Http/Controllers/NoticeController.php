@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNoticeRequest;
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Requests\UpdateNoticeRequest;
 use App\Models\Notice;
 use App\Support\ProjectUploads;
@@ -15,18 +16,21 @@ use Illuminate\Support\Str;
 
 class NoticeController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $notices = Notice::query()
-            ->where('is_active', true)
-            ->where(function ($q) {
-                $q->whereNull('deactivates_at')
-                    ->orWhere('deactivates_at', '>', now());
-            })
-            ->latest()
-            ->get();
+    use InteractsWithPublicApiCache;
 
-        return response()->json($notices);
+    public function index(Request $request): JsonResponse
+    {
+        return $this->publicCachedJson('notices.index', function (): array {
+            return Notice::query()
+                ->where('is_active', true)
+                ->where(function ($q): void {
+                    $q->whereNull('deactivates_at')
+                        ->orWhere('deactivates_at', '>', now());
+                })
+                ->latest()
+                ->get()
+                ->all();
+        }, $request);
     }
 
     public function all(): JsonResponse
@@ -50,6 +54,7 @@ class NoticeController extends Controller
             ...$this->buildPdfAttributes($request->file('pdf')),
             'added_by' => $userId,
         ]);
+        $this->bustPublicApiCache();
 
         $notice->refresh()->load('author:id,name,email');
 
@@ -77,6 +82,7 @@ class NoticeController extends Controller
         }
 
         $notice->update($validated);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'Notice updated successfully.',
@@ -100,6 +106,7 @@ class NoticeController extends Controller
     public function activate(Notice $notice): JsonResponse
     {
         $notice->update(['is_active' => true]);
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Notice activated.', 'notice' => $notice]);
     }
@@ -107,6 +114,7 @@ class NoticeController extends Controller
     public function deactivate(Notice $notice): JsonResponse
     {
         $notice->update(['is_active' => false]);
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Notice deactivated.', 'notice' => $notice]);
     }
@@ -118,6 +126,7 @@ class NoticeController extends Controller
         ]);
 
         $notice->update(['deactivates_at' => $request->input('deactivates_at')]);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'Deactivation schedule updated.',
@@ -129,6 +138,7 @@ class NoticeController extends Controller
     {
         ProjectUploads::deleteAny($notice->pdf_name);
         $notice->delete();
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Notice deleted.']);
     }
@@ -137,6 +147,7 @@ class NoticeController extends Controller
     {
         $notice = Notice::withTrashed()->findOrFail($id);
         $notice->restore();
+        $this->bustPublicApiCache();
 
         return response()->json(['message' => 'Notice restored.', 'notice' => $notice]);
     }

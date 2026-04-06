@@ -2,32 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Traits\HasPagination;
 use App\Models\ExploreUsItem;
 use Illuminate\Http\Request;
 
 class ExploreUsItemController extends Controller
 {
+    use InteractsWithPublicApiCache;
     use HasPagination;
 
-    public function index()
+    public function index(Request $request)
     {
-        $query = ExploreUsItem::orderBy('id');
-        $result = $this->paginateQuery($query);
+        return $this->publicCachedJson('explore-us.index', function () use ($request): array {
+            $query = ExploreUsItem::orderBy('id');
+            $result = $this->paginateQuery($query, $request);
 
-        if (is_array($result)) {
-            return response()->json($result);
-        }
+            if (is_array($result)) {
+                return $result;
+            }
 
-        return response()->json([
-            'data' => $result->items(),
-            'meta' => [
-                'current_page' => $result->currentPage(),
-                'last_page' => $result->lastPage(),
-                'per_page' => $result->perPage(),
-                'total' => $result->total(),
-            ],
-        ]);
+            return [
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function update(Request $request, $id)
@@ -39,6 +43,7 @@ class ExploreUsItemController extends Controller
 
         $item = ExploreUsItem::findOrFail($id);
         $item->update($request->only(['url', 'title']));
+        $this->bustPublicApiCache();
 
         return response()->json($item);
     }

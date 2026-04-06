@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Support\ProjectUploads;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -46,19 +45,14 @@ class HeroSlide extends Model
         'image_url',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'is_fixed' => 'boolean',
-            'sort_order' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_fixed' => 'boolean',
+        'sort_order' => 'integer',
+    ];
 
-    protected function imageUrl(): Attribute
+    public function getImageUrlAttribute(): ?string
     {
-        return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->image_name)
-        );
+        return ProjectUploads::url($this->image_name);
     }
 }

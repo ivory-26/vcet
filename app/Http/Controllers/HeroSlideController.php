@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Traits\HasPagination;
 use App\Models\HeroSlide;
 use App\Support\ProjectUploads;
@@ -12,36 +13,39 @@ use Illuminate\Support\Str;
 
 class HeroSlideController extends Controller
 {
+    use InteractsWithPublicApiCache;
     use HasPagination;
 
     public function index(Request $request)
     {
-        $query = HeroSlide::query();
+        return $this->publicCachedJson('hero-slides.index', function () use ($request): array {
+            $query = HeroSlide::query();
 
-        if ($request->has('active') && $request->boolean('active')) {
-            $query->where('is_active', true);
-        }
+            if ($request->has('active') && $request->boolean('active')) {
+                $query->where('is_active', true);
+            }
 
-        $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
-        $result = $this->paginateQuery($query, $request);
+            $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
+            $result = $this->paginateQuery($query, $request);
 
-        if (is_array($result)) {
-            return response()->json([
+            if (is_array($result)) {
+                return [
+                    'success' => true,
+                    'data' => $result,
+                ];
+            }
+
+            return [
                 'success' => true,
-                'data' => $result,
-            ]);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $result->items(),
-            'meta' => [
-                'current_page' => $result->currentPage(),
-                'last_page' => $result->lastPage(),
-                'per_page' => $result->perPage(),
-                'total' => $result->total(),
-            ],
-        ]);
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function store(Request $request)
@@ -76,6 +80,7 @@ class HeroSlideController extends Controller
         }
 
         $slide->save();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $slide], 201);
     }
@@ -131,6 +136,7 @@ class HeroSlideController extends Controller
         }
 
         $heroSlide->save();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $heroSlide]);
     }
@@ -146,6 +152,7 @@ class HeroSlideController extends Controller
 
         ProjectUploads::deleteAny($heroSlide->image_name);
         $heroSlide->delete();
+        $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'message' => 'Slide deleted.']);
     }

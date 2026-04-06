@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\PageData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 class PageDataController extends Controller
 {
+    use InteractsWithPublicApiCache;
+
     private const RESEARCH_SECTION_FOLDERS = [
         'research-intro' => 'Introduction',
         'funded-research' => 'Funded Research',
@@ -89,21 +92,23 @@ class PageDataController extends Controller
         'code-of-conduct' => 'Code of Conduct',
     ];
 
-    public function getPageData(string $slug): JsonResponse
+    public function getPageData(Request $request, string $slug): JsonResponse
     {
-        $pageData = PageData::where('slug', $slug)->first();
+        return $this->publicCachedJson("pages.{$slug}", function () use ($slug): array {
+            $pageData = PageData::where('slug', $slug)->first();
 
-        if (! $pageData) {
-            return response()->json([
+            if (! $pageData) {
+                return [
+                    'status' => 'success',
+                    'data' => [],
+                ];
+            }
+
+            return [
                 'status' => 'success',
-                'data' => [],
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $pageData->data,
-        ]);
+                'data' => $pageData->data,
+            ];
+        }, $request);
     }
 
     public function updatePageData(Request $request, string $slug): JsonResponse
@@ -177,6 +182,7 @@ class PageDataController extends Controller
             ['slug' => $slug],
             ['data' => $data]
         );
+        $this->bustPublicApiCache();
 
         if ($aboutSection !== null) {
             $this->deleteObsoleteAboutFiles($existingAboutData, $data);
@@ -215,6 +221,7 @@ class PageDataController extends Controller
 
             $existing->delete();
         }
+        $this->bustPublicApiCache();
 
         return response()->json([
             'status' => 'success',
@@ -224,7 +231,7 @@ class PageDataController extends Controller
 
     public function getAboutData(string $slug): JsonResponse
     {
-        return $this->getPageData($this->toAboutSlug($slug));
+        return $this->getPageData(request(), $this->toAboutSlug($slug));
     }
 
     public function updateAboutData(Request $request, string $slug): JsonResponse
@@ -241,6 +248,7 @@ class PageDataController extends Controller
             $this->deleteAboutFilesFromPayload($existing->data);
             $existing->delete();
         }
+        $this->bustPublicApiCache();
 
         return response()->json([
             'status' => 'success',

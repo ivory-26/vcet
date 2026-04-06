@@ -2,35 +2,39 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Traits\HasPagination;
 use App\Models\NewsTicker;
 use Illuminate\Http\Request;
 
 class NewsTickerController extends Controller
 {
+    use InteractsWithPublicApiCache;
     use HasPagination;
 
-    public function index()
+    public function index(Request $request)
     {
-        $query = NewsTicker::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->orderBy('created_at', 'desc');
+        return $this->publicCachedJson('news-ticker.index', function () use ($request): array {
+            $query = NewsTicker::where('is_active', true)
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('created_at', 'desc');
 
-        $result = $this->paginateQuery($query);
+            $result = $this->paginateQuery($query, $request);
 
-        if (is_array($result)) {
-            return response()->json($result);
-        }
+            if (is_array($result)) {
+                return $result;
+            }
 
-        return response()->json([
-            'data' => $result->items(),
-            'meta' => [
-                'current_page' => $result->currentPage(),
-                'last_page' => $result->lastPage(),
-                'per_page' => $result->perPage(),
-                'total' => $result->total(),
-            ],
-        ]);
+            return [
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function all()
@@ -65,6 +69,7 @@ class NewsTickerController extends Controller
         ]);
 
         $newsTicker = NewsTicker::create($validated);
+        $this->bustPublicApiCache();
 
         return response()->json(['data' => $newsTicker], 201);
     }
@@ -84,6 +89,7 @@ class NewsTickerController extends Controller
         ]);
 
         $newsTicker->update($validated);
+        $this->bustPublicApiCache();
 
         return response()->json(['data' => $newsTicker]);
     }
@@ -91,6 +97,7 @@ class NewsTickerController extends Controller
     public function destroy(NewsTicker $newsTicker)
     {
         $newsTicker->delete();
+        $this->bustPublicApiCache();
 
         return response()->json(null, 204);
     }
