@@ -32,6 +32,7 @@ class PublicApiCache
                 self::STALE_WHILE_REVALIDATE_SECONDS
             ),
             'Vary' => 'Accept',
+            'X-Cache-Version' => (string) self::version(),
         ];
     }
 
@@ -55,5 +56,10 @@ class PublicApiCache
     private static function version(): int
     {
         return (int) Cache::get(self::VERSION_KEY, 1);
+    }
+
+    public static function getVersion(): int
+    {
+        return self::version();
     }
 }

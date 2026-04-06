@@ -11,6 +11,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HeroSlideController;
+use App\Http\Controllers\HomepageBannerController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\NaacScoreUploadController;
 use App\Http\Controllers\NewsTickerController;
@@ -47,27 +48,27 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 Route::middleware('throttle:api-public')->group(function (): void {
     Route::get('/homepage', [HomepageController::class, 'index']);
 
-    // Admissions — public read
+    // Admissions ΓÇö public read
     Route::get('/admissions', [AdmissionSectionController::class, 'index']);
     Route::get('/admissions/{admissionSection:slug}', [AdmissionSectionController::class, 'show']);
 
-    // Notices — public read
+    // Notices ΓÇö public read
     Route::get('/notices', [NoticeController::class, 'index']);
 
-    // Events — public read
+    // Events ΓÇö public read
     Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
 
-    // Placements — public read
+    // Placements ΓÇö public read
     Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
 
-    // Placement year stats — public read for homepage chart
+    // Placement year stats ΓÇö public read for homepage chart
     Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);
 
     // Hero Slides - Public read
     Route::get('/hero-slides', [HeroSlideController::class, 'index']);
-    Route::get('/homepage-banners', [HeroSlideController::class, 'index']);
     Route::get('/hero-slides/{heroSlide}', [HeroSlideController::class, 'show']);
-    Route::get('/homepage-banners/{heroSlide}', [HeroSlideController::class, 'show']);
+    Route::get('/homepage-banners', [HomepageBannerController::class, 'index']);
+    Route::get('/homepage-banners/{homepageBanner}', [HomepageBannerController::class, 'show']);
 
     // Galleries - Public read
     Route::get('/galleries', [GalleryController::class, 'index']);
@@ -125,7 +126,7 @@ Route::middleware('throttle:api-downloads')->group(function (): void {
     Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
     Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
     Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']);
-    Route::get('/homepage-banners/{id}/image', [HeroSlideController::class, 'serveImage']);
+    Route::get('/homepage-banners/{id}/image', [HomepageBannerController::class, 'serveImage']);
     Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
     Route::get('/testimonials/{id}/image', [TestimonialController::class, 'serveImage']);
     Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
@@ -158,7 +159,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     // Academics - Admin management
     Route::post('/pages/academics', [AcademicController::class, 'update']);
 
-    // Admissions — admin management
+    // Admissions ΓÇö admin management
     Route::get('/admissions/all', [AdmissionSectionController::class, 'all']);
     Route::post('/admissions', [AdmissionSectionController::class, 'store']);
     Route::patch('/admissions/{admissionSection}', [AdmissionSectionController::class, 'update']);
@@ -170,7 +171,7 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::get('/admission-items/{admissionItem}/pdf-preview', [AdmissionItemController::class, 'previewPdf']);
     Route::get('/admission-items/{admissionItem}/image-preview', [AdmissionItemController::class, 'previewImage']);
 
-    // Notices — admin management
+    // Notices ΓÇö admin management
     Route::get('/notices/all', [NoticeController::class, 'all']);
     Route::get('/notices/{notice}/pdf-preview', [NoticeController::class, 'previewPdf']);
     Route::post('/notices', [NoticeController::class, 'store']);
@@ -181,28 +182,28 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
     Route::post('/notices/{id}/restore', [NoticeController::class, 'restore']);
 
-    // Events — admin management
+    // Events ΓÇö admin management
     Route::get('/events/all', [\App\Http\Controllers\EventController::class, 'all']);
     Route::get('/events/{event}/image-preview', [\App\Http\Controllers\EventController::class, 'previewImage']);
     Route::get('/events/{event}/attachment-preview', [\App\Http\Controllers\EventController::class, 'previewAttachment']);
     Route::apiResource('events', \App\Http\Controllers\EventController::class)->except(['index']);
 
-    // Placements — admin management
+    // Placements ΓÇö admin management
     Route::get('/placements/all', [\App\Http\Controllers\PlacementController::class, 'all']);
     Route::apiResource('placements', \App\Http\Controllers\PlacementController::class)->except(['index']);
 
-    // Placement year stats — admin CRUD
+    // Placement year stats ΓÇö admin CRUD
     Route::post('/placement-year-stats', [PlacementYearStatController::class, 'store']);
     Route::patch('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'update']);
     Route::delete('/placement-year-stats/{placementYearStat}', [PlacementYearStatController::class, 'destroy']);
 
     // Hero Slides - Admin CRUD
     Route::post('/hero-slides', [HeroSlideController::class, 'store']);
-    Route::post('/homepage-banners', [HeroSlideController::class, 'store']);
     Route::match(['post', 'put', 'patch'], '/hero-slides/{heroSlide}', [HeroSlideController::class, 'update']);
-    Route::match(['post', 'put', 'patch'], '/homepage-banners/{heroSlide}', [HeroSlideController::class, 'update']);
     Route::delete('/hero-slides/{heroSlide}', [HeroSlideController::class, 'destroy']);
-    Route::delete('/homepage-banners/{heroSlide}', [HeroSlideController::class, 'destroy']);
+    Route::post('/homepage-banners', [HomepageBannerController::class, 'store']);
+    Route::match(['post', 'put', 'patch'], '/homepage-banners/{homepageBanner}', [HomepageBannerController::class, 'update']);
+    Route::delete('/homepage-banners/{homepageBanner}', [HomepageBannerController::class, 'destroy']);
 
     // Galleries - Admin CRUD
     Route::post('/galleries', [GalleryController::class, 'store']);

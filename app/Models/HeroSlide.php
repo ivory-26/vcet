@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -55,10 +54,6 @@ class HeroSlide extends Model
     {
         if (! $this->id) {
             return null;
-        }
-
-        if ($this->is_fixed) {
-            return '/api/homepage-banners/'.$this->id.'/image';
         }
 
         return '/api/hero-slides/'.$this->id.'/image';

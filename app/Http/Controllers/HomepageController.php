@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\ExploreUsItem;
 use App\Models\Gallery;
 use App\Models\HeroSlide;
+use App\Models\HomepageBanner;
 use App\Models\NaacScoreUpload;
 use App\Models\NewsTicker;
 use App\Models\Notice;
@@ -25,19 +26,17 @@ class HomepageController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->publicCachedJson('homepage.index', function (): array {
-            $allHeroEntries = HeroSlide::query()
+            $heroSlides = HeroSlide::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order', 'asc')
                 ->orderBy('created_at', 'desc')
                 ->get();
 
-            $heroSlides = $allHeroEntries
-                ->filter(fn (HeroSlide $slide): bool => ! $slide->is_fixed)
-                ->values();
-
-            $homepageBanners = $allHeroEntries
-                ->filter(fn (HeroSlide $slide): bool => (bool) $slide->is_fixed)
-                ->values();
+            $homepageBanners = HomepageBanner::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('created_at', 'desc')
+                ->get();
 
             $today = now()->toDateString();
             $currentTime = now()->format('H:i');
