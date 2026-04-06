@@ -6,6 +6,7 @@ use App\Http\Traits\HasPagination;
 use App\Models\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class DepartmentController extends Controller
@@ -50,7 +51,10 @@ class DepartmentController extends Controller
      */
     public function showBySlug(string $slug): JsonResponse
     {
-        $department = Department::where('slug', $slug)->firstOrFail();
+        $department = Department::query()
+            ->where('slug', $slug)
+            ->orWhere('slug', Str::slug($slug))
+            ->firstOrFail();
 
         return response()->json([
             'success' => true,

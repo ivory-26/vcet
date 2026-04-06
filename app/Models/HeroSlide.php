@@ -35,6 +35,7 @@ class HeroSlide extends Model
         'button_link',
         'sort_order',
         'is_active',
+        'is_fixed',
     ];
 
     protected $hidden = [
@@ -49,6 +50,7 @@ class HeroSlide extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_fixed' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
