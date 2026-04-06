@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             DepartmentContentSeeder::class,
             FacultyContentSeeder::class,
             PlacementSeeder::class,
+            ExamPageContentSeeder::class,
         ]);
     }
 }
