@@ -116,11 +116,13 @@ class PageDataController extends Controller
         $facilitiesSection = null;
         $studentCareerSection = null;
         $committeesSection = null;
+        $examSection = null;
         $existingAboutData = null;
         $existingResearchData = null;
         $existingFacilitiesData = null;
         $existingStudentCareerData = null;
         $existingCommitteesData = null;
+        $existingExamData = null;
 
         if (Str::startsWith($slug, 'about/')) {
             $aboutSection = Str::after($slug, 'about/');
@@ -142,6 +144,10 @@ class PageDataController extends Controller
             $committeesSection = Str::after($slug, 'committees/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingCommitteesData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        } elseif (Str::startsWith($slug, 'exam/')) {
+            $examSection = Str::after($slug, 'exam/');
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingExamData = is_array($existingRecord?->data) ? $existingRecord->data : null;
         }
 
         try {
@@ -165,6 +171,9 @@ class PageDataController extends Controller
                 $data = $this->processAndStoreCommitteesFiles($payload, $committeesSection, $uploadedManagedPaths);
                 $this->validateCommitteesPayload($request->replace($data), $committeesSection);
                 $data = $this->normalizeCommitteesPayload($committeesSection, $data);
+            } elseif (isset($examSection)) {
+                $data = $payload;
+                $data['updatedAt'] = now()->toIso8601String();
             } else {
                 $data = $this->processAndStoreFiles($payload, "pages/{$slug}", null, $uploadedManagedPaths);
             }
