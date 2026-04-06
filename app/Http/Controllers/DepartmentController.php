@@ -91,6 +91,13 @@ class DepartmentController extends Controller
      */
     public function update(Request $request, Department $department): JsonResponse
     {
+        \Log::info('Department Update Payload:', [
+            'department_id' => $department->id,
+            'input' => $request->except('content'),
+            'content_keys' => $request->has('content') ? array_keys($request->input('content', [])) : [],
+            'content_files' => $request->file('content') ? array_keys($request->file('content', [])) : []
+        ]);
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => [
@@ -121,8 +128,9 @@ class DepartmentController extends Controller
     private function processNestedFiles($arrayOrFile)
     {
         if ($arrayOrFile instanceof \Illuminate\Http\UploadedFile) {
-            // Generates a unique name and stores in storage/app/public/departments
-            return $arrayOrFile->store('departments', 'public');
+            // Uses the uploaded file's original name and stores in storage/app/public/departments
+            $originalName = $arrayOrFile->getClientOriginalName();
+            return $arrayOrFile->storeAs('departments', $originalName, 'public');
         }
 
         if (is_array($arrayOrFile)) {
