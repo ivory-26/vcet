@@ -40,115 +40,6 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| Public API Routes (Rate Limited: 60 req/min per IP)
-|--------------------------------------------------------------------------
-| These routes are accessible without authentication and are rate-limited
-| to prevent API flooding.
-*/
-Route::middleware('throttle:api-public')->group(function (): void {
-    Route::get('/homepage', [HomepageController::class, 'index']);
-
-    // Admissions ΓÇö public read
-    Route::get('/admissions', [AdmissionSectionController::class, 'index']);
-    Route::get('/admissions/{admissionSection:slug}', [AdmissionSectionController::class, 'show']);
-
-    // Notices ΓÇö public read
-    Route::get('/notices', [NoticeController::class, 'index']);
-
-    // Events ΓÇö public read
-    Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
-
-    // Placements ΓÇö public read
-    Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
-
-    // Placement year stats ΓÇö public read for homepage chart
-    Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);
-
-    // Hero Slides - Public read
-    Route::get('/hero-slides', [HeroSlideController::class, 'index']);
-    Route::get('/hero-slides/{heroSlide}', [HeroSlideController::class, 'show']);
-    Route::get('/homepage-banners', [HomepageBannerController::class, 'index']);
-    Route::get('/homepage-banners/{homepageBanner}', [HomepageBannerController::class, 'show']);
-
-    // Galleries - Public read
-    Route::get('/galleries', [GalleryController::class, 'index']);
-    Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
-
-    // Testimonials - Public read
-    Route::get('/testimonials', [TestimonialController::class, 'index']);
-    Route::get('/testimonials/{testimonial}', [TestimonialController::class, 'show']);
-
-    // News Ticker - Public read
-    Route::get('/news-ticker', [NewsTickerController::class, 'index']);
-
-    // Achievements - Public read
-    Route::get('/achievements', [AchievementController::class, 'index']);
-
-    // Academics - Public read
-    Route::get('/pages/academics', [AcademicController::class, 'show']);
-
-    // Dynamic Pages - Public read
-    Route::get('/pages/about/{slug}', [PageDataController::class, 'getAboutData'])->where('slug', '.*');
-    Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
-
-    // SSS Report uploads - Public read
-    Route::get('/sss-report-uploads', [SssReportUploadController::class, 'index']);
-    Route::get('/best-practice-uploads', [BestPracticeUploadController::class, 'index']);
-    Route::get('/naac-score-uploads', [NaacScoreUploadController::class, 'index']);
-
-    // Placement Partners - Public read
-    Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
-    Route::get('/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'show']);
-
-    // Departments - Public read
-    Route::get('/departments', [DepartmentController::class, 'index']);
-    Route::get('/departments/slug/{slug}', [DepartmentController::class, 'showBySlug']);
-    Route::get('/departments/{department}', [DepartmentController::class, 'show']);
-
-    // Faculty - Public read
-    Route::get('/faculty', [FacultyController::class, 'index']);
-    Route::get('/faculty/{faculty}', [FacultyController::class, 'show']);
-
-    // Explore Us Public list
-    Route::get('/explore-us', [\App\Http\Controllers\ExploreUsItemController::class, 'index']);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Public File Downloads (Rate Limited: 30 req/min per IP)
-|--------------------------------------------------------------------------
-| Stricter rate limit for file downloads to prevent bandwidth abuse.
-*/
-Route::middleware('throttle:api-downloads')->group(function (): void {
-    Route::get('/admission-items/{admissionItem}/pdf', [AdmissionItemController::class, 'pdf']);
-    Route::get('/admission-items/{admissionItem}/image', [AdmissionItemController::class, 'image']);
-    Route::get('/notices/{notice}/pdf', [NoticeController::class, 'pdf']);
-    Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
-    Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
-    Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']);
-    Route::get('/homepage-banners/{id}/image', [HomepageBannerController::class, 'serveImage']);
-    Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
-    Route::get('/testimonials/{id}/image', [TestimonialController::class, 'serveImage']);
-    Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
-    Route::get('/pages/academics/dean/image/{fileName}', [AcademicController::class, 'deanImage']);
-    Route::get('/pages/academics/obe/image/{fileName}', [AcademicController::class, 'obeImage']);
-    Route::get('/sss-report-uploads/{sssReportUpload}/pdf', [SssReportUploadController::class, 'pdf']);
-    Route::get('/best-practice-uploads/{bestPracticeUpload}/pdf', [BestPracticeUploadController::class, 'pdf']);
-    Route::get('/naac-score-uploads/{naacScoreUpload}/pdf', [NaacScoreUploadController::class, 'pdf']);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Public Write Endpoints (Rate Limited: 10 req/min per IP)
-|--------------------------------------------------------------------------
-| Form submissions and other write operations from public users.
-*/
-Route::middleware('throttle:api-write')->group(function (): void {
-    Route::post('/enquiries', [AdmissionEnquiryController::class, 'store']);
-});
-
-/*
-|--------------------------------------------------------------------------
 | Admin API Routes (Authenticated)
 |--------------------------------------------------------------------------
 */
@@ -267,3 +158,114 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     // Explore Us Admin update
     Route::put('/explore-us/{id}', [\App\Http\Controllers\ExploreUsItemController::class, 'update']);
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| Public API Routes (Rate Limited: 60 req/min per IP)
+|--------------------------------------------------------------------------
+| These routes are accessible without authentication and are rate-limited
+| to prevent API flooding.
+*/
+Route::middleware('throttle:api-public')->group(function (): void {
+    Route::get('/homepage', [HomepageController::class, 'index']);
+
+    // Admissions ΓÇö public read
+    Route::get('/admissions', [AdmissionSectionController::class, 'index']);
+    Route::get('/admissions/{admissionSection:slug}', [AdmissionSectionController::class, 'show']);
+
+    // Notices ΓÇö public read
+    Route::get('/notices', [NoticeController::class, 'index']);
+
+    // Events ΓÇö public read
+    Route::get('/events', [\App\Http\Controllers\EventController::class, 'index']);
+
+    // Placements ΓÇö public read
+    Route::get('/placements', [\App\Http\Controllers\PlacementController::class, 'index']);
+
+    // Placement year stats ΓÇö public read for homepage chart
+    Route::get('/placement-year-stats', [PlacementYearStatController::class, 'index']);
+
+    // Hero Slides - Public read
+    Route::get('/hero-slides', [HeroSlideController::class, 'index']);
+    Route::get('/hero-slides/{heroSlide}', [HeroSlideController::class, 'show']);
+    Route::get('/homepage-banners', [HomepageBannerController::class, 'index']);
+    Route::get('/homepage-banners/{homepageBanner}', [HomepageBannerController::class, 'show']);
+
+    // Galleries - Public read
+    Route::get('/galleries', [GalleryController::class, 'index']);
+    Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
+
+    // Testimonials - Public read
+    Route::get('/testimonials', [TestimonialController::class, 'index']);
+    Route::get('/testimonials/{testimonial}', [TestimonialController::class, 'show']);
+
+    // News Ticker - Public read
+    Route::get('/news-ticker', [NewsTickerController::class, 'index']);
+
+    // Achievements - Public read
+    Route::get('/achievements', [AchievementController::class, 'index']);
+
+    // Academics - Public read
+    Route::get('/pages/academics', [AcademicController::class, 'show']);
+
+    // Dynamic Pages - Public read
+    Route::get('/pages/about/{slug}', [PageDataController::class, 'getAboutData'])->where('slug', '.*');
+    Route::get('/pages/{slug}', [PageDataController::class, 'getPageData'])->where('slug', '.*');
+
+    // SSS Report uploads - Public read
+    Route::get('/sss-report-uploads', [SssReportUploadController::class, 'index']);
+    Route::get('/best-practice-uploads', [BestPracticeUploadController::class, 'index']);
+    Route::get('/naac-score-uploads', [NaacScoreUploadController::class, 'index']);
+
+    // Placement Partners - Public read
+    Route::get('/placement-partners', [PlacementPartnerController::class, 'index']);
+    Route::get('/placement-partners/{placementPartner}', [PlacementPartnerController::class, 'show']);
+
+    // Departments - Public read
+    Route::get('/departments', [DepartmentController::class, 'index']);
+    Route::get('/departments/slug/{slug}', [DepartmentController::class, 'showBySlug']);
+    Route::get('/departments/{department}', [DepartmentController::class, 'show']);
+
+    // Faculty - Public read
+    Route::get('/faculty', [FacultyController::class, 'index']);
+    Route::get('/faculty/{faculty}', [FacultyController::class, 'show']);
+
+    // Explore Us Public list
+    Route::get('/explore-us', [\App\Http\Controllers\ExploreUsItemController::class, 'index']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Public File Downloads (Rate Limited: 30 req/min per IP)
+|--------------------------------------------------------------------------
+| Stricter rate limit for file downloads to prevent bandwidth abuse.
+*/
+Route::middleware('throttle:api-downloads')->group(function (): void {
+    Route::get('/admission-items/{admissionItem}/pdf', [AdmissionItemController::class, 'pdf']);
+    Route::get('/admission-items/{admissionItem}/image', [AdmissionItemController::class, 'image']);
+    Route::get('/notices/{notice}/pdf', [NoticeController::class, 'pdf']);
+    Route::get('/events/{event}/image', [\App\Http\Controllers\EventController::class, 'image']);
+    Route::get('/events/{event}/attachment', [\App\Http\Controllers\EventController::class, 'attachment']);
+    Route::get('/hero-slides/{id}/image', [HeroSlideController::class, 'serveImage']);
+    Route::get('/homepage-banners/{id}/image', [HomepageBannerController::class, 'serveImage']);
+    Route::get('/galleries/{id}/image', [GalleryController::class, 'serveImage']);
+    Route::get('/testimonials/{id}/image', [TestimonialController::class, 'serveImage']);
+    Route::get('/pages/academics/pdf/{fileName}', [AcademicController::class, 'pdf']);
+    Route::get('/pages/academics/dean/image/{fileName}', [AcademicController::class, 'deanImage']);
+    Route::get('/pages/academics/obe/image/{fileName}', [AcademicController::class, 'obeImage']);
+    Route::get('/sss-report-uploads/{sssReportUpload}/pdf', [SssReportUploadController::class, 'pdf']);
+    Route::get('/best-practice-uploads/{bestPracticeUpload}/pdf', [BestPracticeUploadController::class, 'pdf']);
+    Route::get('/naac-score-uploads/{naacScoreUpload}/pdf', [NaacScoreUploadController::class, 'pdf']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Public Write Endpoints (Rate Limited: 10 req/min per IP)
+|--------------------------------------------------------------------------
+| Form submissions and other write operations from public users.
+*/
+Route::middleware('throttle:api-write')->group(function (): void {
+    Route::post('/enquiries', [AdmissionEnquiryController::class, 'store']);
+});
+
