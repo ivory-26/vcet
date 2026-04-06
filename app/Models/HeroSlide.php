@@ -52,10 +52,10 @@ class HeroSlide extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        if (! $this->id) {
+        if (! is_string($this->image_name) || trim($this->image_name) === '') {
             return null;
         }
 
-        return '/api/hero-slides/'.$this->id.'/image';
+        return '/images/'.$this->image_name;
     }
 }

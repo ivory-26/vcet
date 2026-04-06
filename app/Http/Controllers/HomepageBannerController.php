@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Traits\HasPagination;
 use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\HomepageBanner;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
@@ -57,19 +58,28 @@ class HomepageBannerController extends Controller
             'image' => 'required|file|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        $banner = new HomepageBanner;
-        $banner->title = $validated['title'] ?? null;
-        $banner->description = $validated['description'] ?? null;
-        $banner->sort_order = $validated['sort_order'] ?? 0;
-        $banner->is_active = $request->has('is_active') ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN) : true;
-        $banner->is_fixed = false;
-
         $file = $request->file('image');
-        $banner->image_mime_type = $file->getMimeType();
-        $banner->image_size = $file->getSize();
-        $banner->image_name = $this->storeHomeBannerImage($file);
+        $newSortOrder = $this->resolveSortOrderForCreate($validated['sort_order'] ?? null);
 
-        $banner->save();
+        $banner = DB::transaction(function () use ($validated, $request, $file, $newSortOrder) {
+            HomepageBanner::query()
+                ->where('sort_order', '>=', $newSortOrder)
+                ->increment('sort_order');
+
+            $banner = new HomepageBanner;
+            $banner->title = $validated['title'] ?? null;
+            $banner->description = $validated['description'] ?? null;
+            $banner->sort_order = $newSortOrder;
+            $banner->is_active = $request->has('is_active') ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN) : true;
+            $banner->is_fixed = false;
+            $banner->image_mime_type = $file->getMimeType();
+            $banner->image_size = $file->getSize();
+            $banner->image_name = $this->storeHomeBannerImage($file);
+            $banner->save();
+
+            return $banner;
+        });
+
         $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $banner], 201);
@@ -96,8 +106,9 @@ class HomepageBannerController extends Controller
         if ($request->has('description')) {
             $homepageBanner->description = $validated['description'];
         }
+        $newSortOrder = null;
         if ($request->has('sort_order')) {
-            $homepageBanner->sort_order = $validated['sort_order'];
+            $newSortOrder = $this->resolveSortOrderForUpdate((int) $validated['sort_order'], $homepageBanner->id);
         }
         if ($request->has('is_active')) {
             $homepageBanner->is_active = filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN);
@@ -110,7 +121,26 @@ class HomepageBannerController extends Controller
             $homepageBanner->image_name = $this->storeHomeBannerImage($file);
         }
 
-        $homepageBanner->save();
+        DB::transaction(function () use ($homepageBanner, $newSortOrder): void {
+            if (is_int($newSortOrder) && $newSortOrder !== $homepageBanner->sort_order) {
+                $oldSortOrder = max(1, (int) $homepageBanner->sort_order);
+                if ($newSortOrder < $oldSortOrder) {
+                    HomepageBanner::query()
+                        ->where('id', '!=', $homepageBanner->id)
+                        ->whereBetween('sort_order', [$newSortOrder, $oldSortOrder - 1])
+                        ->increment('sort_order');
+                } else {
+                    HomepageBanner::query()
+                        ->where('id', '!=', $homepageBanner->id)
+                        ->whereBetween('sort_order', [$oldSortOrder + 1, $newSortOrder])
+                        ->decrement('sort_order');
+                }
+                $homepageBanner->sort_order = $newSortOrder;
+            }
+
+            $homepageBanner->save();
+        });
+
         $this->bustPublicApiCache();
 
         return response()->json(['success' => true, 'data' => $homepageBanner]);
@@ -182,5 +212,20 @@ class HomepageBannerController extends Controller
         if (File::exists($path)) {
             File::delete($path);
         }
+    }
+
+    private function resolveSortOrderForCreate($rawSortOrder): int
+    {
+        if (! is_numeric($rawSortOrder)) {
+            $maxSortOrder = (int) (HomepageBanner::query()->max('sort_order') ?? 0);
+            return $maxSortOrder + 1;
+        }
+
+        return max(1, (int) $rawSortOrder);
+    }
+
+    private function resolveSortOrderForUpdate(int $requestedSortOrder, int $bannerId): int
+    {
+        return max(1, $requestedSortOrder);
     }
 }
