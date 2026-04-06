@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\Testimonial;
 use App\Support\ProjectUploads;
 use Illuminate\Http\Request;
 
 class TestimonialController extends Controller
 {
+    use HasPagination;
+
     public function index(Request $request)
     {
         $query = Testimonial::query();
@@ -16,11 +19,25 @@ class TestimonialController extends Controller
             $query->where('is_active', filter_var($request->active, FILTER_VALIDATE_BOOLEAN));
         }
 
-        $items = $query->orderBy('created_at', 'desc')->get();
+        $query->orderBy('created_at', 'desc');
+        $result = $this->paginateQuery($query, $request);
+
+        if (is_array($result)) {
+            return response()->json([
+                'data' => $result,
+                'message' => 'Testimonials fetched successfully',
+            ]);
+        }
 
         return response()->json([
-            'data' => $items,
+            'data' => $result->items(),
             'message' => 'Testimonials fetched successfully',
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\PlacementPartner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -9,22 +10,51 @@ use Illuminate\Support\Str;
 
 class PlacementPartnerController extends Controller
 {
+    use HasPagination;
+
     public function index(Request $request)
     {
         $query = PlacementPartner::query();
         if ($request->has('active') && $request->boolean('active')) {
             $query->where('is_active', true);
         }
-        $partners = $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+        $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
 
-        return response()->json(['data' => $partners]);
+        $result = $this->paginateQuery($query, $request);
+
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
+
+        return response()->json([
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
+        ]);
     }
 
     public function all()
     {
-        $partners = PlacementPartner::orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+        $query = PlacementPartner::orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
+        $result = $this->paginateQuery($query);
 
-        return response()->json(['data' => $partners]);
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
+
+        return response()->json([
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
+        ]);
     }
 
     public function store(Request $request)

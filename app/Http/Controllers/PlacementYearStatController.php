@@ -2,20 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\PlacementYearStat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PlacementYearStatController extends Controller
 {
+    use HasPagination;
+
     /**
      * Public endpoint — returns all stats ordered for the homepage bar chart.
      */
     public function index(): JsonResponse
     {
-        $stats = PlacementYearStat::orderBy('sort_order')->orderBy('id')->get();
+        $query = PlacementYearStat::orderBy('sort_order')->orderBy('id');
+        $result = $this->paginateQuery($query);
 
-        return response()->json($stats);
+        if (is_array($result)) {
+            return response()->json($result);
+        }
+
+        return response()->json([
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
+        ]);
     }
 
     /**

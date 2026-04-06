@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\Gallery;
 use App\Support\ProjectUploads;
 use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
+    use HasPagination;
+
     public function index(Request $request)
     {
         $query = Gallery::query();
@@ -16,11 +19,25 @@ class GalleryController extends Controller
             $query->where('is_active', true);
         }
 
-        $galleries = $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->get();
+        $query->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc');
+        $result = $this->paginateQuery($query, $request);
+
+        if (is_array($result)) {
+            return response()->json([
+                'success' => true,
+                'data' => $result,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
-            'data' => $galleries,
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

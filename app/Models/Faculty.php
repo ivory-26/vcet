@@ -6,6 +6,26 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property string|null $profile_image
+ * @property string|null $slug
+ * @property string|null $name
+ * @property string|null $department
+ * @property string|null $designation
+ * @property array|null $basicInfo
+ * @property array|null $qualifications
+ * @property array|null $experience
+ * @property array|null $academic
+ * @property array|null $publications
+ * @property array|null $rolesAndAwards
+ * @property array|null $onlineLinks
+ * @property array|null $memberships
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read array|null $profileImage
+ */
 class Faculty extends Model
 {
     use HasFactory;

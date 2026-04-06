@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\SssReportUpload;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -12,14 +13,25 @@ use Illuminate\Support\Str;
 
 class SssReportUploadController extends Controller
 {
+    use HasPagination;
+
     public function index(): JsonResponse
     {
-        $items = SssReportUpload::query()
-            ->latest()
-            ->get();
+        $query = SssReportUpload::query()->latest();
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
 
         return response()->json([
-            'data' => $items,
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

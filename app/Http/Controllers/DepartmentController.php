@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -9,32 +10,28 @@ use Illuminate\Validation\Rule;
 
 class DepartmentController extends Controller
 {
+    use HasPagination;
+
     /**
-     * Public — list active departments.
+     * Public — list active departments with pagination.
      */
     public function index(): JsonResponse
     {
-        $departments = Department::where('is_active', true)
-            ->orderBy('name')
-            ->get();
+        $query = Department::where('is_active', true)->orderBy('name');
+        $result = $this->paginateQuery($query);
 
-        return response()->json([
-            'success' => true,
-            'data' => $departments,
-        ]);
+        return response()->json($this->formatPaginatedResponse($result));
     }
 
     /**
-     * Admin — list ALL departments (active + inactive).
+     * Admin — list ALL departments (active + inactive) with pagination.
      */
     public function all(): JsonResponse
     {
-        $departments = Department::orderBy('name')->get();
+        $query = Department::orderBy('name');
+        $result = $this->paginateQuery($query);
 
-        return response()->json([
-            'success' => true,
-            'data' => $departments,
-        ]);
+        return response()->json($this->formatPaginatedResponse($result));
     }
 
     /**

@@ -2,27 +2,56 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\NewsTicker;
 use Illuminate\Http\Request;
 
 class NewsTickerController extends Controller
 {
+    use HasPagination;
+
     public function index()
     {
-        return response()->json(
-            NewsTicker::where('is_active', true)
-                ->orderBy('sort_order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->get()
-        );
+        $query = NewsTicker::where('is_active', true)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc');
+
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json($result);
+        }
+
+        return response()->json([
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
+        ]);
     }
 
     public function all()
     {
+        $query = NewsTicker::orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc');
+
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
+
         return response()->json([
-            'data' => NewsTicker::orderBy('sort_order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->get(),
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

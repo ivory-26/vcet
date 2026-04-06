@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\NaacScoreUpload;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -12,14 +13,25 @@ use Illuminate\Support\Str;
 
 class NaacScoreUploadController extends Controller
 {
+    use HasPagination;
+
     public function index(): JsonResponse
     {
-        $items = NaacScoreUpload::query()
-            ->latest()
-            ->get();
+        $query = NaacScoreUpload::query()->latest();
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
 
         return response()->json([
-            'data' => $items,
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

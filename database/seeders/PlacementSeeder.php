@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class PlacementSeeder extends Seeder
@@ -40,10 +39,10 @@ class PlacementSeeder extends Seeder
             ['company' => 'Vodafone', 'logo' => '/images/recruiters_clean/VODAPHONE.jpg'],
             ['company' => 'Wipro', 'logo' => '/images/recruiters_clean/wipro-logo.png'],
             ['company' => 'Zensoft', 'logo' => '/images/recruiters_clean/Zensoft-logo.jpg'],
-            ['company' => 'Zeus Learning', 'logo' => '/images/recruiters_clean/Zeus-Learning-logo.png']
+            ['company' => 'Zeus Learning', 'logo' => '/images/recruiters_clean/Zeus-Learning-logo.png'],
         ];
-        
-        foreach($data as $item) {
+
+        foreach ($data as $item) {
             \App\Models\Placement::updateOrCreate(
                 ['company' => $item['company']],
                 [
@@ -51,7 +50,7 @@ class PlacementSeeder extends Seeder
                     'year' => 2024,
                     'is_active' => true,
                     'package_lpa' => 0,
-                    'student_count' => 0
+                    'student_count' => 0,
                 ]
             );
         }

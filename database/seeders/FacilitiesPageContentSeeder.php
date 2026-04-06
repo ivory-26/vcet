@@ -75,11 +75,11 @@ class FacilitiesPageContentSeeder extends Seeder
                 'description' => 'Student counselling and mentoring support.',
                 'general' => [
                     'title' => 'About Counselling Cell',
-                    'description' => "The purpose of the counseling cell is to assist students in dealing with their problems and enable them to resolve their issues independently. The vision of the
+                    'description' => 'The purpose of the counseling cell is to assist students in dealing with their problems and enable them to resolve their issues independently. The vision of the
 counseling cell is to create a positive environment within the institute and enable individuals to contribute effectively to the organization and the community.
 
 The counseling services are provided at both individual and group levels, including orientation sessions and life skills training. The duration of counseling sessions
-depends on the nature and complexity of the problem.",
+depends on the nature and complexity of the problem.',
                 ],
                 'staff' => [
                     [

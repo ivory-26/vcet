@@ -6,6 +6,22 @@ use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string|null $title
+ * @property string|null $subtitle
+ * @property string|null $image_name
+ * @property string|null $image_mime_type
+ * @property int|null $image_size
+ * @property string|null $image_content
+ * @property string|null $button_text
+ * @property string|null $button_link
+ * @property int $sort_order
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string|null $image_url
+ */
 class HeroSlide extends Model
 {
     protected $fillable = [
