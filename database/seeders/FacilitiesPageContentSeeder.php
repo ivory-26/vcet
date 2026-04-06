@@ -75,7 +75,11 @@ class FacilitiesPageContentSeeder extends Seeder
                 'description' => 'Student counselling and mentoring support.',
                 'general' => [
                     'title' => 'About Counselling Cell',
-                    'description' => "In today's fast-paced and competitive world, students face personal, social, academic, and career planning challenges. VCET provides professional counseling support to help students manage these challenges effectively.",
+                    'description' => 'The purpose of the counseling cell is to assist students in dealing with their problems and enable them to resolve their issues independently. The vision of the
+counseling cell is to create a positive environment within the institute and enable individuals to contribute effectively to the organization and the community.
+
+The counseling services are provided at both individual and group levels, including orientation sessions and life skills training. The duration of counseling sessions
+depends on the nature and complexity of the problem.',
                 ],
                 'staff' => [
                     [
@@ -134,6 +138,12 @@ class FacilitiesPageContentSeeder extends Seeder
                     ['name' => 'Indoor Activities', 'description' => 'Students can play indoor games such as table tennis and carrom.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/facebook.png'],
                     ['name' => 'Cleanliness and Maintenance', 'description' => 'The room is maintained clean and hygienic under proper supervision.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/linkedin.png'],
                     ['name' => 'Health and Support Facilities', 'description' => 'Basic medical aid and emergency support are available.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/info-1.png'],
+                ],
+                'additionalAmenities' => [
+                    ['name' => 'Dressing Corner', 'description' => 'A dedicated space for students to freshen up comfortably during the day.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/instagram.png'],
+                    ['name' => 'Toiletries', 'description' => 'Basic hygiene essentials are made available for convenience and well-being.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/facebook.png'],
+                    ['name' => 'Large Mirror', 'description' => 'A full-size mirror is provided as part of the refreshment and dressing area.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/linkedin.png'],
+                    ['name' => 'Comfortable Seating Space', 'description' => 'Well-arranged seating supports relaxation, interaction, and short breaks.', 'imageUrl' => '/images/Facilities/Ladies Common Room/Ladies Common Room/Ladies Common Room/info-1.png'],
                 ],
                 'updatedAt' => $now,
             ],

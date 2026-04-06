@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\Faculty;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 class FacultyController extends Controller
 {
+    use HasPagination;
+
     /**
      * Normalize outgoing faculty payload with backward-compatible flat fields.
      *
@@ -119,33 +122,70 @@ class FacultyController extends Controller
     }
 
     /**
-     * Public — list active faculty.
+     * Public — list active faculty with pagination.
      */
     public function index(): JsonResponse
     {
-        $faculty = Faculty::query()
+        $query = Faculty::query()
             ->where(function ($query) {
                 $query->where('is_active', true)
                     ->orWhere('basicInfo->isActive', true);
-            })
-            ->get();
+            });
+
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            $data = collect($result)->map(fn (Faculty $item) => $this->presentFaculty($item))->values();
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+            ]);
+        }
+
+        // Paginated response - transform items
+        $transformedItems = collect($result->items())->map(fn (Faculty $item) => $this->presentFaculty($item))->values();
 
         return response()->json([
             'success' => true,
-            'data' => $faculty->map(fn (Faculty $item) => $this->presentFaculty($item))->values(),
+            'data' => $transformedItems,
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 
     /**
-     * Admin — list ALL faculty (active + inactive).
+     * Admin — list ALL faculty (active + inactive) with pagination.
      */
     public function all(): JsonResponse
     {
-        $faculty = Faculty::all();
+        $query = Faculty::query()->orderBy('created_at', 'desc');
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            $data = collect($result)->map(fn (Faculty $item) => $this->presentFaculty($item))->values();
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+            ]);
+        }
+
+        $transformedItems = collect($result->items())->map(fn (Faculty $item) => $this->presentFaculty($item))->values();
 
         return response()->json([
             'success' => true,
-            'data' => $faculty->map(fn (Faculty $item) => $this->presentFaculty($item))->values(),
+            'data' => $transformedItems,
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

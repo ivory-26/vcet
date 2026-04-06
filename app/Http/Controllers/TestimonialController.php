@@ -2,26 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
+use App\Http\Traits\HasPagination;
 use App\Models\Testimonial;
 use App\Support\ProjectUploads;
 use Illuminate\Http\Request;
 
 class TestimonialController extends Controller
 {
+    use InteractsWithPublicApiCache;
+    use HasPagination;
+
     public function index(Request $request)
     {
-        $query = Testimonial::query();
+        return $this->publicCachedJson('testimonials.index', function () use ($request): array {
+            $query = Testimonial::query();
 
-        if ($request->has('active')) {
-            $query->where('is_active', filter_var($request->active, FILTER_VALIDATE_BOOLEAN));
-        }
+            if ($request->has('active')) {
+                $query->where('is_active', filter_var($request->active, FILTER_VALIDATE_BOOLEAN));
+            }
 
-        $items = $query->orderBy('created_at', 'desc')->get();
+            $query->orderBy('created_at', 'desc');
+            $result = $this->paginateQuery($query, $request);
 
-        return response()->json([
-            'data' => $items,
-            'message' => 'Testimonials fetched successfully',
-        ]);
+            if (is_array($result)) {
+                return [
+                    'data' => $result,
+                    'message' => 'Testimonials fetched successfully',
+                ];
+            }
+
+            return [
+                'data' => $result->items(),
+                'message' => 'Testimonials fetched successfully',
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function show($id)
@@ -58,6 +79,7 @@ class TestimonialController extends Controller
         }
 
         $testimonial->save();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'data' => $testimonial,
@@ -92,6 +114,7 @@ class TestimonialController extends Controller
         }
 
         $testimonial->save();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'data' => $testimonial,
@@ -104,6 +127,7 @@ class TestimonialController extends Controller
         $testimonial = Testimonial::findOrFail($id);
         ProjectUploads::deleteAny($testimonial->photo_name);
         $testimonial->delete();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'Testimonial deleted successfully',

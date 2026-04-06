@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\Faculty;
 use App\Models\Department;
+use App\Models\Faculty;
+use Illuminate\Console\Command;
 
 class ImportScrapedFaculty extends Command
 {
@@ -28,8 +28,9 @@ class ImportScrapedFaculty extends Command
     public function handle()
     {
         $path = database_path('seeders/scraped_full_faculty.json');
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             $this->error("No JSON found at $path");
+
             return;
         }
 
@@ -45,23 +46,25 @@ class ImportScrapedFaculty extends Command
             'Mechanical Engineering' => 'Mechanical Engineering',
             'Electronics and Telecommunication Engineering' => 'Electronics & Telecommunication Engineering',
             'Civil Engineering' => 'Civil Engineering',
-            'First Year Engineering' => 'First Year Engineering'
+            'First Year Engineering' => 'First Year Engineering',
         ];
 
         foreach ($data as $item) {
-            if (!isset($item['basicInfo'])) continue;
+            if (! isset($item['basicInfo'])) {
+                continue;
+            }
 
             $dname = $item['basicInfo']['department'] ?? 'General';
             $normDept = $map[$dname] ?? $dname;
             $item['basicInfo']['department'] = $normDept;
             $item['profile_image'] = $item['profileImage'] ?? null;
             unset($item['profileImage']);
-            
+
             $faculty = null;
-            if (!empty($item['basicInfo']['email'])) {
+            if (! empty($item['basicInfo']['email'])) {
                 $faculty = Faculty::where('basicInfo->email', $item['basicInfo']['email'])->first();
             }
-            if (!$faculty && !empty($item['basicInfo']['fullName'])) {
+            if (! $faculty && ! empty($item['basicInfo']['fullName'])) {
                 $faculty = Faculty::where('basicInfo->fullName', $item['basicInfo']['fullName'])->first();
             }
 
@@ -71,17 +74,17 @@ class ImportScrapedFaculty extends Command
                 $faculty = Faculty::create($item);
             }
             $count++;
-            
+
             $deptRow = Department::where('name', $normDept)->first();
             if ($deptRow) {
                 $content = is_array($deptRow->content) ? $deptRow->content : [];
-                if (!isset($content['faculty']) || !is_array($content['faculty'])) {
+                if (! isset($content['faculty']) || ! is_array($content['faculty'])) {
                     $content['faculty'] = [];
                 }
-                
+
                 $facultyArr = $content['faculty'];
                 $exists = false;
-                foreach($facultyArr as &$existing) {
+                foreach ($facultyArr as &$existing) {
                     if ($existing['id'] == $faculty->id) {
                         $existing['name'] = $item['basicInfo']['fullName'];
                         $existing['designation'] = $item['basicInfo']['designation'];
@@ -91,7 +94,7 @@ class ImportScrapedFaculty extends Command
                         break;
                     }
                 }
-                if (!$exists) {
+                if (! $exists) {
                     $facultyArr[] = [
                         'id' => $faculty->id,
                         'name' => $item['basicInfo']['fullName'],
@@ -109,4 +112,3 @@ class ImportScrapedFaculty extends Command
         $this->info("Imported $count faculty members successfully with completely detailed data!");
     }
 }
-

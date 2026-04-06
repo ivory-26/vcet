@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
+use App\Http\Traits\HasPagination;
 use App\Models\NaacScoreUpload;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -12,15 +14,29 @@ use Illuminate\Support\Str;
 
 class NaacScoreUploadController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $items = NaacScoreUpload::query()
-            ->latest()
-            ->get();
+    use InteractsWithPublicApiCache;
+    use HasPagination;
 
-        return response()->json([
-            'data' => $items,
-        ]);
+    public function index(Request $request): JsonResponse
+    {
+        return $this->publicCachedJson('naac-score-uploads.index', function () use ($request): array {
+            $query = NaacScoreUpload::query()->latest();
+            $result = $this->paginateQuery($query, $request);
+
+            if (is_array($result)) {
+                return ['data' => $result];
+            }
+
+            return [
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+            ];
+        }, $request);
     }
 
     public function store(Request $request): JsonResponse
@@ -42,6 +58,7 @@ class NaacScoreUploadController extends Controller
             'pdf_mime_type' => $mimeType,
             'pdf_size' => $size,
         ]);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'NAAC score document uploaded successfully.',
@@ -74,6 +91,7 @@ class NaacScoreUploadController extends Controller
         }
 
         $naacScoreUpload->update($attributes);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'NAAC score document updated successfully.',
@@ -85,6 +103,7 @@ class NaacScoreUploadController extends Controller
     {
         ProjectUploads::deleteAny($naacScoreUpload->pdf_name);
         $naacScoreUpload->delete();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'message' => 'NAAC score document removed successfully.',

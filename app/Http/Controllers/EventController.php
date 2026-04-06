@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEventRequest;
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\Event;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -13,37 +14,41 @@ use Illuminate\Support\Str;
 
 class EventController extends Controller
 {
-    public function index(): JsonResponse
+    use InteractsWithPublicApiCache;
+
+    public function index(Request $request): JsonResponse
     {
-        $today = now()->toDateString();
-        $currentTime = now()->format('H:i');
+        return $this->publicCachedJson('events.index', function (): array {
+            $today = now()->toDateString();
+            $currentTime = now()->format('H:i');
 
-        $events = Event::query()
-            ->where('is_active', true)
-            ->where(function ($q) {
-                $q->where('status', '!=', 'Cancelled')
-                    ->orWhereNull('status');
-            })
-            ->where(function ($q) use ($today, $currentTime) {
-                $q->whereNull('expiry_date')
-                    ->orWhere('expiry_date', '>', $today)
-                    ->orWhere(function ($q) use ($today, $currentTime) {
-                        $q->where('expiry_date', $today)
-                            ->where(function ($q) use ($currentTime) {
-                                $q->whereNull('expiry_time')
-                                    ->orWhere('expiry_time', '>=', $currentTime);
-                            });
-                    });
-            })
-            ->orderByDesc('is_featured')
-            ->orderBy('date')
-            ->orderBy('id')
-            ->get();
+            $events = Event::query()
+                ->where('is_active', true)
+                ->where(function ($q): void {
+                    $q->where('status', '!=', 'Cancelled')
+                        ->orWhereNull('status');
+                })
+                ->where(function ($q) use ($today, $currentTime): void {
+                    $q->whereNull('expiry_date')
+                        ->orWhere('expiry_date', '>', $today)
+                        ->orWhere(function ($q) use ($today, $currentTime): void {
+                            $q->where('expiry_date', $today)
+                                ->where(function ($q) use ($currentTime): void {
+                                    $q->whereNull('expiry_time')
+                                        ->orWhere('expiry_time', '>=', $currentTime);
+                                });
+                        });
+                })
+                ->orderByDesc('is_featured')
+                ->orderBy('date')
+                ->orderBy('id')
+                ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $events,
-        ]);
+            return [
+                'success' => true,
+                'data' => $events,
+            ];
+        }, $request);
     }
 
     public function all(): JsonResponse
@@ -74,6 +79,7 @@ class EventController extends Controller
         }
 
         $event = Event::create($validated);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,
@@ -146,6 +152,7 @@ class EventController extends Controller
         }
 
         $event->update($validated);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,
@@ -159,6 +166,7 @@ class EventController extends Controller
         ProjectUploads::deleteAny($event->image_name);
         ProjectUploads::deleteAny($event->pdf_name);
         $event->delete();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,

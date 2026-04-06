@@ -3,25 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePlacementRequest;
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Requests\UpdatePlacementRequest;
 use App\Models\Placement;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PlacementController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $placements = Placement::query()
-            ->where('is_active', true)
-            ->orderBy('year', 'desc')
-            ->orderBy('package_lpa', 'desc')
-            ->get();
+    use InteractsWithPublicApiCache;
 
-        return response()->json([
-            'success' => true,
-            'data' => $placements,
-        ]);
+    public function index(Request $request): JsonResponse
+    {
+        return $this->publicCachedJson('placements.index', function (): array {
+            $placements = Placement::query()
+                ->where('is_active', true)
+                ->orderBy('year', 'desc')
+                ->orderBy('package_lpa', 'desc')
+                ->get();
+
+            return [
+                'success' => true,
+                'data' => $placements,
+            ];
+        }, $request);
     }
 
     public function all(): JsonResponse
@@ -43,6 +49,7 @@ class PlacementController extends Controller
         }
 
         $placement = Placement::create($validated);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,
@@ -69,6 +76,7 @@ class PlacementController extends Controller
         }
 
         $placement->update($validated);
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,
@@ -81,6 +89,7 @@ class PlacementController extends Controller
     {
         ProjectUploads::deleteAny($placement->getRawOriginal('logo'));
         $placement->delete();
+        $this->bustPublicApiCache();
 
         return response()->json([
             'success' => true,

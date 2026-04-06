@@ -2292,4 +2292,3 @@ class StudentCareerPageContentSeeder extends Seeder
         return $sections;
     }
 }
-

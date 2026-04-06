@@ -28,7 +28,7 @@ class StoreAdmissionEnquiryRequest extends FormRequest
             'phone' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
             'state' => ['nullable', 'string', 'max:100'],
             'city' => ['nullable', 'string', 'max:100'],
-            'department' => ['required', 'string', 'in:Computer Engineering,Information Technology,Electronics & Telecom,Mechanical Engineering,Civil Engineering,AI & Data Science,Computer Science & DS'],
+            'department' => ['required', 'string', 'in:Computer Engineering,Information Technology,Electronics & Telecom,Electronics & Telecommunication Engineering,Mechanical Engineering,Civil Engineering,AI & Data Science,Artificial Intelligence & Data Science,Computer Science & DS,Computer Science & Engineering (Data Science),Master of Management Studies (MBA)'],
             'course' => ['required', 'string', 'in:B.E.,M.E.,MBA,MCA'],
             'specialization' => ['nullable', 'string', 'in:General,Cyber Security,Data Science,VLSI,Structural'],
             'consent' => ['required', 'accepted'],

@@ -6,6 +6,16 @@ use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string|null $title
+ * @property string|null $pdf_name
+ * @property string|null $pdf_mime_type
+ * @property int|null $pdf_size
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string|null $pdf_url
+ */
 class NaacScoreUpload extends Model
 {
     protected $fillable = [

@@ -6,6 +6,21 @@ use App\Support\ProjectUploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string|null $name
+ * @property string|null $role
+ * @property string|null $text
+ * @property int|null $rating
+ * @property string|null $photo_name
+ * @property string|null $photo_mime_type
+ * @property int|null $photo_size
+ * @property string|null $photo_content
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string|null $photo
+ */
 class Testimonial extends Model
 {
     use HasFactory;

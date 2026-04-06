@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -29,6 +32,28 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Configure API rate limiting to prevent flooding.
+     */
+    protected function configureRateLimiting(): void
+    {
+        // Public API read endpoints - 60 requests per minute per IP
+        RateLimiter::for('api-public', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
+        // Public API write endpoints (enquiries, etc.) - 10 requests per minute per IP
+        RateLimiter::for('api-write', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        // More restrictive rate limit for file downloads
+        RateLimiter::for('api-downloads', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
     }
 
     /**

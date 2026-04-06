@@ -2,25 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\HasPagination;
 use App\Models\Achievement;
 use Illuminate\Http\Request;
 
 class AchievementController extends Controller
 {
+    use HasPagination;
+
     public function index()
     {
-        return response()->json(
-            Achievement::where('is_active', true)
-                ->orderBy('sort_order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->get()
-        );
+        $query = Achievement::where('is_active', true)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc');
+
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json($result);
+        }
+
+        return response()->json([
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
+        ]);
     }
 
     public function all()
     {
+        $query = Achievement::orderBy('created_at', 'desc');
+        $result = $this->paginateQuery($query);
+
+        if (is_array($result)) {
+            return response()->json(['data' => $result]);
+        }
+
         return response()->json([
-            'data' => Achievement::orderBy('created_at', 'desc')->get(),
+            'data' => $result->items(),
+            'meta' => [
+                'current_page' => $result->currentPage(),
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ],
         ]);
     }
 

@@ -2,10 +2,24 @@
 
 namespace App\Models;
 
-use App\Support\ProjectUploads;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string|null $title
+ * @property string|null $subtitle
+ * @property string|null $image_name
+ * @property string|null $image_mime_type
+ * @property int|null $image_size
+ * @property string|null $image_content
+ * @property string|null $button_text
+ * @property string|null $button_link
+ * @property int $sort_order
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string|null $image_url
+ */
 class HeroSlide extends Model
 {
     protected $fillable = [
@@ -19,6 +33,7 @@ class HeroSlide extends Model
         'button_link',
         'sort_order',
         'is_active',
+        'is_fixed',
     ];
 
     protected $hidden = [
@@ -29,18 +44,18 @@ class HeroSlide extends Model
         'image_url',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'sort_order' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_fixed' => 'boolean',
+        'sort_order' => 'integer',
+    ];
 
-    protected function imageUrl(): Attribute
+    public function getImageUrlAttribute(): ?string
     {
-        return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->image_name)
-        );
+        if (! is_string($this->image_name) || trim($this->image_name) === '') {
+            return null;
+        }
+
+        return '/images/'.$this->image_name;
     }
 }

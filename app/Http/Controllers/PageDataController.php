@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\PageData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 class PageDataController extends Controller
 {
+    use InteractsWithPublicApiCache;
+
     private const RESEARCH_SECTION_FOLDERS = [
         'research-intro' => 'Introduction',
         'funded-research' => 'Funded Research',
@@ -89,21 +92,23 @@ class PageDataController extends Controller
         'code-of-conduct' => 'Code of Conduct',
     ];
 
-    public function getPageData(string $slug): JsonResponse
+    public function getPageData(Request $request, string $slug): JsonResponse
     {
-        $pageData = PageData::where('slug', $slug)->first();
+        return $this->publicCachedJson("pages.{$slug}", function () use ($slug): array {
+            $pageData = PageData::where('slug', $slug)->first();
 
-        if (! $pageData) {
-            return response()->json([
+            if (! $pageData) {
+                return [
+                    'status' => 'success',
+                    'data' => [],
+                ];
+            }
+
+            return [
                 'status' => 'success',
-                'data' => [],
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $pageData->data,
-        ]);
+                'data' => $pageData->data,
+            ];
+        }, $request);
     }
 
     public function updatePageData(Request $request, string $slug): JsonResponse
@@ -177,6 +182,7 @@ class PageDataController extends Controller
             ['slug' => $slug],
             ['data' => $data]
         );
+        $this->bustPublicApiCache();
 
         if ($aboutSection !== null) {
             $this->deleteObsoleteAboutFiles($existingAboutData, $data);
@@ -215,6 +221,7 @@ class PageDataController extends Controller
 
             $existing->delete();
         }
+        $this->bustPublicApiCache();
 
         return response()->json([
             'status' => 'success',
@@ -224,7 +231,7 @@ class PageDataController extends Controller
 
     public function getAboutData(string $slug): JsonResponse
     {
-        return $this->getPageData($this->toAboutSlug($slug));
+        return $this->getPageData(request(), $this->toAboutSlug($slug));
     }
 
     public function updateAboutData(Request $request, string $slug): JsonResponse
@@ -241,6 +248,7 @@ class PageDataController extends Controller
             $this->deleteAboutFilesFromPayload($existing->data);
             $existing->delete();
         }
+        $this->bustPublicApiCache();
 
         return response()->json([
             'status' => 'success',
@@ -1052,10 +1060,14 @@ class PageDataController extends Controller
                 'general.title' => ['required', 'string', 'max:30'],
                 'general.description' => ['required', 'string', 'max:280'],
                 'general.imageUrl' => ['nullable', 'string', 'max:280'],
-                'activities' => ['required', 'array', 'max:6'],
-                'activities.*.name' => ['required', 'string', 'max:30'],
-                'activities.*.description' => ['required', 'string', 'max:120'],
+                'activities' => ['nullable', 'array', 'max:6'],
+                'activities.*.name' => ['nullable', 'string', 'max:30'],
+                'activities.*.description' => ['nullable', 'string', 'max:120'],
                 'activities.*.imageUrl' => ['nullable', 'string', 'max:280'],
+                'additionalAmenities' => ['nullable', 'array', 'max:6'],
+                'additionalAmenities.*.name' => ['required', 'string', 'max:40'],
+                'additionalAmenities.*.description' => ['required', 'string', 'max:150'],
+                'additionalAmenities.*.imageUrl' => ['nullable', 'string', 'max:280'],
             ],
             'library' => [
                 'librarySections' => ['required', 'array', 'max:5'],
@@ -1233,13 +1245,29 @@ class PageDataController extends Controller
                 'description' => (string) ($general['description'] ?? ''),
                 'imageUrl' => isset($general['imageUrl']) ? (string) $general['imageUrl'] : null,
             ];
-            $normalized['activities'] = array_values(array_map(
+            $existingActivities = [];
+            $existingRecord = PageData::query()->where('slug', "facilities/{$section}")->first();
+            if (is_array($existingRecord?->data)) {
+                $existingActivities = is_array($existingRecord->data['activities'] ?? null)
+                    ? $existingRecord->data['activities']
+                    : [];
+            }
+            $incomingActivities = array_values(array_map(
                 static fn (array $row): array => [
                     'name' => (string) ($row['name'] ?? ''),
                     'description' => (string) ($row['description'] ?? ''),
                     'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
                 ],
                 array_slice(is_array($normalized['activities'] ?? null) ? $normalized['activities'] : [], 0, 6)
+            ));
+            $normalized['activities'] = count($existingActivities) > 0 ? $existingActivities : $incomingActivities;
+            $normalized['additionalAmenities'] = array_values(array_map(
+                static fn (array $row): array => [
+                    'name' => (string) ($row['name'] ?? ''),
+                    'description' => (string) ($row['description'] ?? ''),
+                    'imageUrl' => isset($row['imageUrl']) ? (string) $row['imageUrl'] : null,
+                ],
+                array_slice(is_array($normalized['additionalAmenities'] ?? null) ? $normalized['additionalAmenities'] : [], 0, 6)
             ));
         }
 
