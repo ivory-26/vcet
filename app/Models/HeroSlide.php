@@ -53,6 +53,14 @@ class HeroSlide extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return ProjectUploads::url($this->image_name);
+        if (! $this->id) {
+            return null;
+        }
+
+        if ($this->is_fixed) {
+            return '/api/homepage-banners/'.$this->id.'/image';
+        }
+
+        return '/api/hero-slides/'.$this->id.'/image';
     }
 }
