@@ -110,7 +110,7 @@ class ResearchPageContentSeeder extends Seeder
                 ],
                 'fundingReport' => [
                     'label' => 'Detailed Research Funding Report',
-                    'url' => 'https://vcet.edu.in/wp-content/uploads/2024/06/RESEARCH-FUNDING1.pdf',
+                    'url' => '/pdfs/Research/FundedResearch/RESEARCH-FUNDING1.pdf',
                     'fileUrl' => null,
                     'fileName' => null,
                 ],
@@ -138,9 +138,9 @@ class ResearchPageContentSeeder extends Seeder
                     ['year' => '2019', 'journalCount' => '20', 'conferenceCount' => '15'],
                 ],
                 'publicationPdfs' => [
-                    ['label' => 'Books & Chapters Published', 'url' => 'https://vcet.edu.in/wp-content/uploads/2024/06/BOOKS-PUBLISHED1.pdf', 'fileUrl' => null, 'fileName' => null],
-                    ['label' => 'Conference Publications', 'url' => 'https://vcet.edu.in/wp-content/uploads/2024/04/CONFERENCE-PUBLICATIONS-R1.pdf', 'fileUrl' => null, 'fileName' => null],
-                    ['label' => 'Journal Paper Publication', 'url' => 'https://vcet.edu.in/wp-content/uploads/2024/04/JOURNAL-PAPER-PUBLICATION.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['label' => 'Books & Chapters Published', 'url' => '/pdfs/Research/Publications(Journals,Conference,Books)/BOOKS-PUBLISHED1.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['label' => 'Conference Publications', 'url' => '/pdfs/Research/Publications(Journals,Conference,Books)/CONFERENCE-PUBLICATIONS-R1.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['label' => 'Journal Paper Publication', 'url' => '/pdfs/Research/Publications(Journals,Conference,Books)/JOURNAL-PAPER-PUBLICATION.pdf', 'fileUrl' => null, 'fileName' => null],
                 ],
                 'updatedAt' => $now,
             ],
@@ -184,7 +184,7 @@ class ResearchPageContentSeeder extends Seeder
                 ],
                 'consultancyReport' => [
                     'label' => 'Consultancy Projects Report',
-                    'url' => 'https://vcet.edu.in/wp-content/uploads/2024/06/CONSULTANCY-PROJECTS-revised.pdf',
+                    'url' => '/pdfs/Research/ConsultancyProjects/CONSULTANCY-PROJECTS-revised.pdf',
                     'fileUrl' => null,
                     'fileName' => null,
                 ],
@@ -234,7 +234,7 @@ class ResearchPageContentSeeder extends Seeder
                     [
                         'title' => 'Research Convention',
                         'label' => 'Research Convention',
-                        'url' => 'https://vcet.edu.in/wp-content/uploads/2024/06/RESEARCH-CONVENTION.pdf',
+                        'url' => '/pdfs/Research/ResearchConventions/RESEARCH-CONVENTION.pdf',
                         'fileUrl' => null,
                         'fileName' => null,
                     ],
@@ -305,8 +305,8 @@ class ResearchPageContentSeeder extends Seeder
                     ],
                 ],
                 'iicReportsDetailed' => [
-                    ['label' => '2022-2023', 'url' => 'https://vcet.edu.in/wp-content/uploads/2024/07/IIC-REPORT5.0_22-23-_final.pdf', 'fileUrl' => null, 'fileName' => null],
-                    ['label' => '2020-2021', 'url' => 'https://vcet.edu.in/wp-content/uploads/2024/07/IIC-Annual-Report-2020-21.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['label' => '2022-2023', 'url' => '/pdfs/Research/IIC/IIC-REPORT5.0_22-23-_final.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['label' => '2020-2021', 'url' => '/pdfs/Research/IIC/IIC-Annual-Report-2020-21.pdf', 'fileUrl' => null, 'fileName' => null],
                 ],
                 'updatedAt' => $now,
             ],
@@ -316,9 +316,9 @@ class ResearchPageContentSeeder extends Seeder
                 'name' => 'NIRF',
                 'description' => 'NIRF ranking documents.',
                 'nirfCards' => [
-                    ['title' => 'NIRF 2025 Engineering - VCET', 'year' => '2025', 'note' => 'Engineering category PDF', 'url' => 'https://vcet.edu.in/wp-content/uploads/2025/02/NIRF2025_ENGINEERING_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
-                    ['title' => 'NIRF 2025 Management - VCET', 'year' => '2025', 'note' => 'Management category PDF', 'url' => 'https://vcet.edu.in/wp-content/uploads/2025/02/NIRF_2025_MANAGEMENT_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
-                    ['title' => 'NIRF 2025 Overall - VCET', 'year' => '2025', 'note' => 'Overall category PDF', 'url' => 'https://vcet.edu.in/wp-content/uploads/2025/02/NIRF2025_Overall_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['title' => 'NIRF 2025 Engineering - VCET', 'year' => '2025', 'note' => 'Engineering category PDF', 'url' => '/pdfs/Research/NIRF/NIRF2025_ENGINEERING_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['title' => 'NIRF 2025 Management - VCET', 'year' => '2025', 'note' => 'Management category PDF', 'url' => '/pdfs/Research/NIRF/NIRF_2025_MANAGEMENT_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
+                    ['title' => 'NIRF 2025 Overall - VCET', 'year' => '2025', 'note' => 'Overall category PDF', 'url' => '/pdfs/Research/NIRF/NIRF2025_Overall_VCET.pdf', 'fileUrl' => null, 'fileName' => null],
                 ],
                 'updatedAt' => $now,
             ],
@@ -328,8 +328,8 @@ class ResearchPageContentSeeder extends Seeder
                 'name' => 'Downloads',
                 'description' => 'Research-related downloadable forms and links.',
                 'topButtons' => [
-                    ['label' => 'Form for research recommendation', 'url' => 'https://docs.google.com/document/d/1RqHvcqpi9CVdeQrYhDnDpt5BEEAOqR6x/view'],
-                    ['label' => 'Form for Institute Research Funding Proposal', 'url' => 'https://docs.google.com/document/d/1em4Az-lpgdJsC0vCvbI5-CkytCz-pxuF/view'],
+                    ['label' => 'Form for research recommendation', 'url' => '/pdfs/Research/Downloads/Form for research recommendation.pdf'],
+                    ['label' => 'Form for Institute Research Funding Proposal', 'url' => '/pdfs/Research/Downloads/Form for Institute Research Funding Proposal.pdf'],
                 ],
                 'leftLinks' => [
                     ['label' => 'UGC Care Journal List', 'url' => 'https://drive.google.com/drive/folders/1PjJa_YPNtCHLhfRLkJb5YzbW9p6j7Nwe?usp=sharing'],

@@ -61,7 +61,7 @@ class AboutPageContentSeeder extends Seeder
                     'role' => 'President, Vidyavardhini Education Society',
                     'highlightQuote' => 'The main aim of the college is to help students grow in all aspects of life.',
                     'closingQuote' => "Vidyavardhini's College of Engineering and Technology is an excellent choice for your career and growth. We remain committed to shaping the engineers and leaders of tomorrow.",
-                    'image' => null,
+                    'image' => '/images/About Us/President_s Desk/Mr._Vikas_Vartak.jpg',
                     'isActive' => true,
                 ],
                 'messageParagraphs' => [
@@ -80,7 +80,7 @@ class AboutPageContentSeeder extends Seeder
                     'role' => 'Principal',
                     'highlightQuote' => "Our cherished motto is the 'overall empowerment of students' for their all-round development.",
                     'closingQuote' => 'I appeal to all of you one more time — give your best and make VCET one of the finest learning centres among its peers. I wish you all good luck and greater success in your future endeavours. Proud VCETites, keep that energy and spirit alive as we write more success stories together.',
-                    'image' => null,
+                    'image' => '/images/About Us/Principal_sDesk/Dr.Rakesh-Himte.jpg',
                     'isActive' => true,
                 ],
                 'messageParagraphs' => [
@@ -133,7 +133,7 @@ class AboutPageContentSeeder extends Seeder
                 'name' => 'Organizational Structure',
                 'description' => 'Institutional hierarchy and reporting lines.',
                 'orgIntro' => "The organizational framework of Vidyavardhini's College of Engineering and Technology.",
-                'orgChartImage' => null,
+                'orgChartImage' => '/images/About Us/Organizational Structure/VCET_Organization-Structure.png',
                 'orgNodes' => [
                     ['name' => 'Mr. Vikas Vartak', 'title' => 'Chairman', 'parent' => null, 'displayOrder' => 1, 'isActive' => true],
                     ['name' => 'Dr. Rakesh Himte', 'title' => 'Principal', 'parent' => 'Mr. Vikas Vartak', 'displayOrder' => 2, 'isActive' => true],
@@ -148,8 +148,8 @@ class AboutPageContentSeeder extends Seeder
                 'name' => 'Administration',
                 'description' => 'Key administrative officers and contacts.',
                 'adminCards' => [
-                    ['name' => 'Mr. Parag Patil', 'role' => 'Registrar', 'email' => 'registrar@vcet.edu.in', 'image' => null, 'displayOrder' => 1, 'isActive' => true],
-                    ['name' => 'Prof. Vishal Pande', 'role' => 'Exam Incharge', 'email' => 'icexam_vcet@vcet.edu.in', 'image' => null, 'displayOrder' => 2, 'isActive' => true],
+                    ['name' => 'Mr. Parag Patil', 'role' => 'Registrar', 'email' => 'registrar@vcet.edu.in', 'image' => '/images/About Us/Adiminsitration/Mr._Parag_Patil.jpg', 'displayOrder' => 1, 'isActive' => true],
+                    ['name' => 'Prof. Vishal Pande', 'role' => 'Exam Incharge', 'email' => 'icexam_vcet@vcet.edu.in', 'image' => '/images/About Us/Adiminsitration/Prof._Vishal_Pande.jpg', 'displayOrder' => 2, 'isActive' => true],
                 ],
                 'updatedAt' => $now,
             ],

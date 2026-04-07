@@ -152,7 +152,7 @@ class StudentCareerPageContentSeeder extends Seeder
             'sports-committee' => [
                 'slug' => 'sports-committee',
                 'hInsta' => 'https://www.instagram.com/avahan_vcet/',
-                'hPdf' => 'https://vcet.edu.in/wp-content/uploads/2024/04/Avahan-List.pdf',
+                'hPdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/SportsCommittee/Avahan-List.pdf',
                 'events' => [
                     [
                         'title' => 'FE Induction Program',
@@ -356,23 +356,23 @@ class StudentCareerPageContentSeeder extends Seeder
                 'magazines' => [
                     [
                         'title' => 'VISTA 2024',
-                        'pdf' => 'https://vcet.edu.in/wp-content/uploads/2025/02/VISTA24-PratibimbLow-Quality.pdf',
+                        'pdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/Literati/VISTA24-PratibimbLow-Quality.pdf',
                     ],
                     [
                         'title' => 'VISTA 2023',
-                        'pdf' => 'http://vcet.edu.in/VISTA/Vista\'23_Ekam(final).pdf',
+                        'pdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/Literati/Vista_23_Ekam(final).pdf',
                     ],
                     [
                         'title' => 'VISTA 2022',
-                        'pdf' => 'https://vcet.edu.in/VISTA/VISTA\'22_Atraaf.pdf',
+                        'pdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/Literati/VISTA_22_Atraaf.pdf',
                     ],
                     [
                         'title' => 'VISTA 2021',
-                        'pdf' => 'https://vcet.edu.in/wp-content/uploads/2022/02/Vista21-Allagi.pdf',
+                        'pdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/Literati/Vista21-Allagi.pdf',
                     ],
                     [
                         'title' => 'VISTA 2020',
-                        'pdf' => 'https://vcet.edu.in/wp-content/uploads/2022/02/VISTA-2020.pdf',
+                        'pdf' => '/pdfs/Studentlife@vcet/Extra-curricularActivities/StudentCouncil/Literati/VISTA-2020.pdf',
                     ],
                 ],
             ],
@@ -1733,12 +1733,12 @@ class StudentCareerPageContentSeeder extends Seeder
             ],
             'external-projects' => [
                 'slug' => 'external-projects',
-                'ethanUrl' => 'https://vcet-edu-in.vercel.app/ethan',
-                'solecthonUrl' => 'https://vcet-edu-in.vercel.app/ethan',
+                'ethanUrl' => '/ethan',
+                'solecthonUrl' => '/solecthon',
             ],
             'career-at-vcet' => [
                 'slug' => 'career-at-vcet',
-                'recruitmentPdf' => 'https://vcet.edu.in/wp-content/uploads/2025/05/Recruitment-Advertise-15-May-2025.pdf',
+                'recruitmentPdf' => '/pdfs/Studentlife@vcet/CareerAtVCET/Recruitment-Advertise-15-May-2025.pdf',
             ],
             'training' => [
                 'slug' => 'training',
