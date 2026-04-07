@@ -56,19 +56,20 @@ class AchievementController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string',
-            'value' => 'required|string',
-            'participant_name' => 'nullable|string',
-            'participant_avatar' => 'nullable|string',
-            'participant_role' => 'nullable|string',
-            'date' => 'nullable|date',
-            'category' => 'nullable|string',
-            'document_name' => 'nullable|string',
-            'document_url' => 'nullable|string',
-            'description' => 'nullable|string',
-            'icon' => 'nullable|string',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'title'             => 'required|string',
+            'value'             => 'required|string',
+            'participant_name'  => 'nullable|string',
+            'participant_avatar'=> 'nullable|string',
+            'participant_role'  => 'nullable|string',
+            'date'              => 'nullable|date',
+            'category'          => 'nullable|string',
+            'document_name'     => 'nullable|string',
+            'document_url'      => 'nullable|string',
+            'description'       => 'nullable|string',
+            'icon'              => 'nullable|string',
+            'image_url'         => 'nullable|string',
+            'sort_order'        => 'integer',
+            'is_active'         => 'boolean',
         ]);
 
         $achievement = Achievement::create($validated);
@@ -84,19 +85,20 @@ class AchievementController extends Controller
     public function update(Request $request, Achievement $achievement)
     {
         $validated = $request->validate([
-            'title' => 'sometimes|required|string',
-            'value' => 'sometimes|required|string',
-            'participant_name' => 'nullable|string',
-            'participant_avatar' => 'nullable|string',
-            'participant_role' => 'nullable|string',
-            'date' => 'nullable|date',
-            'category' => 'nullable|string',
-            'document_name' => 'nullable|string',
-            'document_url' => 'nullable|string',
-            'description' => 'nullable|string',
-            'icon' => 'nullable|string',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'title'             => 'sometimes|required|string',
+            'value'             => 'sometimes|required|string',
+            'participant_name'  => 'nullable|string',
+            'participant_avatar'=> 'nullable|string',
+            'participant_role'  => 'nullable|string',
+            'date'              => 'nullable|date',
+            'category'          => 'nullable|string',
+            'document_name'     => 'nullable|string',
+            'document_url'      => 'nullable|string',
+            'description'       => 'nullable|string',
+            'icon'              => 'nullable|string',
+            'image_url'         => 'nullable|string',
+            'sort_order'        => 'integer',
+            'is_active'         => 'boolean',
         ]);
 
         $achievement->update($validated);

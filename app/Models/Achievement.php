@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $document_url
  * @property string|null $description
  * @property string|null $icon
+ * @property string|null $image_url
  * @property int $sort_order
  * @property bool $is_active
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -36,6 +37,7 @@ class Achievement extends Model
         'document_url',
         'description',
         'icon',
+        'image_url',
         'sort_order',
         'is_active',
     ];
