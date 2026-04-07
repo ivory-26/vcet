@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\AdmissionItem;
 use App\Models\AdmissionSection;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\File;
 
 class AdmissionContentSeeder extends Seeder
 {
@@ -235,7 +234,7 @@ class AdmissionContentSeeder extends Seeder
                         'title' => 'VCET College Brochure',
                         'description' => 'College brochure PDF used on the admissions brochure page.',
                         'category' => 'Brochure',
-                        ...$this->localPdfAttributes('Admission/Brochure/CollegeBrochure2025-26.pdf'),
+                        'external_url' => '/pdfs/Admission/Brochure/CollegeBrochure2025-26.pdf',
                     ],
                 ],
             ],
@@ -283,31 +282,6 @@ class AdmissionContentSeeder extends Seeder
                     ['item_type' => 'document', 'title' => 'First Year Engineering 2022-23', 'academic_year' => '2022-23', 'category' => 'Engineering', 'external_url' => '/pdfs/Admission/Cut-off(25-26)/FIRST-YEAR-ENGINEERING-CUT-OFF-22-23.pdf'],
                 ],
             ],
-        ];
-    }
-
-    private function localPdfAttributes(string $fileName): array
-    {
-        $path = public_path('pdfs'.DIRECTORY_SEPARATOR.$fileName);
-
-        if (! File::exists($path)) {
-            return [];
-        }
-
-        $content = File::get($path);
-
-        // Match the model's resolvePdfContent logic (gzdecode(base64_decode($pdf_content)))
-        $compressedContent = gzencode($content, 9);
-        unset($content);
-
-        $base64Content = base64_encode($compressedContent);
-        unset($compressedContent);
-
-        return [
-            'pdf_name' => basename($fileName),
-            'pdf_mime_type' => File::mimeType($path) ?: 'application/pdf',
-            'pdf_size' => File::size($path),
-            'pdf_content' => $base64Content,
         ];
     }
 
