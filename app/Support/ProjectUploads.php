@@ -87,6 +87,19 @@ class ProjectUploads
 
     public static function url(?string $storedName): ?string
     {
+        if (! $storedName) {
+            return null;
+        }
+
+        // If it's already a full relative path starting with our base directories
+        if (Str::startsWith($storedName, ['/images/', '/pdfs/', 'images/', 'pdfs/'])) {
+            $path = Str::start($storedName, '/');
+            $segments = explode('/', ltrim($path, '/'));
+            $encoded = array_map('rawurlencode', $segments);
+
+            return '/'.implode('/', $encoded);
+        }
+
         $normalized = self::normalizeFileName($storedName);
 
         if (! $normalized) {
@@ -98,6 +111,15 @@ class ProjectUploads
 
     public static function path(?string $storedName): ?string
     {
+        if (! $storedName) {
+            return null;
+        }
+
+        // If it's already a full relative path starting with our base directories
+        if (Str::startsWith($storedName, ['/images/', '/pdfs/', 'images/', 'pdfs/'])) {
+            return public_path(ltrim($storedName, '/'));
+        }
+
         $normalized = self::normalizeFileName($storedName);
 
         if (! $normalized) {
