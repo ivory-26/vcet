@@ -41,7 +41,7 @@ class AdmissionContentSeeder extends Seeder
             ];
 
             if ($existing) {
-                foreach ([
+                $fileColumns = [
                     'image_name',
                     'image_mime_type',
                     'image_size',
@@ -50,9 +50,20 @@ class AdmissionContentSeeder extends Seeder
                     'pdf_mime_type',
                     'pdf_size',
                     'pdf_content',
-                ] as $column) {
+                ];
+
+                foreach ($fileColumns as $column) {
                     if (! array_key_exists($column, $values) || $values[$column] === null) {
-                        $values[$column] = $existing->{$column};
+                        // If we are providing an external_url in this seed, we should NULL OUT previously existing file fields
+                        // to ensure the external_url takes precedence in the document_url accessor.
+                        if (isset($itemData['external_url']) && str_starts_with($column, 'pdf_')) {
+                            $values[$column] = null;
+                        } elseif (isset($itemData['image_url_raw']) && str_starts_with($column, 'image_')) {
+                            // (If we had image_url logic, we'd handle it here too)
+                            $values[$column] = null;
+                        } else {
+                            $values[$column] = $existing->{$column};
+                        }
                     }
                 }
             }

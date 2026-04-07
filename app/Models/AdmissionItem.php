@@ -87,7 +87,7 @@ class AdmissionItem extends Model
     protected function adminImageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->image_name),
+            get: fn (): ?string => $this->image_url ?? $this->external_url,
         );
     }
 
@@ -119,7 +119,7 @@ class AdmissionItem extends Model
                     return url("/api/admission-items/{$this->id}/pdf-preview");
                 }
 
-                return ProjectUploads::url($this->pdf_name);
+                return $this->pdf_url ?? $this->external_url;
             },
         );
     }
