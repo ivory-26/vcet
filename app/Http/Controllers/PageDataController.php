@@ -1787,19 +1787,19 @@ class PageDataController extends Controller
     private function resolveStudentCareerFolderName(string $section): string
     {
         if ($section === 'training') {
-            return 'Trainging & Placement/Training';
+            return 'Training&Placements/Training';
         }
 
         if ($section === 'placement') {
-            return 'Trainging & Placement/Placement';
+            return 'Training&Placements/Placement';
         }
 
         if ($section === 'e-cell') {
-            return 'Trainging & Placement/e-cell';
+            return 'Training&Placements/e-cell';
         }
 
         if ($section === 'iiic') {
-            return 'Trainging & Placement/iiic';
+            return 'Training&Placements/iiic';
         }
 
         $preferredFolder = 'StudentLife/'.(self::STUDENT_CAREER_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section)));
@@ -1997,8 +1997,8 @@ class PageDataController extends Controller
             if (Str::startsWith($normalized, [
                 '/images/StudentLife/',
                 '/pdfs/StudentLife/',
-                '/images/Trainging & Placement/',
-                '/pdfs/Trainging & Placement/',
+                '/images/Training&Placements/',
+                '/pdfs/Training&Placements/',
             ])) {
                 return [$normalized];
             }

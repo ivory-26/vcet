@@ -2178,37 +2178,37 @@ class StudentCareerPageContentSeeder extends Seeder
                 'reports' => [
                     [
                         'label' => 'Placement 2024-25',
-                        'href' => '/pdfs/Trainging & Placement/Placement/Placement-Summary-24-25-for-Website.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/Placement-Summary-24-25-for-Website.pdf',
                         'year' => '2024-25',
                     ],
                     [
                         'label' => 'Placement 2023-24',
-                        'href' => '/pdfs/Trainging & Placement/Placement/Website-Data_merged-1.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/Website-Data_merged-1(Placement2021-2022).pdf',
                         'year' => '2023-24',
                     ],
                     [
                         'label' => 'Placement 2022-23',
-                        'href' => '/pdfs/Trainging & Placement/Placement/Placement-2022-23.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/Placement-2022-23.pdf',
                         'year' => '2022-23',
                     ],
                     [
                         'label' => 'Placement 2021-22',
-                        'href' => '/pdfs/Trainging & Placement/Placement/2021-22_Website.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/2021-22_Website(Placement).pdf',
                         'year' => '2021-22',
                     ],
                     [
                         'label' => 'Placement 2020-21',
-                        'href' => '/pdfs/Trainging & Placement/Placement/2020-21_Website.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/2020-21_Website(Placement).pdf',
                         'year' => '2020-21',
                     ],
                     [
                         'label' => 'Placement 2019-20',
-                        'href' => '/pdfs/Trainging & Placement/Placement/2019-20_Website.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/2019-20_Website(Placement).pdf',
                         'year' => '2019-20',
                     ],
                     [
                         'label' => 'Placement 2018-19',
-                        'href' => '/pdfs/Trainging & Placement/Placement/2018-19_Website.pdf',
+                        'href' => '/pdfs/Training&Placements/Placement/PlacementStatistics/2018-19_Website(Placement).pdf',
                         'year' => '2018-19',
                     ],
                 ],
@@ -2240,7 +2240,7 @@ class StudentCareerPageContentSeeder extends Seeder
                             'phone' => '0250-2338234 (Extn:228)',
                         ],
                     ],
-                    'committeePdf' => '/pdfs/Trainging & Placement/Placement/Training-and-Placement-Committee_1-2.pdf',
+                    'committeePdf' => '/pdfs/Training&Placements/Placement/PlacementCell/Training-and-Placement-Committee_1-2.pdf',
                 ],
                 'gallery' => [
                     ['image' => '/images/Trainging & Placement/Placement/placement-gallery-1.jpg', 'title' => 'Placement Activity 1'],

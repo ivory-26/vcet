@@ -11,6 +11,8 @@ class AdmissionContentSeeder extends Seeder
 {
     public function run(): void
     {
+        ini_set('memory_limit', '1024M');
+
         foreach ($this->sections() as $sectionData) {
             $items = $sectionData['items'];
             unset($sectionData['items']);
@@ -292,11 +294,21 @@ class AdmissionContentSeeder extends Seeder
             return [];
         }
 
+        $content = File::get($path);
+
+        // Match the model's resolvePdfContent logic (gzdecode(base64_decode($pdf_content)))
+        $compressedContent = gzencode($content, 9);
+        unset($content);
+
+        $base64Content = base64_encode($compressedContent);
+        unset($compressedContent);
+
         return [
-            'pdf_name' => $fileName,
+            'pdf_name' => basename($fileName),
             'pdf_mime_type' => File::mimeType($path) ?: 'application/pdf',
             'pdf_size' => File::size($path),
-            'pdf_content' => null,
+            'pdf_content' => $base64Content,
         ];
     }
+
 }

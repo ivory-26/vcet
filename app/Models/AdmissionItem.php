@@ -101,14 +101,26 @@ class AdmissionItem extends Model
     protected function pdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
+            get: function (): ?string {
+                if (filled($this->pdf_content)) {
+                    return url("/api/admission-items/{$this->id}/pdf");
+                }
+
+                return ProjectUploads::url($this->pdf_name);
+            },
         );
     }
 
     protected function adminPdfUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => ProjectUploads::url($this->pdf_name),
+            get: function (): ?string {
+                if (filled($this->pdf_content)) {
+                    return url("/api/admission-items/{$this->id}/pdf-preview");
+                }
+
+                return ProjectUploads::url($this->pdf_name);
+            },
         );
     }
 
