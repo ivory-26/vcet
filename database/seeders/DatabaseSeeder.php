@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             AdmissionContentSeeder::class,
             AboutPageContentSeeder::class,
             AcademicsPageContentSeeder::class,
+            ExamPageContentSeeder::class,
             ResearchPageContentSeeder::class,
             FacilitiesPageContentSeeder::class,
             StudentCareerPageContentSeeder::class,

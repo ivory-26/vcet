@@ -115,19 +115,24 @@ class PageDataController extends Controller
     {
         $payload = $request->all();
         unset($payload['_token'], $payload['_method']);
+        $isExamPage = $slug === 'exam';
         $uploadedManagedPaths = [];
         $aboutSection = null;
         $researchSection = null;
         $facilitiesSection = null;
         $studentCareerSection = null;
         $committeesSection = null;
+        $existingExamData = null;
         $existingAboutData = null;
         $existingResearchData = null;
         $existingFacilitiesData = null;
         $existingStudentCareerData = null;
         $existingCommitteesData = null;
 
-        if (Str::startsWith($slug, 'about/')) {
+        if ($isExamPage) {
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingExamData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        } elseif (Str::startsWith($slug, 'about/')) {
             $aboutSection = Str::after($slug, 'about/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingAboutData = is_array($existingRecord?->data) ? $existingRecord->data : null;
@@ -150,7 +155,10 @@ class PageDataController extends Controller
         }
 
         try {
-            if ($aboutSection !== null) {
+            if ($isExamPage) {
+                $data = $this->processAndStoreExamFiles($payload, [], $uploadedManagedPaths);
+                $data = $this->normalizeExamPayload($data);
+            } elseif ($aboutSection !== null) {
                 $data = $this->processAndStoreFiles($payload, "pages/{$slug}", $aboutSection, $uploadedManagedPaths);
                 $this->validateAboutPayload($request->replace($data), $aboutSection);
                 $data = $this->normalizeAboutPayload($aboutSection, $data);
@@ -184,7 +192,9 @@ class PageDataController extends Controller
         );
         $this->bustPublicApiCache();
 
-        if ($aboutSection !== null) {
+        if ($isExamPage) {
+            $this->deleteObsoleteExamFiles($existingExamData, $data);
+        } elseif ($aboutSection !== null) {
             $this->deleteObsoleteAboutFiles($existingAboutData, $data);
         } elseif ($researchSection !== null) {
             $this->deleteObsoleteResearchFiles($existingResearchData, $data);
@@ -209,6 +219,8 @@ class PageDataController extends Controller
         if ($existing !== null) {
             if (Str::startsWith($slug, 'about/')) {
                 $this->deleteAboutFilesFromPayload($existing->data);
+            } elseif ($slug === 'exam') {
+                $this->deleteExamFilesFromPayload($existing->data);
             } elseif (Str::startsWith($slug, 'research/')) {
                 $this->deleteResearchFilesFromPayload($existing->data);
             } elseif (Str::startsWith($slug, 'facilities/')) {
@@ -1715,6 +1727,156 @@ class PageDataController extends Controller
         }
 
         return $payload;
+    }
+
+    private function processAndStoreExamFiles(array $data, array $path = [], array &$uploadedManagedPaths = []): array
+    {
+        foreach ($data as $key => &$value) {
+            $nextPath = [...$path, (string) $key];
+
+            if (is_array($value)) {
+                $value = $this->processAndStoreExamFiles($value, $nextPath, $uploadedManagedPaths);
+
+                continue;
+            }
+
+            if (! $value instanceof UploadedFile) {
+                continue;
+            }
+
+            $section = $this->resolveExamUploadSection($nextPath);
+            $stored = $this->storeExamUpload($value, $section, $uploadedManagedPaths);
+            $normalizedKey = Str::lower((string) $key);
+
+            if ($this->isPdfFile($stored['url'])) {
+                if (in_array($normalizedKey, ['file', 'file_url'], true)) {
+                    $data['fileUrl'] = $stored['url'];
+                    $value = null;
+                } elseif ($this->isPdfUrlKey((string) $key)) {
+                    $value = $stored['url'];
+                } else {
+                    $data['fileUrl'] = $stored['url'];
+                    $value = null;
+                }
+
+                $data['fileName'] = $stored['name'];
+            } else {
+                $data['imageUrl'] = $stored['url'];
+                $value = null;
+            }
+        }
+        unset($value);
+
+        if (array_key_exists('file', $data) && $data['file'] === null) {
+            unset($data['file']);
+        }
+
+        return $data;
+    }
+
+    private function storeExamUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
+    {
+        $isPdf = $this->isPdfUpload($file);
+        $relativeDirectory = ($isPdf ? 'pdfs/exam' : 'images/exam').($section !== '' ? '/'.$section : '');
+        $absoluteDirectory = public_path($relativeDirectory);
+
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($isPdf ? 'pdf' : 'bin'));
+        $storedName = Str::uuid().'.'.$extension;
+        $file->move($absoluteDirectory, $storedName);
+
+        $url = '/'.$relativeDirectory.'/'.$storedName;
+        $uploadedManagedPaths[] = $url;
+
+        return [
+            'url' => $url,
+            'name' => $file->getClientOriginalName(),
+        ];
+    }
+
+    private function resolveExamUploadSection(array $path): string
+    {
+        foreach ($path as $segment) {
+            $normalized = Str::of((string) $segment)->lower()->replaceMatches('/[^a-z]/', '')->toString();
+
+            $mapped = match ($normalized) {
+                'syllabus' => 'syllabus',
+                'timetable' => 'timetable',
+                'questionpapers' => 'question-papers',
+                'samplepapers' => 'sample-papers',
+                'results' => 'results',
+                'notices' => 'notices',
+                default => null,
+            };
+
+            if ($mapped !== null) {
+                return $mapped;
+            }
+        }
+
+        return 'misc';
+    }
+
+    private function normalizeExamPayload(array $data): array
+    {
+        return [
+            'syllabus' => array_values(is_array($data['syllabus'] ?? null) ? $data['syllabus'] : []),
+            'timetable' => array_values(is_array($data['timetable'] ?? null) ? $data['timetable'] : []),
+            'questionPapers' => array_values(is_array($data['questionPapers'] ?? null) ? $data['questionPapers'] : []),
+            'samplePapers' => array_values(is_array($data['samplePapers'] ?? null) ? $data['samplePapers'] : []),
+            'results' => array_values(is_array($data['results'] ?? null) ? $data['results'] : []),
+            'notices' => array_values(is_array($data['notices'] ?? null) ? $data['notices'] : []),
+            'updatedAt' => now()->toIso8601String(),
+        ];
+    }
+
+    private function deleteObsoleteExamFiles(?array $oldData, array $newData): void
+    {
+        $oldPaths = $this->extractExamManagedFilePaths($oldData);
+        $newPaths = $this->extractExamManagedFilePaths($newData);
+        $obsolete = array_values(array_diff($oldPaths, $newPaths));
+
+        $this->deletePublicFiles($obsolete);
+    }
+
+    private function deleteExamFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractExamManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractExamManagedFilePaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $candidate = is_string($path) && $path !== '' ? $path : $value;
+            $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
+
+            if (Str::startsWith($normalized, ['/pdfs/exam/', '/pdfs/Exam/', '/images/exam/', '/images/Exam/'])) {
+                return [$normalized];
+            }
+
+            return [];
+        }
+
+        if (is_array($value)) {
+            $collected = [];
+            foreach ($value as $entry) {
+                $collected = array_merge($collected, $this->extractExamManagedFilePaths($entry));
+            }
+
+            return array_values(array_unique($collected));
+        }
+
+        return [];
     }
 
     private function processAndStoreStudentCareerFiles(array $data, string $section, array &$uploadedManagedPaths = []): array
