@@ -98,6 +98,9 @@ coverage/
 *.swo
 *~
 
+# Local source folder for exam PDF ingestion
+/Exam2/
+
 # SSL certificates
 *.pem
 *.key

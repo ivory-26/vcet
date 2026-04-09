@@ -12,20 +12,33 @@ class ExamPageContentSeeder extends Seeder
 {
     private const EXAM_BASE_DIRECTORY = 'pdfs/exam';
 
+    /**
+     * @var array<int, string>
+     */
+    private const EXAM_SECTIONS = [
+        'syllabus',
+        'timetable',
+        'question-papers',
+        'sample-papers',
+        'results',
+        'notices',
+    ];
+
     public function run(): void
     {
         $baseDirectory = public_path(self::EXAM_BASE_DIRECTORY);
+        $allFiles = $this->readAllSectionFiles($baseDirectory);
 
         PageData::query()->updateOrCreate(
             ['slug' => 'exam'],
             [
                 'data' => [
-                    'syllabus' => $this->buildSyllabusSections($this->readSectionFiles($baseDirectory, 'syllabus')),
-                    'timetable' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'timetable'), 'timetable'),
-                    'questionPapers' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'question-papers'), 'question-papers'),
-                    'samplePapers' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'sample-papers'), 'sample-papers'),
+                    'syllabus' => $this->buildSyllabusSections($allFiles),
+                    'timetable' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'timetable')),
+                    'questionPapers' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'question-papers')),
+                    'samplePapers' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'sample-papers')),
                     'results' => $this->buildResultSections($this->readSectionFiles($baseDirectory, 'results')),
-                    'notices' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'notices'), 'notices'),
+                    'notices' => $this->buildFlatDocuments($this->readSectionFiles($baseDirectory, 'notices')),
                     'updatedAt' => now()->toIso8601String(),
                 ],
             ],
@@ -33,7 +46,7 @@ class ExamPageContentSeeder extends Seeder
     }
 
     /**
-     * @return array<int, SplFileInfo>
+     * @return array<int, array{section: string, file: SplFileInfo}>
      */
     private function readSectionFiles(string $baseDirectory, string $section): array
     {
@@ -45,33 +58,53 @@ class ExamPageContentSeeder extends Seeder
         return collect(File::files($directory))
             ->filter(fn (SplFileInfo $file): bool => Str::lower($file->getExtension()) === 'pdf')
             ->sortBy(fn (SplFileInfo $file): string => Str::lower($file->getFilename()))
+            ->map(fn (SplFileInfo $file): array => ['section' => $section, 'file' => $file])
             ->values()
             ->all();
     }
 
     /**
-     * @param  array<int, SplFileInfo>  $files
+     * @return array<int, array{section: string, file: SplFileInfo}>
+     */
+    private function readAllSectionFiles(string $baseDirectory): array
+    {
+        $all = [];
+
+        foreach (self::EXAM_SECTIONS as $section) {
+            $all = array_merge($all, $this->readSectionFiles($baseDirectory, $section));
+        }
+
+        return $all;
+    }
+
+    /**
+     * @param  array<int, array{section: string, file: SplFileInfo}>  $fileEntries
      * @return array<int, array<string, string|null>>
      */
-    private function buildFlatDocuments(array $files, string $section): array
+    private function buildFlatDocuments(array $fileEntries): array
     {
         return array_values(array_map(
-            fn (SplFileInfo $file): array => $this->documentFromFile($file, $section),
-            $files
+            fn (array $entry): array => $this->documentFromEntry($entry),
+            $fileEntries
         ));
     }
 
     /**
-     * @param  array<int, SplFileInfo>  $files
+     * @param  array<int, array{section: string, file: SplFileInfo}>  $fileEntries
      * @return array<int, array{department: string, documents: array<int, array<string, string|null>>}>
      */
-    private function buildSyllabusSections(array $files): array
+    private function buildSyllabusSections(array $fileEntries): array
     {
         $grouped = [];
 
-        foreach ($files as $file) {
+        foreach ($fileEntries as $entry) {
+            if (! $this->shouldIncludeInSyllabus($entry['section'], $entry['file']->getFilename())) {
+                continue;
+            }
+
+            $file = $entry['file'];
             $department = $this->inferDepartment($file->getFilename()) ?? 'General';
-            $grouped[$department][] = $this->documentFromFile($file, 'syllabus');
+            $grouped[$department][] = $this->documentFromEntry($entry, 'syllabus');
         }
 
         ksort($grouped);
@@ -88,14 +121,15 @@ class ExamPageContentSeeder extends Seeder
     }
 
     /**
-     * @param  array<int, SplFileInfo>  $files
+     * @param  array<int, array{section: string, file: SplFileInfo}>  $fileEntries
      * @return array<int, array{title: string, department: string, documents: array<int, array<string, string|null>>}>
      */
-    private function buildResultSections(array $files): array
+    private function buildResultSections(array $fileEntries): array
     {
         $grouped = [];
 
-        foreach ($files as $file) {
+        foreach ($fileEntries as $entry) {
+            $file = $entry['file'];
             $session = $this->inferResultSession($file->getFilename());
             $department = $this->inferDepartment($file->getFilename()) ?? 'General';
             $key = $session.'||'.$department;
@@ -108,7 +142,7 @@ class ExamPageContentSeeder extends Seeder
                 ];
             }
 
-            $grouped[$key]['documents'][] = $this->documentFromFile($file, 'results');
+            $grouped[$key]['documents'][] = $this->documentFromEntry($entry, 'results');
         }
 
         return array_values($grouped);
@@ -117,19 +151,41 @@ class ExamPageContentSeeder extends Seeder
     /**
      * @return array<string, string|null>
      */
-    private function documentFromFile(SplFileInfo $file, string $section): array
+    private function documentFromEntry(array $entry, ?string $descriptionSectionOverride = null): array
     {
+        $section = $entry['section'];
+        $file = $entry['file'];
         $fileName = $file->getFilename();
         $title = $this->humanizeTitle(pathinfo($fileName, PATHINFO_FILENAME));
         $encodedFileName = rawurlencode($fileName);
+        $descriptionSection = $descriptionSectionOverride ?? $section;
 
         return [
             'title' => $title,
-            'description' => $this->descriptionForSection($section),
+            'description' => $this->descriptionForSection($descriptionSection),
             'year' => $this->inferAcademicYear($fileName),
             'fileUrl' => '/pdfs/exam/'.$section.'/'.$encodedFileName,
             'fileName' => $fileName,
         ];
+    }
+
+    private function shouldIncludeInSyllabus(string $section, string $fileName): bool
+    {
+        if (in_array($section, ['notices', 'timetable'], true)) {
+            return false;
+        }
+
+        if ($section === 'syllabus') {
+            return true;
+        }
+
+        $upper = Str::upper($fileName);
+
+        if (Str::contains($upper, ['KT-FORM-NOTICE', 'NOTICE_', 'TIME-TABLE'])) {
+            return false;
+        }
+
+        return true;
     }
 
     private function descriptionForSection(string $section): string
