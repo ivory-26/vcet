@@ -16,6 +16,8 @@ class HomepageBannerController extends Controller
     use HasPagination;
     use InteractsWithPublicApiCache;
 
+    private const MAX_TOTAL_BANNERS = 20;
+
     public function index(Request $request)
     {
         return $this->publicCachedJson('homepage-banners.index', function () use ($request): array {
@@ -50,6 +52,13 @@ class HomepageBannerController extends Controller
 
     public function store(Request $request)
     {
+        if (HomepageBanner::query()->count() >= self::MAX_TOTAL_BANNERS) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You can upload a maximum of '.self::MAX_TOTAL_BANNERS.' homepage banners.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:500',
