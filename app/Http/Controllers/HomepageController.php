@@ -67,18 +67,23 @@ class HomepageController extends Controller
                                 ->orWhereNull('status');
                         })
                         ->where(function ($query) use ($today, $currentTime): void {
-                            $query->whereNull('expiry_date')
-                                ->orWhere('expiry_date', '>', $today)
+                            // Either the explicit expiry has not passed
+                            $query->where('expiry_date', '>', $today)
                                 ->orWhere(function ($nested) use ($today, $currentTime): void {
                                     $nested->where('expiry_date', $today)
                                         ->where(function ($timeQuery) use ($currentTime): void {
                                             $timeQuery->whereNull('expiry_time')
                                                 ->orWhere('expiry_time', '>=', $currentTime);
                                         });
+                                })
+                                // OR there is no expiry date, so we only show it if the event date is today or future
+                                ->orWhere(function ($nested) use ($today): void {
+                                    $nested->whereNull('expiry_date')
+                                        ->where('date', '>=', $today);
                                 });
                         })
                         ->orderByDesc('is_featured')
-                        ->orderBy('date')
+                        ->orderBy('date', 'asc')
                         ->orderBy('id')
                         ->get(),
                     'placements' => Placement::query()

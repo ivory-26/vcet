@@ -29,18 +29,23 @@ class EventController extends Controller
                         ->orWhereNull('status');
                 })
                 ->where(function ($q) use ($today, $currentTime): void {
-                    $q->whereNull('expiry_date')
-                        ->orWhere('expiry_date', '>', $today)
+                    // Either the explicit expiry has not passed
+                    $q->where('expiry_date', '>', $today)
                         ->orWhere(function ($q) use ($today, $currentTime): void {
                             $q->where('expiry_date', $today)
                                 ->where(function ($q) use ($currentTime): void {
                                     $q->whereNull('expiry_time')
                                         ->orWhere('expiry_time', '>=', $currentTime);
                                 });
+                        })
+                        // OR there is no expiry date, so we only show it if the event date is today or future
+                        ->orWhere(function ($q) use ($today): void {
+                            $q->whereNull('expiry_date')
+                                ->where('date', '>=', $today);
                         });
                 })
                 ->orderByDesc('is_featured')
-                ->orderBy('date')
+                ->orderBy('date', 'asc')
                 ->orderBy('id')
                 ->get();
 
