@@ -38,8 +38,6 @@ class HomepageController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->get();
 
-            $today = now()->toDateString();
-            $currentTime = now()->format('H:i');
             $academic = Academic::singleton();
 
             return [
@@ -54,10 +52,6 @@ class HomepageController extends Controller
                     'homepageBanners' => $homepageBanners,
                     'notices' => Notice::query()
                         ->where('is_active', true)
-                        ->where(function ($query): void {
-                            $query->whereNull('deactivates_at')
-                                ->orWhere('deactivates_at', '>', now());
-                        })
                         ->latest()
                         ->get(),
                     'events' => Event::query()
@@ -66,22 +60,7 @@ class HomepageController extends Controller
                             $query->where('status', '!=', 'Cancelled')
                                 ->orWhereNull('status');
                         })
-                        ->where(function ($query) use ($today, $currentTime): void {
-                            // Either the explicit expiry has not passed
-                            $query->where('expiry_date', '>', $today)
-                                ->orWhere(function ($nested) use ($today, $currentTime): void {
-                                    $nested->where('expiry_date', $today)
-                                        ->where(function ($timeQuery) use ($currentTime): void {
-                                            $timeQuery->whereNull('expiry_time')
-                                                ->orWhere('expiry_time', '>=', $currentTime);
-                                        });
-                                })
-                                // OR there is no expiry date, so we only show it if the event date is today or future
-                                ->orWhere(function ($nested) use ($today): void {
-                                    $nested->whereNull('expiry_date')
-                                        ->where('date', '>=', $today);
-                                });
-                        })
+
                         ->orderByDesc('is_featured')
                         ->orderBy('date', 'asc')
                         ->orderBy('id')

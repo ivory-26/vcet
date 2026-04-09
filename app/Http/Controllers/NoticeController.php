@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNoticeRequest;
-use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Http\Requests\UpdateNoticeRequest;
+use App\Http\Traits\InteractsWithPublicApiCache;
 use App\Models\Notice;
 use App\Support\ProjectUploads;
 use Illuminate\Http\JsonResponse;
@@ -23,10 +23,6 @@ class NoticeController extends Controller
         return $this->publicCachedJson('notices.index', function (): array {
             return Notice::query()
                 ->where('is_active', true)
-                ->where(function ($q): void {
-                    $q->whereNull('deactivates_at')
-                        ->orWhere('deactivates_at', '>', now());
-                })
                 ->latest()
                 ->get()
                 ->all();
@@ -93,7 +89,6 @@ class NoticeController extends Controller
     public function pdf(Notice $notice): Response
     {
         abort_unless($notice->is_active, 404);
-        abort_if($notice->deactivates_at?->isPast(), 404);
 
         return $this->streamPdf($notice, false);
     }

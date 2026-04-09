@@ -25,11 +25,16 @@ class PublicApiCache
 
     public static function headers(): array
     {
+        // Disable browser caching in local environment to ensure immediate updates during development
+        $isLocal = config('app.env') === 'local';
+        $maxAge = $isLocal ? 0 : self::TTL_SECONDS;
+        $swr = $isLocal ? 0 : self::STALE_WHILE_REVALIDATE_SECONDS;
+
         return [
             'Cache-Control' => sprintf(
                 'public, max-age=%d, stale-while-revalidate=%d',
-                self::TTL_SECONDS,
-                self::STALE_WHILE_REVALIDATE_SECONDS
+                $maxAge,
+                $swr
             ),
             'Vary' => 'Accept',
             'X-Cache-Version' => (string) self::version(),

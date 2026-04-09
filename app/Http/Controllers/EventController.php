@@ -19,8 +19,6 @@ class EventController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->publicCachedJson('events.index', function (): array {
-            $today = now()->toDateString();
-            $currentTime = now()->format('H:i');
 
             $events = Event::query()
                 ->where('is_active', true)
@@ -28,24 +26,8 @@ class EventController extends Controller
                     $q->where('status', '!=', 'Cancelled')
                         ->orWhereNull('status');
                 })
-                ->where(function ($q) use ($today, $currentTime): void {
-                    // Either the explicit expiry has not passed
-                    $q->where('expiry_date', '>', $today)
-                        ->orWhere(function ($q) use ($today, $currentTime): void {
-                            $q->where('expiry_date', $today)
-                                ->where(function ($q) use ($currentTime): void {
-                                    $q->whereNull('expiry_time')
-                                        ->orWhere('expiry_time', '>=', $currentTime);
-                                });
-                        })
-                        // OR there is no expiry date, so we only show it if the event date is today or future
-                        ->orWhere(function ($q) use ($today): void {
-                            $q->whereNull('expiry_date')
-                                ->where('date', '>=', $today);
-                        });
-                })
                 ->orderByDesc('is_featured')
-                ->orderBy('date', 'asc')
+                ->orderBy('date', 'desc')
                 ->orderBy('id')
                 ->get();
 
@@ -119,6 +101,7 @@ class EventController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'attachment' => 'nullable|file|mimes:pdf|max:10240',
             'external_link' => 'nullable|url|max:2048',
+            'external_link_label' => 'nullable|string|max:255',
             'remove_image' => 'boolean',
             'remove_attachment' => 'boolean',
         ]);
