@@ -159,7 +159,6 @@ Route::middleware(['web', 'auth'])->group(function (): void {
     Route::put('/explore-us/{id}', [\App\Http\Controllers\ExploreUsItemController::class, 'update']);
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Public API Routes (Rate Limited: 60 req/min per IP)
@@ -265,7 +264,6 @@ Route::middleware('throttle:api-downloads')->group(function (): void {
 |--------------------------------------------------------------------------
 | Form submissions and other write operations from public users.
 */
-Route::middleware('throttle:api-write')->group(function (): void {
+Route::middleware('throttle:api-enquiry')->group(function (): void {
     Route::post('/enquiries', [AdmissionEnquiryController::class, 'store']);
 });
-
