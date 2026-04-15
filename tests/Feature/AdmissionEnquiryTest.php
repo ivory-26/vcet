@@ -12,6 +12,12 @@ class AdmissionEnquiryTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+    }
+
     /** @return array<string, mixed> */
     private function validPayload(): array
     {

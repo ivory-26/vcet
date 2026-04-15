@@ -40,14 +40,28 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        // Global API rate limit - 60 requests per minute per IP
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
         // Public API read endpoints - 60 requests per minute per IP
         RateLimiter::for('api-public', function (Request $request) {
             return Limit::perMinute(60)->by($request->ip());
         });
 
-        // Public API write endpoints (enquiries, etc.) - 10 requests per minute per IP
+        // Public API write endpoints - 3 requests per minute per IP
         RateLimiter::for('api-write', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip());
+            return Limit::perMinute(3)->by($request->ip());
+        });
+
+        // Specific rate limit for admission enquiries - 2 requests per minute per IP
+        RateLimiter::for('api-enquiry', function (Request $request) {
+            return Limit::perMinute(2)->by($request->ip())->response(function (Request $request, array $headers) {
+                return response()->json([
+                    'message' => 'Too many enquiry attempts. Please wait a moment before trying again.',
+                ], 429, $headers);
+            });
         });
 
         // More restrictive rate limit for file downloads

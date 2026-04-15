@@ -29,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->api(append: [
+            \App\Http\Middleware\ForceJsonResponse::class,
+            \App\Http\Middleware\BlockSuspiciousBots::class,
             MemoryLogger::class,
         ]);
 

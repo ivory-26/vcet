@@ -30,6 +30,7 @@ class Event extends Model
         'pdf_size',
         'pdf_content',
         'external_link',
+        'external_link_label',
     ];
 
     protected $hidden = [
