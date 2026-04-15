@@ -177,6 +177,130 @@ class MmsPageContentSeeder extends Seeder
                 'updatedAt' => $now,
             ],
 
+            'mms-about' => [
+                'aboutMMS' => [
+                    'description' => "The University of Mumbai offers a Master of Management Studies (MMS) program through its affiliated management institutes. The MMS program covers a wide range of subjects related to business and management, including finance, marketing, human resources, operations, strategy, and entrepreneurship. It aims to equip students with a solid foundation in these areas, enabling them to analyze complex business problems, make informed decisions, and effectively lead teams and organizations.\n\nMMS programs typically include a mix of classroom lectures, case studies, projects, internships, role plays, and experiential exercises, offering students hands-on experience and exposure to real-world business scenarios. The degree serves as a stepping stone for managerial roles in both corporate and entrepreneurial settings, offering opportunities for personal and professional growth.",
+                    'image' => '/images/Departments/MMS(MBA)/About/About MMS/MMS_About_Visual_(img4.jpeg).jpeg',
+                ],
+                'principalDesk' => [
+                    'message' => "At Vidyavardhini's College of Engineering & Technology, we are committed to shaping the future leaders of the business world through our distinguished MBA program. In today's dynamic global economy, the blend of engineering and management is vital. Our MBA program is designed to provide you with the skills and knowledge needed to excel in various managerial roles. You'll learn from industry leaders and engage in hands-on experiences through case studies, live projects, and internships.\n\nOur program stands out with its comprehensive curriculum, experienced faculty, and strong industry connections. We emphasize practical learning through case studies, live projects, internships, and interactions with industry leaders. Our state-of-the-art infrastructure and extensive library resources create an enriching environment for your academic and professional growth.\n\nAn MBA from Vidyavardhini's College of Engineering & Technology is more than a degree; it's a transformative journey. Our dedicated placement cells work tirelessly to connect you with top recruiters, ensuring you have access to outstanding final placements, internships, and live projects. This strong industry linkage guarantees that you can seamlessly transition from academic life to a successful professional career.",
+                    'photo' => '/images/Departments/MMS(MBA)/About/Principal_s Desk/Principal_Photo.png',
+                ],
+                'hodDesk' => [
+                    'message' => "The MMS department of our institute was established in the year 2023. Our primary aim is to serve our students with the utmost dedication and care, ensuring their success in both academic and professional realms. We are committed to providing a transformative educational experience that not only imparts essential business knowledge but also nurtures personal growth and development. Our faculty members are deeply invested in your journey, offering their expertise and support to guide you through every challenge and triumph.\n\nMoreover, we understand the aspirations and ambitions that have brought you here, and we are here to help you realize them. Whether through tailored career development initiatives, opportunities for experiential learning, or a supportive community that fosters collaboration and mutual growth, we are committed to empowering you to reach your fullest potential. Your success is our success, and we are honoured to embark on this journey with you, providing unwavering support and encouragement every step of the way.\n\nThe department proudly offers a vibrant range of activities designed to foster and nurture the business and professional acumen of its students. With an unwavering commitment to encouraging and supporting student involvement in various activities, including research paper writing, financial planning, and entrepreneurial pursuits, the department is dedicated to ensuring students gain skills that can be applied in their day-to-day lives through outcome-based learning methods.",
+                    'photo' => '/images/Departments/MMS(MBA)/About/HOD_s Desk/HOD_photo.png',
+                ],
+                'faculty' => [
+                    [
+                        'name' => 'Dr. Shital Nishank Patil',
+                        'designation' => 'Assistant Professor (Head of Department)',
+                        'email' => 'shital.patil@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Dr._Shital_Nishank_Patil.png',
+                    ],
+                    [
+                        'name' => 'Mrs. Heleena Milton Alphanso',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'helena.alphanso@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Mrs._Heleena_Milton_Alphanso.jpg',
+                    ],
+                    [
+                        'name' => 'Mrs. Candida Allan Gomes',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'candida.gomes@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Mrs._Candida_Allan_Gomes.jpg',
+                    ],
+                    [
+                        'name' => 'Ms. Shruti Arekar',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'shruti.arekar@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Ms._Shruti_Arekar.jpg',
+                    ],
+                    [
+                        'name' => 'Mrs. Manali Churi',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'manali.churi@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Mrs._Manali_Churi.jpg',
+                    ],
+                    [
+                        'name' => 'Mr. Rowland Lopes',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'rowland.lopes@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Mr._Rowland_Lopes.png',
+                    ],
+                    [
+                        'name' => 'Dr. Chandrashekhar Joshi',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'dr.cvjoshi.vcet@gmail.com',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Dr.Chandrashekar_Joshi.jpg',
+                    ],
+                    [
+                        'name' => 'Mr. Vishal Gangan',
+                        'designation' => 'Assistant Professor',
+                        'email' => 'vishal.gangan@vcet.edu.in',
+                        'photo' => '/images/Departments/MMS(MBA)/About/MMS Faculty/Mr._Vishal_Gangan.png',
+                    ],
+                ],
+                'dabMembers' => [
+                    [
+                        'srNo' => 1,
+                        'name' => 'Dr. R.L. Himte',
+                        'designation' => 'Principal',
+                        'organization' => 'VCET, Vasai',
+                        'role' => 'Principal',
+                    ],
+                    [
+                        'srNo' => 2,
+                        'name' => 'Dr. Shital Patil',
+                        'designation' => 'HOD, MMS',
+                        'organization' => 'VCET, Vasai',
+                        'role' => 'Head of Department',
+                    ],
+                    [
+                        'srNo' => 3,
+                        'name' => 'Dr. Mamta Mishra',
+                        'designation' => 'HOD, MBA',
+                        'organization' => 'Sinhgad Institute of Management and Research, Pune',
+                        'role' => 'Expert from Academia',
+                    ],
+                    [
+                        'srNo' => 4,
+                        'name' => 'Mr. Saurabh Oak',
+                        'designation' => 'Vice President',
+                        'organization' => 'J.P. Morgan Chase & Co.',
+                        'role' => 'Industry Expert (Finance)',
+                    ],
+                    [
+                        'srNo' => 5,
+                        'name' => 'Mr. Ramesh Titre',
+                        'designation' => 'Assistant Vice President HR',
+                        'organization' => 'Parle Global Technologies Pvt. Ltd.',
+                        'role' => 'Industry Expert (HR)',
+                    ],
+                    [
+                        'srNo' => 6,
+                        'name' => 'Mr. Gunpal Kharat',
+                        'designation' => 'Retired as Account Manager',
+                        'organization' => 'Jost Company, Wagle Estate',
+                        'role' => 'Parent Representative',
+                    ],
+                    [
+                        'srNo' => 7,
+                        'name' => 'Mr. Yash Chaurasiya',
+                        'designation' => 'FY Student',
+                        'organization' => 'VCET, Vasai',
+                        'role' => 'Student Representative',
+                    ],
+                    [
+                        'srNo' => 8,
+                        'name' => 'Ms. Candida Gomes',
+                        'designation' => 'Assistant Professor, MMS',
+                        'organization' => 'VCET, Vasai',
+                        'role' => 'Member Secretary',
+                    ],
+                ],
+                'updatedAt' => $now,
+            ],
+
             'mms-scholarship' => [
                 'overview' => [
                     [
