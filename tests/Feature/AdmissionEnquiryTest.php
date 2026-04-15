@@ -157,6 +157,31 @@ class AdmissionEnquiryTest extends TestCase
     }
 
     #[Test]
+    public function it_rejects_submission_when_honeypot_field_is_filled(): void
+    {
+        $payload = array_merge($this->validPayload(), [
+            'website' => 'https://spam.example',
+            'form_started_at' => (int) floor((microtime(true) - 5) * 1000),
+        ]);
+
+        $this->postJson('/api/enquiries', $payload)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['website']);
+    }
+
+    #[Test]
+    public function it_rejects_submission_when_form_is_submitted_too_quickly(): void
+    {
+        $payload = array_merge($this->validPayload(), [
+            'form_started_at' => (int) floor(microtime(true) * 1000),
+        ]);
+
+        $this->postJson('/api/enquiries', $payload)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['form']);
+    }
+
+    #[Test]
     public function it_allows_optional_fields_to_be_omitted(): void
     {
         $payload = $this->validPayload();
@@ -187,5 +212,98 @@ class AdmissionEnquiryTest extends TestCase
                 'current_page',
                 'total',
             ]);
+    }
+
+    #[Test]
+    public function it_stores_mms_popup_enquiry_payload_and_normalizes_it(): void
+    {
+        $payload = [
+            'name' => 'MMS Applicant',
+            'email' => 'mms@applicant.example',
+            'phone' => '9876543210',
+            'state' => 'Maharashtra',
+            'city' => 'Vasai',
+            'course' => 'MMS (MBA)',
+            'message' => 'Program: Master of Management Studies (MMS) | Course: MMS (MBA) | Highest Qualification: B.Com | State: Maharashtra | City: Vasai | Enquiry: Need admission process details',
+            'source' => 'mms-home-popup',
+            'consent' => true,
+        ];
+
+        $this->postJson('/api/enquiries', $payload)->assertStatus(201);
+
+        $this->assertDatabaseHas('admission_enquiries', [
+            'email' => 'mms@applicant.example',
+            'department' => 'Master of Management Studies (MBA)',
+            'course' => 'MBA',
+            'specialization' => 'General',
+            'source' => 'mms-home-popup',
+        ]);
+    }
+
+    #[Test]
+    public function mms_segment_returns_only_mms_related_enquiries(): void
+    {
+        AdmissionEnquiry::factory()->create([
+            'email' => 'regular.enquiry@example.com',
+            'department' => 'Computer Engineering',
+            'course' => 'B.E.',
+            'source' => 'general',
+        ]);
+
+        AdmissionEnquiry::factory()->create([
+            'email' => 'mms.enquiry@example.com',
+            'department' => 'Master of Management Studies (MBA)',
+            'course' => 'MBA',
+            'source' => 'mms-home-popup',
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/api/enquiries?segment=mms')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonFragment(['email' => 'mms.enquiry@example.com']);
+    }
+
+    #[Test]
+    public function admin_can_mark_enquiry_as_read_and_unread(): void
+    {
+        $enquiry = AdmissionEnquiry::factory()->create([
+            'is_read' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->patchJson("/api/enquiries/{$enquiry->id}/read-status", ['is_read' => true])
+            ->assertStatus(200)
+            ->assertJsonFragment(['message' => 'Enquiry status updated successfully.']);
+
+        $this->assertDatabaseHas('admission_enquiries', [
+            'id' => $enquiry->id,
+            'is_read' => true,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->patchJson("/api/enquiries/{$enquiry->id}/read-status", ['is_read' => false])
+            ->assertStatus(200)
+            ->assertJsonFragment(['message' => 'Enquiry status updated successfully.']);
+
+        $this->assertDatabaseHas('admission_enquiries', [
+            'id' => $enquiry->id,
+            'is_read' => false,
+        ]);
+    }
+
+    #[Test]
+    public function admin_can_delete_an_enquiry(): void
+    {
+        $enquiry = AdmissionEnquiry::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->deleteJson("/api/enquiries/{$enquiry->id}")
+            ->assertStatus(200)
+            ->assertJsonFragment(['message' => 'Enquiry deleted successfully.']);
+
+        $this->assertDatabaseMissing('admission_enquiries', [
+            'id' => $enquiry->id,
+        ]);
     }
 }

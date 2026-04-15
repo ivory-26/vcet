@@ -46,6 +46,8 @@ Route::middleware('web')->prefix('auth')->group(function (): void {
 Route::middleware(['web', 'auth'])->group(function (): void {
     // Enquiries - Admin read
     Route::get('/enquiries', [AdmissionEnquiryController::class, 'index']);
+    Route::patch('/enquiries/{admissionEnquiry}/read-status', [AdmissionEnquiryController::class, 'updateReadStatus']);
+    Route::delete('/enquiries/{admissionEnquiry}', [AdmissionEnquiryController::class, 'destroy']);
 
     // Academics - Admin management
     Route::post('/pages/academics', [AcademicController::class, 'update']);
