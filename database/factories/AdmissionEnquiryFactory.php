@@ -35,6 +35,8 @@ class AdmissionEnquiryFactory extends Factory
             'specialization' => fake()->randomElement([
                 'General', 'Cyber Security', 'Data Science', 'VLSI', 'Structural',
             ]),
+            'message' => null,
+            'source' => 'general',
             'consent' => true,
             'ip_address' => fake()->ipv4(),
             'is_read' => false,

@@ -24,6 +24,8 @@ class AdmissionEnquiry extends Model
         'department',
         'course',
         'specialization',
+        'message',
+        'source',
         'consent',
         'ip_address',
         'is_read',
