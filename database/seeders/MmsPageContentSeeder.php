@@ -301,6 +301,71 @@ class MmsPageContentSeeder extends Seeder
                 'updatedAt' => $now,
             ],
 
+            'mms-admission' => [
+                'eligibilityCriteria' => [
+                    'generalPercentage' => '50%',
+                    'reservedPercentage' => '45%',
+                    'degreeRequirement' => 'Bachelor\'s Degree (Any Discipline)',
+                    'entranceExams' => [
+                        ['exam' => 'MAH-MBA/MMS-CET'],
+                        ['exam' => 'CMAT'],
+                        ['exam' => 'CAT'],
+                        ['exam' => 'MAT'],
+                        ['exam' => 'ATMA'],
+                    ],
+                ],
+                'entranceExamination' => [
+                    'primaryExam' => 'MAH-MBA/MMS-CET',
+                    'alternativeExams' => [
+                        ['exam' => 'CMAT'],
+                        ['exam' => 'CAT'],
+                        ['exam' => 'MAT'],
+                        ['exam' => 'ATMA'],
+                        ['exam' => 'XAT'],
+                        ['exam' => 'GMAT'],
+                    ],
+                ],
+                'eligibilityCertificates' => [
+                    ['certificate' => 'Transfer Certificate from the last attended constituent college (University of Mumbai graduates).'],
+                    ['certificate' => 'Provisional Eligibility Certificate from University of Mumbai (for other university graduates).'],
+                    ['certificate' => 'Validity Certificate of the qualifying degree from the respective university.'],
+                    ['certificate' => 'Undertakings/Affidavits listed in the admission form as prescribed by the institute.'],
+                ],
+                'universityLinks' => [
+                    ['link' => 'University of Mumbai Admissions', 'url' => 'https://mu.ac.in/admission'],
+                    ['link' => 'Maharashtra CET Cell', 'url' => 'https://cetcell.mahacet.org/'],
+                ],
+                'documentsRequired' => [
+                    ['document' => 'CAP allotment letter'],
+                    ['document' => 'MMS admission form printout'],
+                    ['document' => 'SSC mark sheet'],
+                    ['document' => 'HSC / Diploma mark sheet'],
+                    ['document' => 'Graduation mark sheets and degree certificate'],
+                    ['document' => 'Aadhaar card'],
+                    ['document' => 'Domicile / nationality certificate'],
+                    ['document' => 'Passport size photographs'],
+                    ['document' => 'Caste and validity certificates (if applicable)'],
+                    ['document' => 'Non-creamy layer / income certificate (if applicable)'],
+                ],
+                'feeSummary' => [
+                    'description' => 'Fees are applicable as per FRA and institute circulars. Reserved category concessions apply based on valid supporting documents and prevailing government norms.',
+                    'reference' => 'As per FRA circular and current admission notification.',
+                ],
+                'admissionPdf' => [
+                    [
+                        'label' => 'MMS Admission Documents and Fee Structure',
+                        'url' => '/pdfs/Admission/DocumentsRequired/FIRST-YEAR-M.M.S-ADMISSION-2025-2026-CAP-DOCUMENTS-FEE-STRUCTURE(1).pdf',
+                        'fileUrl' => '/pdfs/Admission/DocumentsRequired/FIRST-YEAR-M.M.S-ADMISSION-2025-2026-CAP-DOCUMENTS-FEE-STRUCTURE(1).pdf',
+                    ],
+                    [
+                        'label' => 'MMS Cut-off Reference',
+                        'url' => '/pdfs/Admission/Cut-off(25-26)/MMS-CUT-OFF-25-26-New.pdf',
+                        'fileUrl' => '/pdfs/Admission/Cut-off(25-26)/MMS-CUT-OFF-25-26-New.pdf',
+                    ],
+                ],
+                'updatedAt' => $now,
+            ],
+
             'mms-scholarship' => [
                 'overview' => [
                     [
