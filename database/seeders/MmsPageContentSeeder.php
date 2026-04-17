@@ -366,6 +366,78 @@ class MmsPageContentSeeder extends Seeder
                 'updatedAt' => $now,
             ],
 
+            'mms-experiential-learning' => [
+                'rolePlay' => [
+                    [
+                        'label' => 'Role Play Session 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/Role Play/Experential_Learning_-_Role_Play_IMG1.jpeg',
+                    ],
+                    [
+                        'label' => 'Role Play Session 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/Role Play/Experential_Learning_-_Role_Play_IMG2.jpeg',
+                    ],
+                ],
+                'groupDiscussion' => [
+                    [
+                        'label' => 'Group Discussion 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/Group Discussion/Experential_Learning_-_Group_Discussion_IMG1.jpeg',
+                    ],
+                    [
+                        'label' => 'Group Discussion 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/Group Discussion/Experential_Learning_-_Group_Discussion_IMG2.jpeg',
+                    ],
+                ],
+                'entrepreneurialDrive' => [
+                    [
+                        'label' => 'Entrepreneurial Activity 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/ENTERPRENEURIAL DRIVE/Experential_Learning_-_Entrepreneurial_Drive_IMG_1.jpg',
+                    ],
+                    [
+                        'label' => 'Entrepreneurial Activity 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/ENTERPRENEURIAL DRIVE/Experential_Learning_-_Entrepreneurial_Drive_IMG_2.jpg',
+                    ],
+                ],
+                'financialLiteracy' => [
+                    [
+                        'label' => 'Financial Literacy Program 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/FINANCIAL LITERARCY PROGRAM/Experential_Learning_-_Financial_Literarcy_Program_IMG_1.jpeg',
+                    ],
+                    [
+                        'label' => 'Financial Literacy Program 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/FINANCIAL LITERARCY PROGRAM/Experential_Learning_-_Financial_LIterarcy_Program_IMG_2.jpeg',
+                    ],
+                ],
+                'nescoVisit' => [
+                    [
+                        'label' => 'NESCO Visit 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/NESCO Bombay Exhibition Centre/Experential_Learning_-_NESCO_Bombay_Exhibition_Centre_IMG1.jpeg',
+                    ],
+                    [
+                        'label' => 'NESCO Visit 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/NESCO Bombay Exhibition Centre/Experential_Learning_-_NESCO_Bombay_Exhibition_Centre_IMG2.jpeg',
+                    ],
+                ],
+                'modelMaking' => [
+                    [
+                        'label' => '3D Model Presentation 01',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/3D MODEL MAKING PRESENTATION/Experential_Learning_-_3D_Model_Making_IMG1.jpeg',
+                    ],
+                    [
+                        'label' => '3D Model Presentation 02',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/3D MODEL MAKING PRESENTATION/Experential_Learning_-_3D_Model_Making_IMG2.jpeg',
+                    ],
+                    [
+                        'label' => '3D Model Presentation 03',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/3D MODEL MAKING PRESENTATION/Experential_Learning_-_3D_Model_Making_IMG3.jpeg',
+                    ],
+                    [
+                        'label' => '3D Model Presentation 04',
+                        'image' => '/images/Departments/MMS(MBA)/Experential Learning/3D MODEL MAKING PRESENTATION/Experential_Learning_-_3D_Model_Making_IMG4.jpeg',
+                    ],
+                ],
+                'updatedAt' => $now,
+            ],
+
             'mms-scholarship' => [
                 'overview' => [
                     [
