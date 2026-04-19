@@ -37,6 +37,7 @@ class StoreAdmissionEnquiryRequest extends FormRequest
             'website' => ['nullable', 'string', 'max:0'],
             'form_started_at' => ['nullable', 'integer', 'min:1'],
             'consent' => ['required', 'accepted'],
+            'cf-turnstile-response' => ['required', 'string'],
         ];
     }
 
@@ -54,7 +55,54 @@ class StoreAdmissionEnquiryRequest extends FormRequest
             if ($elapsedMs < 1200) {
                 $validator->errors()->add('form', 'Please wait a moment before submitting the form.');
             }
+
+            $turnstileToken = $this->input('cf-turnstile-response');
+            if ($turnstileToken) {
+                $secret = config('services.turnstile.secret');
+                if (!$secret) {
+                    $validator->errors()->add('turnstile', 'Turnstile configuration error.');
+                    return;
+                }
+
+                $response = $this->validateTurnstile($turnstileToken, $secret);
+                if (!$response['success']) {
+                    $validator->errors()->add('turnstile', 'Verification failed. Please try again.');
+                }
+            }
         });
+    }
+
+    private function validateTurnstile(string $token, string $secret): array
+    {
+        $url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+        $data = [
+            'secret' => $secret,
+            'response' => $token,
+        ];
+
+        $remoteip = request()->ip();
+        if ($remoteip) {
+            $data['remoteip'] = $remoteip;
+        }
+
+        $options = [
+            'http' => [
+                'header' => "Content-type: application/x-www-form-urlencoded\r\n",
+                'method' => 'POST',
+                'content' => http_build_query($data),
+                'timeout' => 10,
+            ],
+        ];
+
+        $context = stream_context_create($options);
+        $response = @file_get_contents($url, false, $context);
+
+        if ($response === false) {
+            return ['success' => false, 'error-codes' => ['internal-error']];
+        }
+
+        return json_decode($response, true) ?: ['success' => false, 'error-codes' => ['invalid-response']];
     }
 
     protected function prepareForValidation(): void
