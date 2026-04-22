@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
             FacultyContentSeeder::class,
             PlacementSeeder::class,
             HeroSlideSeeder::class,
+            HomepageBannerSeeder::class,
             NoticeSeeder::class,
             EventSeeder::class,
         ]);
