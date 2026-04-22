@@ -17,6 +17,8 @@ class HomepageBannerController extends Controller
     use InteractsWithPublicApiCache;
 
     private const MAX_TOTAL_BANNERS = 20;
+    private const FIXED_BANNER_HIGHEST_PACKAGE_PATH = 'Main Page/Packages/HIGEST_Package_banner.jpg';
+    private const FIXED_BANNER_AICTE_PATH = 'about/aicte-pamphlet-banner.jpg';
 
     public function index(Request $request)
     {
@@ -176,21 +178,57 @@ class HomepageBannerController extends Controller
     {
         $banner = HomepageBanner::findOrFail($id);
 
-        $content = null;
-        if ($banner->image_name) {
-            $path = public_path('images'.DIRECTORY_SEPARATOR.$banner->image_name);
-            if (File::exists($path)) {
-                $content = File::get($path);
-            }
-        }
+        $path = $this->resolveExistingImagePath($banner->image_name)
+            ?? $this->resolveFixedBannerFallbackPath($banner);
+
+        $content = $path ? File::get($path) : null;
 
         if ($content === null) {
             abort(404);
         }
 
+        $mimeType = $path ? (File::mimeType($path) ?: null) : null;
+
         return response($content)
-            ->header('Content-Type', $banner->image_mime_type ?? 'image/jpeg')
+            ->header('Content-Type', $mimeType ?? $banner->image_mime_type ?? 'image/jpeg')
             ->header('Cache-Control', 'public, max-age=86400');
+    }
+
+    private function resolveExistingImagePath(?string $imageName): ?string
+    {
+        if (! is_string($imageName) || trim($imageName) === '') {
+            return null;
+        }
+
+        $path = public_path('images'.DIRECTORY_SEPARATOR.$imageName);
+        return File::exists($path) ? $path : null;
+    }
+
+    private function resolveFixedBannerFallbackPath(HomepageBanner $banner): ?string
+    {
+        if (! $banner->is_fixed) {
+            return null;
+        }
+
+        $title = strtolower((string) ($banner->title ?? ''));
+        $paths = [];
+
+        if ((int) $banner->sort_order === 1 || str_contains($title, 'highest package')) {
+            $paths[] = self::FIXED_BANNER_HIGHEST_PACKAGE_PATH;
+        }
+
+        if ((int) $banner->sort_order === 2 || str_contains($title, 'aicte')) {
+            $paths[] = self::FIXED_BANNER_AICTE_PATH;
+        }
+
+        foreach ($paths as $relativePath) {
+            $path = $this->resolveExistingImagePath($relativePath);
+            if ($path) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
     private function storeHomeBannerImage(UploadedFile $file): string
