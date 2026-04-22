@@ -21,7 +21,7 @@ class HomepageBannerSeeder extends Seeder
             'sort_order' => 1,
         ],
         [
-            'image_name' => 'Main Page/Packages/AICTE-Pamphlet_page-0001.jpg',
+            'image_name' => 'about/aicte-pamphlet-banner.jpg',
             'title' => 'AICTE Pamphlet',
             'description' => 'Latest admission and program highlights.',
             'sort_order' => 2,
