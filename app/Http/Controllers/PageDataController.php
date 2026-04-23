@@ -92,6 +92,10 @@ class PageDataController extends Controller
         'code-of-conduct' => 'Code of Conduct',
     ];
 
+    private const FOOTER_SECTION_FOLDERS = [
+        'audited-statement' => 'AuditedStatement',
+    ];
+
     public function getPageData(Request $request, string $slug): JsonResponse
     {
         return $this->publicCachedJson("pages.{$slug}", function () use ($slug): array {
@@ -120,12 +124,14 @@ class PageDataController extends Controller
         $aboutSection = null;
         $researchSection = null;
         $facilitiesSection = null;
+        $footerSection = null;
         $studentCareerSection = null;
         $committeesSection = null;
         $existingExamData = null;
         $existingAboutData = null;
         $existingResearchData = null;
         $existingFacilitiesData = null;
+        $existingFooterData = null;
         $existingStudentCareerData = null;
         $existingCommitteesData = null;
 
@@ -144,6 +150,10 @@ class PageDataController extends Controller
             $facilitiesSection = Str::after($slug, 'facilities/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
             $existingFacilitiesData = is_array($existingRecord?->data) ? $existingRecord->data : null;
+        } elseif (Str::startsWith($slug, 'footer/')) {
+            $footerSection = Str::after($slug, 'footer/');
+            $existingRecord = PageData::query()->where('slug', $slug)->first();
+            $existingFooterData = is_array($existingRecord?->data) ? $existingRecord->data : null;
         } elseif (Str::startsWith($slug, 'student-career/')) {
             $studentCareerSection = Str::after($slug, 'student-career/');
             $existingRecord = PageData::query()->where('slug', $slug)->first();
@@ -170,6 +180,8 @@ class PageDataController extends Controller
                 $data = $this->processAndStoreFacilitiesFiles($payload, $facilitiesSection, $uploadedManagedPaths);
                 $this->validateFacilitiesPayload($request->replace($data), $facilitiesSection);
                 $data = $this->normalizeFacilitiesPayload($facilitiesSection, $data);
+            } elseif ($footerSection !== null) {
+                $data = $this->processAndStoreFooterFiles($payload, $footerSection, $uploadedManagedPaths);
             } elseif (isset($studentCareerSection)) {
                 $data = $this->processAndStoreStudentCareerFiles($payload, $studentCareerSection, $uploadedManagedPaths);
                 $this->validateStudentCareerPayload($request->replace($data), $studentCareerSection);
@@ -200,6 +212,8 @@ class PageDataController extends Controller
             $this->deleteObsoleteResearchFiles($existingResearchData, $data);
         } elseif ($facilitiesSection !== null) {
             $this->deleteObsoleteFacilitiesFiles($existingFacilitiesData, $data);
+        } elseif ($footerSection !== null) {
+            $this->deleteObsoleteFooterFiles($existingFooterData, $data);
         } elseif (isset($studentCareerSection)) {
             $this->deleteObsoleteStudentCareerFiles($existingStudentCareerData, $data);
         } elseif (isset($committeesSection)) {
@@ -225,6 +239,8 @@ class PageDataController extends Controller
                 $this->deleteResearchFilesFromPayload($existing->data);
             } elseif (Str::startsWith($slug, 'facilities/')) {
                 $this->deleteFacilitiesFilesFromPayload($existing->data);
+            } elseif (Str::startsWith($slug, 'footer/')) {
+                $this->deleteFooterFilesFromPayload($existing->data);
             } elseif (Str::startsWith($slug, 'student-career/')) {
                 $this->deleteStudentCareerFilesFromPayload($existing->data);
             } elseif (Str::startsWith($slug, 'committees/')) {
@@ -2110,6 +2126,112 @@ class PageDataController extends Controller
         }
 
         return null;
+    }
+
+    private function processAndStoreFooterFiles(array $data, string $section, array &$uploadedManagedPaths = []): array
+    {
+        foreach ($data as $key => &$value) {
+            if (is_array($value)) {
+                $value = $this->processAndStoreFooterFiles($value, $section, $uploadedManagedPaths);
+
+                continue;
+            }
+
+            if (! $value instanceof UploadedFile) {
+                continue;
+            }
+
+            $stored = $this->storeFooterUpload($value, $section, $uploadedManagedPaths);
+            $normalizedKey = Str::lower((string) $key);
+
+            if (in_array($normalizedKey, ['file', 'pdf', 'pdf_file'], true)) {
+                $data['href'] = $stored['url'];
+                $value = null;
+            } elseif ($this->isPdfUrlKey((string) $key)) {
+                $value = $stored['url'];
+            } else {
+                $data['href'] = $stored['url'];
+                $value = null;
+            }
+
+            $data['fileName'] = $stored['name'];
+        }
+        unset($value);
+
+        if (array_key_exists('file', $data) && $data['file'] === null) {
+            unset($data['file']);
+        }
+
+        return $data;
+    }
+
+    private function storeFooterUpload(UploadedFile $file, string $section, array &$uploadedManagedPaths = []): array
+    {
+        $folderName = self::FOOTER_SECTION_FOLDERS[$section] ?? Str::title(str_replace('-', ' ', $section));
+        $relativeDirectory = 'pdfs/Facilities/FOOTER/'.$folderName;
+        $absoluteDirectory = public_path($relativeDirectory);
+
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+        $storedName = Str::uuid().'.'.$extension;
+        $file->move($absoluteDirectory, $storedName);
+
+        $url = '/'.$relativeDirectory.'/'.$storedName;
+        $uploadedManagedPaths[] = $url;
+
+        return [
+            'url' => $url,
+            'name' => $file->getClientOriginalName(),
+        ];
+    }
+
+    private function deleteObsoleteFooterFiles(?array $oldData, array $newData): void
+    {
+        $oldPaths = $this->extractFooterManagedFilePaths($oldData);
+        $newPaths = $this->extractFooterManagedFilePaths($newData);
+        $obsolete = array_values(array_diff($oldPaths, $newPaths));
+
+        $this->deletePublicFiles($obsolete);
+    }
+
+    private function deleteFooterFilesFromPayload(?array $payload): void
+    {
+        $paths = $this->extractFooterManagedFilePaths($payload);
+        $this->deletePublicFiles($paths);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractFooterManagedFilePaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        if (is_string($value)) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $candidate = is_string($path) && $path !== '' ? $path : $value;
+            $normalized = '/'.ltrim(str_replace('\\', '/', $candidate), '/');
+
+            if (Str::startsWith($normalized, ['/pdfs/Facilities/FOOTER/'])) {
+                return [$normalized];
+            }
+
+            return [];
+        }
+
+        if (is_array($value)) {
+            $collected = [];
+            foreach ($value as $entry) {
+                $collected = array_merge($collected, $this->extractFooterManagedFilePaths($entry));
+            }
+
+            return array_values(array_unique($collected));
+        }
+
+        return [];
     }
 
     private function deleteObsoleteStudentCareerFiles(?array $oldData, array $newData): void

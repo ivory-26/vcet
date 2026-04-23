@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             MmsPageContentSeeder::class,
             ResearchPageContentSeeder::class,
             FacilitiesPageContentSeeder::class,
+            FooterPageContentSeeder::class,
             StudentCareerPageContentSeeder::class,
             CommitteePageContentSeeder::class,
             DepartmentContentSeeder::class,
